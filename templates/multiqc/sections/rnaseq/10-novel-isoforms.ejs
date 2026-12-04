@@ -1,0 +1,15 @@
+<%- include('../../components/mqc-card', {
+  id: 'sec-novel',
+  title: 'Novel Isoform Transcripts',
+  icon: 'star',
+  body: `
+    ${gffcompare_codes_src ?
+      '<p style="font-size:0.87rem;color:var(--bs-secondary-color);">Gffcompare class codes and their descriptions:</p>' +
+      '<div style="margin:0.5rem 0;">' + include('../../components/mqc-image', {
+        src: gffcompare_codes_src, alt: 'Gffcompare codes', caption: 'Figure 5.7.1: Different class codes and their descriptions'
+      }) + '</div>' : '<p class="mqc-empty">Novel isoform information not available for this project.</p>'}
+    <p style="font-size:0.87rem;margin-top:0.75rem;">
+      To identify novel isoform transcripts not present in the reference GTF file, the gffcompare utility was run. Shared and novel transcripts were classified using the class codes shown above.
+    </p>
+  `
+}) %>

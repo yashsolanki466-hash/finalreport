@@ -1,0 +1,51 @@
+{
+  "ngsId": "260155",
+  "revision": 0,
+  "reportDate": "21/05/2026",
+  "pi": {
+    "title": "Dr.",
+    "name": "Sudharson Narayanan"
+  },
+  "sampleType": "PELLETED Cell",
+  "totalSamples": 1,
+  "projectTitle": "Whole Genome Sequencing & Analysis on Illumina Platforms",
+  "analyte": "DNA",
+  "extraction": {
+    "mode": "extracted",
+    "method": "CTAB extraction method"
+  },
+  "quant": {
+    "instrument": "Qubit\u00ae 4.0 Fluorometer",
+    "nanodropIncluded": false
+  },
+  "gel": {
+    "agarosePercent": 1.0,
+    "ladder": "100 BP Ladder",
+    "images": [
+      {
+        "id": "gel1",
+        "file": "gel1.png",
+        "caption": "Figure 01. QC on 1.0 % agarose gel"
+      }
+    ]
+  },
+  "showRemarksColumn": true,
+  "samples": [
+    {
+      "sn": 1,
+      "laneId": "1",
+      "sampleId": "LP1",
+      "concentration": 7.8,
+      "volume": 60,
+      "verdict": "PASS",
+      "remarks": "QC PASS"
+    }
+  ],
+  "extras": {
+    "identification": {
+      "primer": "16s universal primers",
+      "organism": "Lactococcus garvieae"
+    },
+    "customNote": "N/A"
+  }
+}

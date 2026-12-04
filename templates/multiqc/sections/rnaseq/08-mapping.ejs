@@ -1,0 +1,21 @@
+<%- include('../../components/mqc-card', {
+  id: 'sec-mapping',
+  title: 'Mapping to Reference Genome',
+  icon: 'arrows-left-right',
+  body: `
+    <p style="font-size:0.87rem;color:var(--bs-secondary-color);margin-bottom:0.5rem;">
+      Alignment of clean reads to the reference genome. Uniquely mapped reads typically represent high-quality alignments.
+    </p>
+
+    ${include('../../components/mqc-table', {
+      headers: ['Sample Name', 'Total Clean Reads', 'Mapped Reads', '% Mapped', 'Uniquely Mapped', '% Uniquely Mapped'],
+      rows: mapping_stats && mapping_stats.length > 0 ?
+        mapping_stats.map(function(r) {
+          return [String(r.sample_name || ''), String(r.total_reads || 'N/A'), String(r.mapped_reads || 'N/A'), String(r.percent_mapped || 'N/A'), String(r.unique_reads || 'N/A'), String(r.percent_unique || 'N/A')];
+        }) : []
+    })}
+
+    ${mapping_stats && mapping_stats.length > 0 ?
+      include('../../charts/mqc-bar-chart', { chartId: 'mapping', data: mapping_stats }) : ''}
+  `
+}) %>

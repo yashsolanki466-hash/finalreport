@@ -1,0 +1,47 @@
+                <div id="section-2" class="section">
+                    <h2>2. Sample Details <span class="header-date">Date: <%= report_date %></span></h2>
+                    <div class="table-wrapper">
+                        <div class="table-title">Table 2.1: Sample Specifications</div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width: 40%;">Parameter</th>
+                                    <th>Value</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Type of Sample</strong></td>
+                                    <td>
+                                        <%= typeof sample_type !=='undefined' ? sample_type : 'Leaf' %>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>No. of Samples</strong></td>
+                                    <td>
+                                        <%= sample_count %>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Samples ID</strong></td>
+                                    <td style="word-break: break-word;">
+                                        <%= samples.join(', ') %></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Shipping Condition</strong></td>
+                                    <td><%= typeof shipping_condition !== ' undefined' ? shipping_condition : 'NA' %>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>No. of Libraries Prepared</strong></td>
+                                    <td>
+                                        <%= typeof no_of_libraries_prepared !=='undefined' ? no_of_libraries_prepared :
+                                            sample_count %>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Section 3 -->

@@ -1,0 +1,37 @@
+<%- include('../../components/mqc-card', {
+  id: 'sec-methods',
+  title: 'Methods',
+  icon: 'flask',
+  body: `
+    <h6 style="font-size:0.85rem;">DNA Isolation and Quantitative Analysis</h6>
+    <p style="font-size:0.87rem;">
+      ${ (typeof rna_isolation_qc !== 'undefined' && rna_isolation_qc && rna_isolation_qc !== 'RNA sample was extracted from tissue sample using QIAGEN RNeasy mini kit (CAT.NO:74106). RNA quantity was measured using Qubitr 4.0 fluorometer and quality were analyzed by using agarose gel.')
+        ? rna_isolation_qc
+        : 'DNA samples were extracted from root samples using CTAB DNA extraction method. DNA quantity was measured using Qubitr 4.0 fluorometer and DNA sample was amplified using 16s primer set and analyzed by gel electrophoresis.' }
+    </p>
+
+    <h6 style="font-size:0.85rem;margin-top:1rem;">Preparation of Library</h6>
+    <p style="font-size:0.87rem;">
+      The V3-V4 (Product size ~459bp) region of 16s RNA gene was amplified using specific primers. PCR amplified product was re-amplified using specific V3-F and V4-R primers with overhang adapter via PCR.
+    </p>
+    <div class="mqc-info-box">
+      <strong>V3-F = 16S Amplicon PCR Forward Primer:</strong><br>
+      <code class="mqc-mono">TCGTCGGCAGCGTCAGATGTGTATAAGAGACAGCCTACGGGNGGCWGCAG</code><br><br>
+      <strong>V4-R = 16S Amplicon PCR Reverse Primer:</strong><br>
+      <code class="mqc-mono">GTCTCGTGGGCTCGGAGATGTGTATAAGAGACAGGACTACHVGGGTATCTAATCC</code>
+    </div>
+    <p style="font-size:0.87rem;">
+      Afterwards, PCR products were purified by using Ampure XP beads. The purified amplicons were subjected to index PCR using Nextera XT indices kit. The resulting indexed amplicons were purified using AmPure XP beads and checked on Agilent tapestation. Libraries were quantified using Qubit HS and qPCR mix pooled together for sequencing.
+    </p>
+
+    <h6 style="font-size:0.85rem;margin-top:1rem;">Library QC on Agilent TapeStation 4150</h6>
+    <p style="font-size:0.87rem;">
+      The amplified libraries were analyzed on TapeStation 4150 (Agilent Technologies) using High Sensitivity D1000 ScreenTape&reg; as per manufacturer's instructions.
+    </p>
+
+    <h6 style="font-size:0.85rem;margin-top:1rem;">Cluster Generation and Sequencing</h6>
+    <p style="font-size:0.87rem;">
+      The pooled PCR products (library) were loaded on sequencer for cluster generation by hybridization onto the oligonucleotide-coated surface of the flowcell. Immobilized DNA template copies were amplified by bridge amplification to generate clonal DNA clusters. Sequencing was performed using PE300 kit for sequencing of 16S sequencing on Miseq platform.
+    </p>
+  `
+}) %>

@@ -1,0 +1,19 @@
+<%- include('../../components/mqc-card', {
+  id: 'sec-pca',
+  title: 'Principal Component Analysis (PCA)',
+  icon: 'circle-nodes',
+  body: `
+    <p style="font-size:0.87rem;color:var(--bs-secondary-color);">
+      PCA plots visualize sample clustering and variance in expression space.
+    </p>
+    ${pca_plots && pca_plots.length > 0 ?
+      '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1rem;">' +
+      pca_plots.map(function(fig, idx) {
+        return '<div>' + include('../../components/mqc-image', {
+          src: fig.src, alt: 'PCA ' + (fig.title || idx),
+          caption: (fig.title || ('PCA plot ' + (idx + 1)))
+        }) + '</div>';
+      }).join('') + '</div>' :
+      '<p class="mqc-empty">No PCA plots available.</p>'}
+  `
+}) %>

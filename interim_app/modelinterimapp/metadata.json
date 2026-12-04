@@ -1,0 +1,6 @@
+{
+  "name": "LuminaSystems Dashboard",
+  "description": "A strategic overview dashboard with real-time performance metrics and project health tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,22 @@
+                    <div id="section-pca" class="section">
+                        <h2>5.<%= contentMainSec %>. PCA Plot <span class="header-date">Date: <%= report_date %></span></h2>
+                        <p>
+                            Principal Component Analysis (PCA) is a powerful statistical technique used to reduce the dimensionality of complex
+                            datasets while retaining the most important information. In RNA sequencing (RNA-Seq) data, PCA is particularly
+                            valuable for visualizing the relationships and similarities between samples. By transforming the data into a smaller
+                            set of principal components (PCs), PCA allows to identify patterns, detect outliers, and assess the overall
+                            structure of the data.
+                        </p>
+                        <p>
+                            After performing normalization through <%= dgeMethod %>, PCA was applied to the transformed data <%= dgeMethod === 'edgeR' ? '' : '(e.g., variance-stabilizing transformation or rlog) ' %>to ensure that any observed sample variation is not due to technical artifacts. The PCA plot
+                            was derived from <%= dgeMethod %> output using <strong><%= dgeMethod === 'edgeR' ? 'plotMDS' : 'plotPCA' %></strong> function. Output obtained is shown below:
+                        </p>
+
+                        <% pca_plots.forEach(function(plot, idx) { %>
+                            <div class="figure" style="text-align: center; margin: 30px auto; max-width: 880px;">
+                                <img src="<%= plot.src %>" alt="<%= plot.title %>" style="width: 100%; height: auto; border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: var(--card-shadow);" />
+                                <p class="caption">Figure 5.<%= contentMainSec %>.<%= idx + 1 %>: <%= plot.title %> showing variance in gene expression across samples, highlighting clustering patterns based on treatment conditions.</p>
+                            </div>
+                        <% }); %>
+                    </div>
+                    <% contentMainSec++; %>

@@ -1,0 +1,164 @@
+<%
+  /**
+   * REFACTORED RNA-Seq Report Template
+   * 
+   * This template orchestrates the rendering of a comprehensive RNA-Seq analysis report.
+   * It includes all sections, handles dynamic content, and maintains 100% functional parity
+   * with the original template.
+   * 
+   * Structure:
+   * - Layout (sidebar, cover, inline TOC)
+   * - Content sections (project details, methods, analysis results)
+   * - Styling (consolidated, modular CSS)
+   * - Scripting (modular JavaScript for navigation, charts, interactions)
+   */
+
+  // Import helpers and configuration
+  const config = {
+    hasNovel: (typeof novel_isoforms_count !== 'undefined' && novel_isoforms_count && novel_isoforms_count > 0),
+    dgeSecNum: function() { return this.hasNovel ? 8 : 7; },
+    correlationSecNum: function() { return this.hasNovel ? 9 : 8; }
+  };
+
+  // Safe global context exposure for included sub-templates
+  locals.hasNovel = config.hasNovel;
+  locals.dgeSecNum = config.dgeSecNum();
+  locals.correlationSecNum = config.correlationSecNum();
+  locals.contentMainSec = locals.correlationSecNum;
+
+  // Helper to safely check data existence
+  function has(data, path) {
+    if (!data) return false;
+    if (Array.isArray(data)) return data.length > 0;
+    return typeof data !== 'undefined' && data !== null;
+  }
+
+  // Helper for section rendering
+  function shouldRenderSection(data) {
+    if (Array.isArray(data)) return data.length > 0;
+    return typeof data !== 'undefined' && data !== null && data !== '';
+  }
+%>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Unigenome <%= project_id %></title>
+
+    <!-- External Dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        <%- include('styles/_variables.css') %>
+        <%- include('styles/_base.css') %>
+        <%- include('styles/_layout.css') %>
+        <%- include('styles/_components.css') %>
+        <%- include('styles/_utilities.css') %>
+        <%- include('styles/_responsive.css') %>
+        <%- include('styles/_print.css') %>
+        <%- include('styles/_toc-navigation.css') %>
+    </style>
+</head>
+<body>
+    <!-- Fixed Sidebar TOC (Desktop Only) -->
+    <%- include('layout/sidebar-toc.ejs') %>
+
+    <!-- Main Content Container -->
+    <div class="main-container">
+        <!-- Cover Page -->
+        <%- include('layout/cover.ejs') %>
+
+        <!-- Inline Table of Contents -->
+        <%- include('layout/inline-toc.ejs') %>
+
+        <!-- Section 1: Project Details -->
+        <%- include('sections/01-project-details.ejs') %>
+
+        <!-- Section 2: Sample Details -->
+        <%- include('sections/02-sample-details.ejs') %>
+
+        <!-- Section 3: Methods -->
+        <%- include('sections/03-methods.ejs') %>
+
+        <!-- Section 4: Wet Lab QC -->
+        <%- include('sections/04-wetlab-qc.ejs') %>
+
+        <!-- Section 5: Bioinformatics Analysis -->
+        <%- include('sections/05-bioinformatics-overview.ejs') %>
+
+        <!-- Section 5.1: Data Statistics -->
+        <% if (shouldRenderSection(sequencing_stats)) { %>
+            <%- include('sections/06-data-statistics.ejs') %>
+        <% } %>
+
+        <!-- Section 5.2: Reference Genome Info -->
+        <% if (typeof reference_organism !== 'undefined' && reference_organism) { %>
+            <%- include('sections/07-reference-genome.ejs') %>
+        <% } %>
+
+        <!-- Section 5.3: Mapping Results -->
+        <% if (shouldRenderSection(mapping_stats)) { %>
+            <%- include('sections/08-mapping.ejs') %>
+        <% } %>
+
+        <!-- Section 5.4: Transcript Assembly -->
+        <% if (shouldRenderSection(assembly_stats)) { %>
+            <%- include('sections/09-assembly.ejs') %>
+        <% } %>
+
+        <!-- Section 5.5: Novel Isoforms (Conditional) -->
+        <% if (config.hasNovel) { %>
+            <%- include('sections/10-novel-isoforms.ejs') %>
+        <% } %>
+
+        <!-- Section 5.<%= config.dgeSecNum() %>: DGE Analysis -->
+        <% if (shouldRenderSection(dge_figures)) { %>
+            <%- include('sections/11-dge.ejs') %>
+        <% } %>
+
+        <!-- Section 5.<%= config.correlationSecNum() %>: Correlation Analysis -->
+        <% if (shouldRenderSection(correlation_plots)) { %>
+            <%- include('sections/12-correlation.ejs') %>
+        <% } %>
+
+        <!-- Section 5.<%= config.correlationSecNum() + 1 %>: PCA Analysis -->
+        <% if (shouldRenderSection(pca_plots)) { %>
+            <%- include('sections/13-pca.ejs') %>
+        <% } %>
+
+        <!-- Section 5.<%= config.correlationSecNum() + 2 %>: Enrichment Analysis -->
+        <% if (func_assets && shouldRenderSection(func_assets.enrichment_plots)) { %>
+            <%- include('sections/14-enrichment.ejs') %>
+        <% } %>
+
+        <!-- Section 6: Deliverables -->
+        <%- include('sections/15-deliverables.ejs') %>
+    </div>
+
+    <!-- Mobile TOC Toggle Button -->
+    <button id="mobile-toc-toggle" aria-label="Toggle table of contents">☰</button>
+
+    <!-- Scripts -->
+    <script>
+        <%- include('js/dom-utils.js') %>
+        <%- include('js/toc-navigation.js') %>
+        <%- include('js/chart-renderer.js') %>
+        <%- include('js/scroll-utils.js') %>
+        
+        // Initialize all interactive features
+        document.addEventListener('DOMContentLoaded', function() {
+            initTOC();
+            initScrollSpy();
+            initScrollProgress();
+        });
+    </script>
+</body>
+</html>

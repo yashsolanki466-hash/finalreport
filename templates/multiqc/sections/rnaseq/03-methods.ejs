@@ -1,0 +1,47 @@
+<%
+  var wetLab = (static_snippets || {}).wet_lab || {};
+%>
+<%- include('../../components/mqc-card', {
+  id: 'sec-methods',
+  title: 'Wet-lab Methods',
+  icon: 'flask',
+  body: `
+    <h6 style="font-size:0.85rem;">${wetLab.rna_isolation_qc_header || '3.1 Isolation and Quantitative Analysis of RNA'}</h6>
+    <p style="font-size:0.87rem;">${wetLab.rna_isolation_qc || 'RNA was extracted from samples using standard methods. RNA quantity was measured using Qubit 4.0 fluorometer and quality analyzed on agarose gel.'}</p>
+
+    <h6 style="font-size:0.85rem;">${wetLab.library_preparation_header || '3.2 Preparation of Library'}</h6>
+    <p style="font-size:0.87rem;">${wetLab.library_preparation || 'The paired-end sequencing library was prepared using KAPA mRNA HyperPrep Kit for Illumina.'}</p>
+
+    <h6 style="font-size:0.85rem;">${wetLab.library_qc_header || '3.3 Library QC on TapeStation'}</h6>
+    <p style="font-size:0.87rem;">${wetLab.library_qc || 'Libraries were analyzed on TapeStation 4150 using High Sensitivity D1000 ScreenTape.'}</p>
+
+    ${wetLab.cluster_generation ? '<h6 style="font-size:0.85rem;">' + (wetLab.cluster_generation_header || '3.4 Cluster Generation and Sequencing') + '</h6><p style="font-size:0.87rem;">' + wetLab.cluster_generation + '</p>' : ''}
+
+    <h6 style="font-size:0.85rem;">RNA QC on agarose Gel</h6>
+    <p style="font-size:0.87rem;">RNA quality was validated using agarose gel electrophoresis to ensure intact ribosomal RNA bands (28S and 18S).</p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem;">
+      ${gel_image_src ? '<div>' + include('../../components/mqc-image', { src: gel_image_src, alt: 'Gel QC', caption: 'Figure 3.1: RNA QC on agarose gel' }) + '</div>' : ''}
+      ${gel_image_src2 ? '<div>' + include('../../components/mqc-image', { src: gel_image_src2, alt: 'Gel QC 2', caption: 'Figure 3.2: RNA QC (continued)' }) + '</div>' : ''}
+    </div>
+
+    ${lane_mapping && lane_mapping.rows && lane_mapping.rows.length > 0 ?
+      '<h6 style="font-size:0.85rem;margin-top:1rem;">Lane ID to Sample Mapping</h6>' +
+      include('../../components/mqc-table', { headers: lane_mapping.headers, rows: lane_mapping.rows }) : ''}
+
+    <h6 style="font-size:0.85rem;margin-top:1rem;">RNA Quantification (Qubit)</h6>
+    ${qubit_data ? (
+      qubit_data.headers ?
+        include('../../components/mqc-table', {
+          headers: ['S.N.', ...qubit_data.headers],
+          rows: (qubit_data.rows || []).map(function(r, i) { return [String(i + 1), ...r.map(function(c){ return c != null ? String(c) : ''; })]; })
+        }) :
+        Array.isArray(qubit_data) && qubit_data.length > 0 ?
+          include('../../components/mqc-table', {
+            headers: ['S.N.', 'Sample ID', 'Conc. (ng/µL)', 'Volume (µL)', 'Yield (µg)', 'Remarks'],
+            rows: qubit_data.map(function(q, i) { return [String(i + 1), q.sample_id || '', q.conc || 'N/A', q.vol || 'N/A', q.yield || 'N/A', q.remarks || '']; })
+          }) :
+          '<p class="mqc-empty">No Qubit data available.</p>'
+    ) : '<p class="mqc-empty">No Qubit data available.</p>'}
+  `
+}) %>

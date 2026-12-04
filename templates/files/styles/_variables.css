@@ -1,0 +1,150 @@
+/* ============================================================================
+ * REPORT DESIGN TOKENS
+ * Publication-grade RNA-seq report theme. Keep aliases for legacy inline styles.
+ * ============================================================================ */
+
+:root {
+    /* Brand ink and accents */
+    --color-primary: #E06D1B;
+    --color-primary-hover: #C25A0F;
+    --color-primary-soft: #FFF3E8;
+    --color-primary-strong: #B84A00;
+
+    --color-secondary: #0F2547;
+    --color-secondary-soft: #EEF3FB;
+    --color-secondary-deep: #081A2F;
+
+    --color-accent: #2B6CB0;
+    --color-accent-soft: #EAF3FF;
+    --color-accent-deep: #1C4F8A;
+
+    /* Text and paper */
+    --color-text-main: #1C2430;
+    --color-text-muted: #586A7F;
+    --color-text-faint: #8A97A8;
+    --color-bg-body: #F3F5F9;
+    --color-bg-sidebar: #F3F5F9;
+    --color-bg-paper: #FFFFFF;
+    --color-bg-contrast: #F7F9FC;
+
+    /* Rules and status */
+    --color-border: #D8E0EA;
+    --color-border-soft: #E9EEF4;
+    --color-border-strong: #AEBBCB;
+    --color-rule-strong: var(--color-secondary);
+    --color-rule-hairline: var(--color-border);
+    --color-ink: var(--color-secondary);
+
+    --color-success: #15803D;
+    --color-success-soft: #E9F7EF;
+    --color-warning: #B7791F;
+    --color-warning-soft: #FCF3DE;
+    --color-error: #B42318;
+    --color-error-soft: #FCEAE8;
+
+    /* Legacy aliases used by a few existing section inline styles */
+    --primary-color: var(--color-primary);
+    --primary-hover: var(--color-primary-hover);
+    --primary-soft: var(--color-primary-soft);
+    --secondary-color: var(--color-secondary);
+    --secondary-soft: var(--color-secondary-soft);
+    --accent-color: var(--color-accent);
+    --accent-soft: var(--color-accent-soft);
+    --text-main: var(--color-text-main);
+    --text-muted: var(--color-text-muted);
+    --text-faint: var(--color-text-faint);
+    --bg-body: var(--color-bg-body);
+    --bg-paper: var(--color-bg-paper);
+    --border-color: var(--color-border);
+    --border-soft: var(--color-border-soft);
+    --card-shadow: none;
+
+    /* Type */
+    --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --font-ui: 'Outfit', Inter, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+    --font-size-xs: 10px;
+    --font-size-sm: 11px;
+    --font-size-base: 12.5px;
+    --font-size-md: 13px;
+    --font-size-lg: 14px;
+    --font-size-xl: 15px;
+    --font-size-2xl: 16px;
+    --font-size-3xl: 18px;
+    --font-size-4xl: 20px;
+    --font-size-5xl: 22px;
+    --font-size-6xl: 24px;
+    --font-size-7xl: 28px;
+    --font-size-8xl: 32px;
+    --font-size-9xl: 40px;
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    --line-height-tight: 1.25;
+    --line-height-normal: 1.5;
+    --line-height-relaxed: 1.72;
+    --measure-prose: 65ch;
+    --measure-narrow: 48rem;
+
+    /* Layout and rhythm */
+    --space-0: 0;
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 14px;
+    --space-5: 16px;
+    --space-6: 18px;
+    --space-7: 22px;
+    --space-8: 24px;
+    --space-9: 28px;
+    --space-10: 32px;
+    --space-11: 40px;
+    --space-12: 48px;
+    --space-13: 56px;
+    --space-14: 72px;
+    --space-15: 88px;
+    --sidebar-width: 296px;
+    --container-max-width: 1120px;
+    --container-padding: 32px;
+    --section-padding: 44px 50px;
+    --section-gap: 72px;
+    --content-gutter: 24px;
+
+    /* Surfaces and effects */
+    --radius-none: 0;
+    --radius-sm: 2px;
+    --radius-md: 4px;
+    --radius-lg: 0;
+    --radius-xl: 0;
+    --radius-full: 999px;
+    --shadow-none: none;
+    --shadow-card: none;
+    --shadow-card-hover: 0 8px 20px -18px rgba(15, 37, 71, 0.45);
+    --shadow-soft: 0 8px 20px -18px rgba(15, 37, 71, 0.35);
+    --shadow-glow: 0 8px 20px -16px rgba(224, 109, 27, 0.65);
+    --blur-glass: none;
+    --rule-hairline: 1px solid var(--color-rule-hairline);
+    --rule-strong: 2px solid var(--color-rule-strong);
+
+    --transition-fast: 0.15s ease;
+    --transition-normal: 0.2s ease;
+    --transition-smooth: 0.25s ease;
+    --transition-slow: 0.3s ease;
+
+    --z-base: 0;
+    --z-dropdown: 100;
+    --z-sticky: 500;
+    --z-fixed: 1000;
+    --z-modal: 1010;
+}
+
+@media print {
+    :root {
+        --color-bg-body: #FFFFFF;
+        --color-bg-sidebar: #FFFFFF;
+        --color-text-main: #111111;
+        --color-border: #B8B8B8;
+        --color-border-soft: #D8D8D8;
+    }
+}

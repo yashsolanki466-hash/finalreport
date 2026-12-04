@@ -1,0 +1,118 @@
+{
+  "ngsId": "260213",
+  "revision": 2,
+  "reportDate": "31/08/2026",
+  "pi": {
+    "title": "Dr.",
+    "name": "Sudharson Narayanan"
+  },
+  "sampleType": "Fish Larvae",
+  "totalSamples": 9,
+  "projectTitle": "Reference-Based RNA Sequencing on Illumina NovaSeq X Plus Platform with Standard",
+  "analyte": "RNA",
+  "extraction": {
+    "mode": "extracted",
+    "method": "TRIzol extraction method"
+  },
+  "quant": {
+    "instrument": "Qubit\u00ae 4.0 Fluorometer",
+    "nanodropIncluded": false
+  },
+  "gel": {
+    "agarosePercent": 1.0,
+    "images": [
+      {
+        "id": "gel1",
+        "file": "gel1.png",
+        "caption": "Figure 01. QC on 1.0 % agarose gel"
+      }
+    ]
+  },
+  "showRemarksColumn": true,
+  "samples": [
+    {
+      "sn": 1,
+      "laneId": "1",
+      "sampleId": "FL-1",
+      "concentration": 135.0,
+      "volume": 50,
+      "verdict": "PASS",
+      "remarks": "QC PASS"
+    },
+    {
+      "sn": 2,
+      "laneId": "2",
+      "sampleId": "FL-2",
+      "concentration": 150.0,
+      "volume": 50,
+      "verdict": "PASS",
+      "remarks": "QC PASS"
+    },
+    {
+      "sn": 3,
+      "laneId": "3",
+      "sampleId": "FL-3",
+      "concentration": 165.0,
+      "volume": 50,
+      "verdict": "PASS",
+      "remarks": "QC PASS"
+    },
+    {
+      "sn": 4,
+      "laneId": "4",
+      "sampleId": "FL-4",
+      "concentration": 180.0,
+      "volume": 50,
+      "verdict": "PASS",
+      "remarks": "QC PASS"
+    },
+    {
+      "sn": 5,
+      "laneId": "5",
+      "sampleId": "FL-5",
+      "concentration": 195.0,
+      "volume": 50,
+      "verdict": "PASS",
+      "remarks": "QC PASS"
+    },
+    {
+      "sn": 6,
+      "laneId": "6",
+      "sampleId": "FL-6",
+      "concentration": 210.0,
+      "volume": 50,
+      "verdict": "PASS",
+      "remarks": "QC PASS"
+    },
+    {
+      "sn": 7,
+      "laneId": "7",
+      "sampleId": "FL-7",
+      "concentration": 225.0,
+      "volume": 50,
+      "verdict": "PASS",
+      "remarks": "QC PASS"
+    },
+    {
+      "sn": 8,
+      "laneId": "8",
+      "sampleId": "FL-8",
+      "concentration": 240.0,
+      "volume": 50,
+      "verdict": "PASS",
+      "remarks": "QC PASS"
+    },
+    {
+      "sn": 9,
+      "laneId": "9",
+      "sampleId": "FL-9",
+      "concentration": 255.0,
+      "volume": 50,
+      "verdict": "PASS",
+      "remarks": "QC PASS"
+    }
+  ],
+  "extras": {
+    "customNote": "N/A"
+  }
+}

@@ -1,0 +1,29 @@
+node_modules/
+dist/
+dist-electron/
+interim_app/dist/
+interim_app/node_modules/
+storage/
+scratch/
+*.zip
+*.log
+.report_cache.json
+
+# Large reference / sample datasets & scratch outputs
+html files to make changes in/
+WQC/
+japonica/
+src/novogenereport.html
+templates/OLDREPORT/
+templates/interactive_dge_v2.html
+*.docx
+*.xlsx
+
+# Temporary root scripts & test HTML outputs
+/temp-*
+/temp_*
+/test_*.html
+/clauderepo*.html
+/260009_report_redesigned.html
+/multiqc_report.html
+/report_16s_dashboard.html

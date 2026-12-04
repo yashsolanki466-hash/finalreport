@@ -1,0 +1,26 @@
+<%- include('../../components/mqc-card', {
+  id: 'sec-results',
+  title: 'Results',
+  icon: 'flask-vial',
+  body: `
+    <h6 style="font-size:0.85rem;">DNA QC on agarose Gel</h6>
+    ${gel_image_src ?
+      '<div style="margin:0.5rem 0;">' + include('../../components/mqc-image', {
+        src: gel_image_src, alt: 'Agarose Gel QC', caption: 'Figure 1: QC of amplicons on agarose gel'
+      }) + '</div>' : ''}
+
+    ${lane_mapping && lane_mapping.rows && lane_mapping.rows.length > 0 ?
+      '<h6 style="font-size:0.85rem;margin-top:1rem;">Lane ID Mapping</h6>' +
+      include('../../components/mqc-table', { headers: lane_mapping.headers || [], rows: lane_mapping.rows }) : ''}
+
+    ${qubit_data && qubit_data.length > 0 ?
+      '<h6 style="font-size:0.85rem;margin-top:1rem;">Qubit&reg; 4.0 Fluorometer Readings</h6>' +
+      include('../../components/mqc-table', {
+        headers: ['Sample ID', 'Concentration (ng/µl)', 'Volume (µl)', 'Yield (ng)', 'Remarks'],
+        rows: qubit_data.map(function(q) {
+          return [String(q.sample_id || ''), String(q.conc || ''), String(q.vol || ''), String(q.yield || ''), String(q.remarks || '')];
+        })
+      }) :
+      '<p class="mqc-empty">No Qubit data available.</p>'}
+  `
+}) %>

@@ -1,0 +1,41 @@
+<%- include('../../components/mqc-card', {
+  id: 'sec-samples',
+  title: 'Sample Details',
+  icon: 'vials',
+  body: `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
+      <div>
+        ${include('../../components/mqc-table', {
+          headers: ['Parameter', 'Value'],
+          rows: [
+            ['Type of Sample', sample_type || 'N/A'],
+            ['No. of Samples', String(sample_count || 0)],
+            ['Shipping Condition', shipping_condition || 'NA'],
+            ['No. of Libraries Prepared', no_of_libraries_prepared || String(sample_count || 0)]
+          ]
+        })}
+      </div>
+      <div>
+        <h6 style="font-size:0.85rem;margin-bottom:0.5rem;">Sample IDs</h6>
+        <div style="display:flex;flex-wrap:wrap;gap:0.35rem;">
+          ${(samples || []).map(function(s) { return '<span class="badge" style="background:var(--mqc-primary);font-size:0.72rem;">' + s + '</span>'; }).join('')}
+          ${(!samples || !samples.length) ? '<span class="mqc-empty">No samples listed</span>' : ''}
+        </div>
+      </div>
+    </div>
+    <h6 style="font-size:0.85rem;margin-bottom:0.5rem;">RNA Quantification (Qubit)</h6>
+    ${qubit_data ? (
+      qubit_data.headers ?
+        include('../../components/mqc-table', {
+          headers: ['S.N.', ...qubit_data.headers],
+          rows: (qubit_data.rows || []).map(function(r, i) { return [String(i + 1), ...r.map(function(c){ return c != null ? String(c) : ''; })]; })
+        }) :
+        Array.isArray(qubit_data) && qubit_data.length > 0 ?
+          include('../../components/mqc-table', {
+            headers: ['S.N.', 'Sample ID', 'Conc. (ng/µL)', 'Volume (µL)', 'Yield (µg)', 'Remarks'],
+            rows: qubit_data.map(function(q, i) { return [String(i + 1), q.sample_id || '', q.conc || 'N/A', q.vol || 'N/A', q.yield || 'N/A', q.remarks || '']; })
+          }) :
+          '<p class="mqc-empty">No Qubit data available.</p>'
+    ) : '<p class="mqc-empty">No Qubit data available.</p>'}
+  `
+}) %>

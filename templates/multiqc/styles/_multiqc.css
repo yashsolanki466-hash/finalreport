@@ -1,0 +1,419 @@
+/* ==============================================
+   Authentic MultiQC Design System — CSS
+   ============================================== */
+
+:root {
+  --mqc-sidebar-w: 240px;
+}
+
+/* ── Light Mode (Default) ── */
+body, body[data-bs-theme="light"] {
+  --mqc-bg:                  #f6f8fa;
+  --mqc-fg:                  #24292f;
+  --mqc-card-bg:             #ffffff;
+  --mqc-card-border:         #d0d7de;
+  --mqc-card-shadow:         0 1px 3px rgba(31, 35, 40, 0.05);
+  
+  --mqc-header-bg:           #f2f5f8;
+  --mqc-header-fg:           #24292f;
+  --mqc-header-border:       #d0d7de;
+
+  --mqc-sidebar-bg:          #f2f5f8;
+  --mqc-sidebar-fg:          #4d5662;
+  --mqc-sidebar-border:      #d0d7de;
+  --mqc-sidebar-title:       #24292f;
+  --mqc-sidebar-link:        #4d5662;
+  --mqc-sidebar-link-hover:  #0969da;
+  --mqc-sidebar-hover:       rgba(9, 105, 218, 0.06);
+  --mqc-sidebar-active-bg:   rgba(9, 105, 218, 0.12);
+  --mqc-sidebar-active-fg:   #0969da;
+  --mqc-sidebar-active-bar:  #0969da;
+  --mqc-sidebar-icon:        #656d76;
+
+  --mqc-btn-bg:              #f6f8fa;
+  --mqc-btn-fg:              #24292f;
+  --mqc-btn-border:          #d0d7de;
+  --mqc-btn-hover-bg:        #eaeef2;
+  --mqc-btn-hover-border:    #afb8c1;
+
+  --mqc-table-header-bg:     #f6f8fa;
+  --mqc-table-header-fg:     #24292f;
+  --mqc-table-row-even:      #f6f8fa;
+  --mqc-table-hover-bg:      rgba(9, 105, 218, 0.05);
+  --mqc-table-border:        #d0d7de;
+
+  --mqc-muted:               #656d76;
+  --mqc-muted-soft:          #57606a;
+  --mqc-info-bg:             #ddf4ff;
+  --mqc-info-border:         #54aeff;
+  --mqc-info-fg:             #0969da;
+
+  --mqc-accent:              #f15a24;
+  --mqc-accent-blue:         #0969da;
+  --mqc-success:             #1a7f37;
+  --mqc-warning:             #9a6700;
+  --mqc-error:               #cf222e;
+
+  background-color: var(--mqc-bg) !important;
+  color: var(--mqc-fg) !important;
+}
+
+/* ── Dark Mode ── */
+body[data-bs-theme="dark"] {
+  --mqc-bg:                  #0d1117;
+  --mqc-fg:                  #f0f6fc;
+  --mqc-card-bg:             #161b22;
+  --mqc-card-border:         #30363d;
+  --mqc-card-shadow:         0 1px 3px rgba(0, 0, 0, 0.4);
+
+  --mqc-header-bg:           #161b22;
+  --mqc-header-fg:           #f0f6fc;
+  --mqc-header-border:       #30363d;
+
+  --mqc-sidebar-bg:          #161b22;
+  --mqc-sidebar-fg:          #8b949e;
+  --mqc-sidebar-border:      #30363d;
+  --mqc-sidebar-title:       #f0f6fc;
+  --mqc-sidebar-link:        #8b949e;
+  --mqc-sidebar-link-hover:  #58a6ff;
+  --mqc-sidebar-hover:       rgba(56, 139, 253, 0.1);
+  --mqc-sidebar-active-bg:   rgba(56, 139, 253, 0.18);
+  --mqc-sidebar-active-fg:   #58a6ff;
+  --mqc-sidebar-active-bar:  #58a6ff;
+  --mqc-sidebar-icon:        #8b949e;
+
+  --mqc-btn-bg:              #21262d;
+  --mqc-btn-fg:              #c9d1d9;
+  --mqc-btn-border:          #30363d;
+  --mqc-btn-hover-bg:        #30363d;
+  --mqc-btn-hover-border:    #8b949e;
+
+  --mqc-table-header-bg:     #21262d;
+  --mqc-table-header-fg:     #f0f6fc;
+  --mqc-table-row-even:      #161b22;
+  --mqc-table-hover-bg:      rgba(56, 139, 253, 0.12);
+  --mqc-table-border:        #30363d;
+
+  --mqc-muted:               #8b949e;
+  --mqc-muted-soft:          #c9d1d9;
+  --mqc-info-bg:             rgba(56, 139, 253, 0.15);
+  --mqc-info-border:         #38bdf8;
+  --mqc-info-fg:             #38bdf8;
+
+  --mqc-accent:              #f15a24;
+  --mqc-accent-blue:         #38bdf8;
+  --mqc-success:             #3fb950;
+  --mqc-warning:             #d29922;
+  --mqc-error:               #f85149;
+
+  background-color: var(--mqc-bg) !important;
+  color: var(--mqc-fg) !important;
+}
+
+/* ── Typography ── */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--mqc-fg);
+  font-weight: 600;
+  margin-top: 0;
+}
+
+p {
+  color: var(--mqc-fg);
+  line-height: 1.5;
+  margin-bottom: 0.85rem;
+}
+
+/* ── MultiQC Button Style (.mqc-btn) ── */
+.mqc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 3px 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--mqc-btn-fg);
+  background-color: var(--mqc-btn-bg);
+  border: 1px solid var(--mqc-btn-border);
+  border-radius: 4px;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  text-decoration: none;
+  box-shadow: 0 1px 0 rgba(27, 31, 36, 0.04);
+}
+.mqc-btn:hover {
+  background-color: var(--mqc-btn-hover-bg);
+  border-color: var(--mqc-btn-hover-border);
+  color: var(--mqc-btn-fg);
+}
+.mqc-btn i {
+  font-size: 0.75rem;
+  color: var(--mqc-muted);
+}
+.mqc-btn:hover i {
+  color: var(--mqc-btn-fg);
+}
+
+.mqc-btn-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ==============================================
+   Cards & Section Containers
+   ============================================== */
+
+.mqc-section-card {
+  border: 1px solid var(--mqc-card-border);
+  border-radius: 6px;
+  box-shadow: var(--mqc-card-shadow);
+  overflow: hidden;
+  margin-bottom: 1.75rem;
+  background: var(--mqc-card-bg);
+  color: var(--mqc-fg);
+}
+
+/* Section Header Bar */
+.mqc-section-header {
+  padding: 0.85rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--mqc-card-border);
+  background: var(--mqc-card-bg);
+}
+
+.mqc-section-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mqc-section-icon {
+  color: var(--mqc-accent-blue);
+  font-size: 1rem;
+}
+
+.mqc-section-title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--mqc-fg);
+  line-height: 1.2;
+}
+
+.mqc-section-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mqc-section-body {
+  padding: 1.25rem;
+  color: var(--mqc-fg);
+}
+
+/* Collapsed card support */
+.mqc-section-card.mqc-collapsed .mqc-section-body {
+  display: none;
+}
+
+/* ==============================================
+   Proper Image & Iframe Plot Styling
+   ============================================== */
+
+.mqc-figure {
+  text-align: center;
+  margin: 1.25rem 0;
+}
+
+.mqc-figure img,
+.mqc-image-wrap img,
+.tapestation-card img {
+  max-width: 100%;
+  max-height: 550px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 4px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--mqc-card-border);
+  margin: 0 auto;
+  display: block;
+}
+
+.mqc-figure figcaption {
+  font-size: 0.8rem;
+  color: var(--mqc-muted);
+  margin-top: 0.5rem;
+  font-style: italic;
+}
+
+/* Wrapper for interactive HTML plots */
+.mqc-iframe-wrap {
+  width: 100%;
+  border: 1px solid var(--mqc-card-border);
+  border-radius: 6px;
+  background: #ffffff;
+  margin: 0.75rem 0 1.25rem;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+}
+
+.mqc-iframe-wrap iframe {
+  width: 100% !important;
+  border: none !important;
+  display: block !important;
+  background: #ffffff;
+}
+
+/* ==============================================
+   Tables (Compact & Sortable)
+   ============================================== */
+
+.mqc-table {
+  font-size: 0.78rem;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-top: 0.5rem;
+  margin-bottom: 0.75rem;
+  color: var(--mqc-fg);
+  border: 1px solid var(--mqc-table-border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.mqc-table thead th {
+  background: var(--mqc-table-header-bg);
+  color: var(--mqc-table-header-fg);
+  font-weight: 600;
+  text-transform: none;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  padding: 0.45rem 0.75rem;
+  border-bottom: 1px solid var(--mqc-table-border);
+  cursor: pointer;
+  user-select: none;
+}
+
+.mqc-table tbody tr {
+  background: transparent;
+}
+.mqc-table tbody tr:nth-child(even) {
+  background: var(--mqc-table-row-even);
+}
+.mqc-table tbody tr:hover {
+  background: var(--mqc-table-hover-bg);
+}
+
+.mqc-table tbody td {
+  padding: 0.4rem 0.75rem;
+  border-bottom: 1px solid var(--mqc-table-border);
+  color: var(--mqc-fg);
+  vertical-align: middle;
+}
+
+.mqc-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.mqc-table tbody td:first-child {
+  font-weight: 600;
+}
+
+/* ── Badges ── */
+.mqc-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  display: inline-block;
+  line-height: 1;
+}
+.mqc-badge-pass  { background: var(--mqc-success); color: #fff; }
+.mqc-badge-warn  { background: var(--mqc-warning); color: #1e293b; }
+.mqc-badge-fail  { background: var(--mqc-error); color: #fff; }
+
+/* ── Terminal tree ── */
+.mqc-terminal {
+  background: #0d1117;
+  color: #38bdf8;
+  font-family: ui-monospace, SFMono-Regular, SF Pro Mono, Menlo, Consolas, monospace;
+  font-size: 0.75rem;
+  padding: 1rem;
+  border-radius: 4px;
+  overflow-x: auto;
+  white-space: pre;
+  line-height: 1.5;
+  border: 1px solid var(--mqc-card-border);
+}
+
+/* ── Info box ── */
+.mqc-info-box {
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--mqc-info-border);
+  background: var(--mqc-info-bg);
+  border-radius: 0 4px 4px 0;
+  font-size: 0.8rem;
+  color: var(--mqc-info-fg);
+  margin: 0.85rem 0;
+  line-height: 1.5;
+}
+
+/* ── Code inline ── */
+.mqc-mono {
+  font-family: ui-monospace, SFMono-Regular, SF Pro Mono, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  background: var(--mqc-btn-bg);
+  border: 1px solid var(--mqc-btn-border);
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: var(--mqc-fg);
+  word-break: break-all;
+}
+
+/* ── TapeStation cards ── */
+.tapestation-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.tapestation-card {
+  border: 1px solid var(--mqc-card-border);
+  border-radius: 4px;
+  padding: 0.85rem;
+  text-align: center;
+  background: var(--mqc-card-bg);
+}
+.tapestation-card img {
+  max-width: 100%;
+  max-height: 380px;
+  height: auto;
+  border-radius: 3px;
+  border: 1px solid var(--mqc-card-border);
+}
+.tapestation-card span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--mqc-fg);
+  display: block;
+  margin-top: 0.5rem;
+}
+
+/* ── Empty ── */
+.mqc-empty {
+  color: var(--mqc-muted);
+  font-style: italic;
+  padding: 1rem 0;
+  text-align: center;
+}

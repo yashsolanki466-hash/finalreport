@@ -1,0 +1,23 @@
+                <div id="section-4" class="section">
+                    <h2>4. Quantity and quality check (QC) of library on Agilent Tape Station 4150 <span class="header-date">Date: <%= report_date %></span></h2>
+
+                    <h3 id="section-4-1">4.1. TapeStation profiles of library loaded in Agilent High Sensitivity D1000ScreenTape&reg;:
+                    </h3>
+                    <p>Agilent High Sensitivity D1000 ScreenTape® profiles for prepared libraries are shown below:</p>
+
+                    <% if (typeof tapestation_images !=='undefined' && tapestation_images && tapestation_images.length>
+                        0) { %>
+                        <div class="tapestation-grid">
+                            <% tapestation_images.forEach(function(img, index) { %>
+                                <div class="tapestation-card">
+                                    <img src="<%= img.src %>" alt="TapeStation <%= img.sample_id %>"
+                                        style="max-width: 100%; max-height: 500px; object-fit: contain;" />
+                                    <span>Figure 4.1.<%= index + 1 %>: <%= img.sample_id %></span>
+                                </div>
+                                <% }); %>
+                        </div>
+                        <% } else { %>
+                            <p><em>TapeStation profile images not supplied or embedded.</em></p>
+                            <% } %>
+                </div>
+

@@ -1,0 +1,22 @@
+<%
+  /**
+   * Info Box Component
+   * 
+   * Renders an alert/info/warning box with left border.
+   * Replaces repeated info-box patterns.
+   * 
+   * Parameters:
+   *   - type (string): 'info', 'warning', 'error', 'success' (default: 'info')
+   *   - content (string): Box content (HTML safe)
+   *   - title (string): Optional box title
+   */
+  
+  const type_class = `info-box info-box-${type || 'info'}`;
+%>
+
+<div class="<%= type_class %>">
+  <% if (title) { %>
+    <div class="info-box-title"><%= title %></div>
+  <% } %>
+  <div class="info-box-content"><%- content %></div>
+</div>

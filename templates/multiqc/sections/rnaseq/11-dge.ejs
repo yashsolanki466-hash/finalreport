@@ -1,0 +1,66 @@
+<%- include('../../components/mqc-card', {
+  id: 'sec-dge',
+  title: 'Differential Expression Analysis',
+  icon: 'chart-line',
+  body: `
+    <p style="font-size:0.87rem;color:var(--bs-secondary-color);">
+      Differential expression analysis was performed using ${dgeMethod || 'DESeq2'}. Significantly differentially expressed genes (DEGs) were identified and visualized with MA and Volcano plots.
+    </p>
+
+    ${dge_comparison_table && dge_comparison_table.rows && dge_comparison_table.rows.length > 0 ?
+      '<h6 style="font-size:0.85rem;margin-top:0.5rem;">Comparison Information</h6>' +
+      include('../../components/mqc-table', { headers: dge_comparison_table.headers || ['Comparison', 'Description'], rows: dge_comparison_table.rows }) : ''}
+
+    ${typeof dgeMethod !== 'undefined' && dgeMethod && dgeMethod.toLowerCase().includes('edger') ?
+      '<p style="font-size:0.85rem;font-weight:600;margin:0.75rem 0;line-height:1.5;"><strong>Note:</strong> We recommend a minimum of triplicates per group in RNA-Seq experiments to obtain statistically significant results in differential expression analysis. However, as there are no replicates in this study, we performed DEG analysis using edgeR, which is capable of producing reasonable results in single-sample comparisons.</p>' : ''}
+
+    ${dge_group_table && dge_group_table.rows && dge_group_table.rows.length > 0 ?
+      '<h6 style="font-size:0.85rem;margin-top:1rem;">Group-wise Sample Description</h6>' +
+      include('../../components/mqc-table', { headers: dge_group_table.headers || ['Group Name', 'Sample Name'], rows: dge_group_table.rows }) : ''}
+
+    ${diff_expr_stats && diff_expr_stats.length > 0 ?
+      '<h6 style="font-size:0.85rem;margin-top:1rem;">Differential Expression Statistics</h6>' +
+      include('../../components/mqc-table', {
+        headers: ['Comparison', 'Total Genes', 'Downregulated', 'Upregulated', 'Significantly Down', 'Significantly Up', 'Total Significant'],
+        rows: diff_expr_stats.map(function(row) {
+          return [String(row.comparison || ''), String(row.total_genes || 0), String(row.raw_down || 0), String(row.raw_up || 0), String(row.sig_down || 0), String(row.sig_up || 0), String(row.total_sig || 0)];
+        })
+      }) : ''}
+
+    <h6 style="font-size:0.85rem;margin-top:1rem;">MA and Volcano Plots</h6>
+    ${dge_figures && dge_figures.length > 0 ?
+      include('../../charts/mqc-scatter-tabs', { chartId: 'dge', dgeFigures: dge_figures }) :
+      '<p class="mqc-empty">No DGE figure data available.</p>'}
+
+    ${dge_figures && dge_figures.length > 0 && dge_figures.some(function(f){ return f.heatmap_png_src; }) ?
+      '<h6 style="font-size:0.85rem;margin-top:1rem;">Expression Heatmaps</h6>' +
+      dge_figures.filter(function(f){ return f.heatmap_png_src; }).map(function(f, idx) {
+        return '<div style="margin:0.5rem 0;">' + include('../../components/mqc-image', {
+          src: f.heatmap_png_src, alt: 'Heatmap ' + (f.comparison || idx),
+          caption: 'Expression heatmap for ' + (f.comparison || ('comparison ' + (idx + 1))) + '.'
+        }) + '</div>';
+      }).join('') : ''}
+
+    ${go_distribution && go_distribution.length > 0 ?
+      '<h6 style="font-size:0.85rem;margin-top:1rem;">GO Distribution</h6>' +
+      include('../../components/mqc-table', {
+        headers: ['Sample Name', 'Significant DGE', '# Seq with GO', 'Biological Process', 'Cellular Component', 'Molecular Function'],
+        rows: go_distribution.map(function(row) {
+          return [String(row.combination || ''), String(row.sig_dge || 0), String(row.sq_go || 0), String(row.bp || 0), String(row.cc || 0), String(row.mf || 0)];
+        })
+      }) : ''}
+
+    ${func_assets && func_assets.kegg_results_preview && func_assets.kegg_results_preview.length > 0 ?
+      '<h6 style="font-size:0.85rem;margin-top:1rem;">KEGG Pathway Statistics</h6>' +
+      include('../../components/mqc-table', {
+        headers: func_assets.kegg_results_preview[0] || [], 
+        rows: func_assets.kegg_results_preview.slice(1)
+      }) : ''}
+
+    ${(func_assets && func_assets.kegg_pathway_image_src) || pathway_ex_figure_src ?
+      '<div style="margin-top:1rem;">' + include('../../components/mqc-image', {
+        src: (func_assets && func_assets.kegg_pathway_image_src) || pathway_ex_figure_src,
+        alt: 'KEGG pathway', caption: 'Figure: Example KEGG pathway image'
+      }) + '</div>' : ''}
+  `
+}) %>

@@ -1,0 +1,35 @@
+<nav id="mqc-sidebar" class="mqc-sidebar" aria-label="Report navigation">
+  <div class="mqc-sidebar-brand">
+    <% if (typeof logo_path !== 'undefined' && logo_path) { %>
+      <img src="<%= logo_path %>" alt="Unigenome Logo" style="max-height: 38px; max-width: 160px; object-fit: contain;">
+    <% } else { %>
+      <i class="fa-solid fa-dna" style="color:var(--mqc-accent,#f15a24);font-size:1.4rem;"></i>
+      <div>
+        <div class="brand-title">Unigenome</div>
+        <div class="brand-version">16S Report</div>
+      </div>
+    <% } %>
+  </div>
+  <ul class="mqc-nav">
+    <% if (typeof sections !== 'undefined' && sections) { %>
+      <% sections.forEach(function(sec) { %>
+        <li class="mqc-nav-item">
+          <a class="mqc-nav-link" href="#<%= sec.id %>">
+            <i class="fa-solid fa-<%= sec.icon %>"></i>
+            <span><%= sec.title %></span>
+          </a>
+        </li>
+      <% }); %>
+    <% } %>
+  </ul>
+  <div class="mqc-sidebar-footer">
+    <button id="mqc-sidebar-collapse" class="mqc-btn w-100 justify-content-center" title="Collapse sidebar">
+      <i class="fa-solid fa-angles-left"></i>
+      <span>Collapse</span>
+    </button>
+  </div>
+</nav>
+
+<button id="mqc-sidebar-toggle" aria-label="Toggle sidebar">
+  <i class="fa-solid fa-bars"></i>
+</button>

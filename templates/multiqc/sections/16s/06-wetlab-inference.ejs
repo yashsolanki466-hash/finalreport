@@ -1,0 +1,14 @@
+<%- include('../../components/mqc-card', {
+  id: 'sec-inference',
+  title: 'Wetlab Inference',
+  icon: 'lightbulb',
+  body: `
+    ${conclusions && conclusions.length > 0 ?
+      '<ul class="m-0" style="padding-left:1.25rem;margin:0.25rem 0;">' + conclusions.map(function(c) { return '<li>' + c + '</li>'; }).join('') + '</ul>' :
+      '<ul class="m-0" style="padding-left:1.25rem;margin:0.25rem 0;">' +
+        '<li>The libraries were prepared from the samples by using Nextera XT Indices kit.</li>' +
+        '<li>The average size of library is 600bp for 16s pool.</li>' +
+        '<li>The libraries were sequenced on Illumina Miseq platform (2 x 300 bp chemistry) to generate ~1,00,000 reads/sample.</li>' +
+      '</ul>'}
+  `
+}) %>

@@ -1,0 +1,23 @@
+<div id="section-5-7" class="section">
+    <h3>5.7. Comparison of assembled transcripts with reference transcripts</h3>
+    <p>
+        <%- static_snippets.assembly?.gffcompare_methodology
+            || 'For comparison of assembled transcripts with reference transcripts, Gffcompare utility was run.'
+            %>
+    </p>
+
+    <% if (gffcompare_codes_src) { %>
+        <div class="figure">
+            <img src="<%= gffcompare_codes_src %>" alt="Gffcompare class codes" />
+            <p class="caption">Figure 5.7.1: Different class codes and their descriptions
+                (https://ccb.jhu.edu/software/stringtie/gffcompare.shtml) </p>
+        </div>
+    <% } %>
+
+    <h4 id="section-5-7-1">5.7.1. Identification of novel isoform transcripts</h4>
+    <p>
+        <%- static_snippets.assembly?.novel_isoforms
+            || 'To identify novel isoform transcripts not present in the reference GTF file, gffcompare utility was run.'
+            %>
+    </p>
+</div>

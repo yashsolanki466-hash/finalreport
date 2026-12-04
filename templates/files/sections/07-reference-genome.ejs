@@ -1,0 +1,81 @@
+                <div id="section-7" class="section">
+                    <h3>5.4. Reference genome information</h3>
+                    <p>
+                        <%- static_snippets.reference?.genome_source || ('Based on information received from client, the reference genome of <strong>' + (typeof reference_organism_html !== 'undefined' ? reference_organism_html : (reference_organism || 'Reference organism')) + '</strong> was used for alignment and annotation.') %>
+                    </p>
+                    <div class="table-wrapper">
+                        <div class="table-title">Table 5.4.1: Reference Genome Statistics</div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Description</th>
+                                    <th>Stats</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (ref_stats?.total_scaffolds && ref_stats?.total_scaffolds !=='N/A' ) { %>
+                                    <tr>
+                                        <td>Total Chromosomes/Scaffolds</td>
+                                        <td>
+                                            <%= ref_stats?.total_scaffolds %>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>Total Genome Length (bp)</td>
+                                        <td>
+                                            <%= ref_stats?.genome_length %>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>Mean Scaffold Size</td>
+                                        <td>
+                                            <%= ref_stats?.mean_scaffold_size %>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>Max Scaffold Size (bp)</td>
+                                        <td>
+                                            <%= ref_stats?.max_scaffold_size %>
+                                        </td>
+                                    </tr>
+                                    <% } %>
+
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p>The reference GFF file contains genome annotation. It includes information (locus and
+                        description) regarding genes and proteins. The fasta sequence of the reference genome along with
+                        the corresponding GFF file is provided with the deliverables in the folder named
+                        <strong>"02_Reference_Genome_and_GFF"</strong> for client's reference.
+                    </p>
+
+                    <% if (ref_stats?.features && Object.keys(ref_stats.features).length> 0) { %>
+                        <div class="table-wrapper">
+                            <div class="table-title">Table 5.4.2: Detail Information of GFF file</div>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Genome elements</th>
+                                        <th># Sequences</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% const keys=Object.keys(ref_stats.features).sort(); keys.forEach(function(key) {
+                                        const count=ref_stats.features[key]; %>
+                                        <tr>
+                                            <td><strong>
+                                                    <%= key %>
+                                                </strong></td>
+                                            <td>
+                                                <%= Number(count).toLocaleString('en-US') %>
+                                            </td>
+                                        </tr>
+                                        <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+                        <% } %>
+                </div>
+
+                <!-- Section 8 -->

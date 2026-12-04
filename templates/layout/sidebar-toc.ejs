@@ -1,0 +1,117 @@
+    <div id="TOC">
+        <div class="toc-header" style="padding: 0 24px 20px 24px;">
+            <img src="<%= logo_path %>" alt="Unigenome Logo"
+                style="max-width: 180px; width: 100%; height: auto; margin-bottom: 8px; display: block;">
+            <div
+                style="font-size: 12.5px; color: var(--text-muted); font-family: 'Outfit', 'Inter', sans-serif; font-weight: 600; letter-spacing: 0.02em;">
+                NGS ID: <%= project_id %>
+            </div>
+        </div>
+        <ul style="margin-top: 10px;">
+            <li><a href="#section-1" class="active">1 Project Details</a></li>
+            <li><a href="#section-2">2 Sample Details</a></li>
+
+            <li class="has-children">
+                <div class="toc-row">
+                    <a href="#section-3">3 Methods</a>
+                    <span class="toc-toggle-btn"><i data-lucide="chevron-down"
+                            style="width: 16px; height: 16px;"></i></span>
+                </div>
+                <ul class="toc-submenu">
+                    <li><a href="#section-3-1" class="toc-level-2">3.1. Isolation and Quantitative analysis of RNA:</a>
+                    </li>
+                    <li><a href="#section-3-2" class="toc-level-2">3.2. Preparation of Library</a></li>
+                    <li><a href="#section-3-3" class="toc-level-2">3.3. Quantity and quality check (QC) of library on
+                            Agilent Tape Station 4150</a></li>
+                    <li><a href="#section-3-4" class="toc-level-2">3.4. Cluster Generation and Sequencing</a></li>
+                    <li><a href="#section-3-5" class="toc-level-2">3.5. Results: RNA QC on agarose gel</a></li>
+                    <li><a href="#section-3-6" class="toc-level-2">3.6. Quantification using Qubit 4.0 Fluorometer</a>
+                    </li>
+                </ul>
+            </li>
+
+            <li class="has-children">
+                <div class="toc-row">
+                    <a href="#section-4">4 Library QC</a>
+                    <span class="toc-toggle-btn"><i data-lucide="chevron-down"
+                            style="width: 16px; height: 16px;"></i></span>
+                </div>
+                <ul class="toc-submenu">
+                    <li><a href="#section-4-1" class="toc-level-2">4.1. TapeStation 4150 profiles of library loaded in
+                            Agilent High Sensitivity D1000ScreenTape&reg;:</a></li>
+                    <li><a href="#section-4-2" class="toc-level-2">4.2. Wet Lab Inferences</a></li>
+                </ul>
+            </li>
+
+            <li class="has-children">
+                <div class="toc-row">
+                    <a href="#section-5">5 Bioinformatics Analysis</a>
+                    <span class="toc-toggle-btn"><i data-lucide="chevron-down"
+                            style="width: 16px; height: 16px;"></i></span>
+                </div>
+                <ul class="toc-submenu">
+                    <li><a href="#section-5-1" class="toc-level-2">5.1. Bioinformatics Workflow</a></li>
+                    <li><a href="#section-5-2" class="toc-level-2">5.2. Detail of Software used for analysis</a></li>
+                    <li><a href="#section-6" class="toc-level-2">5.3. Data statistics</a></li>
+                    <li><a href="#section-7" class="toc-level-2">5.4. Reference genome information</a></li>
+                    <li><a href="#section-8" class="toc-level-2">5.5. Mapping to reference genome</a></li>
+
+                    <li><a href="#section-9" class="toc-level-2">5.6. Transcript assembly</a></li>
+
+                    <% if (typeof hasNovel !== 'undefined' && hasNovel) { %>
+                    <li class="has-children">
+                        <div class="toc-row">
+                            <a href="#section-5-7" class="toc-level-2">5.7. Comparison of assembled transcripts with
+                                    reference transcripts</a>
+                            <span class="toc-toggle-btn"><i data-lucide="chevron-down"
+                                    style="width: 16px; height: 16px;"></i></span>
+                        </div>
+                        <ul class="toc-submenu">
+                            <li><a href="#section-5-7-1" class="toc-level-3">5.7.1. Identification of novel isoform
+                                    transcripts</a></li>
+                        </ul>
+                    </li>
+                    <% } %>
+
+                    <li class="has-children">
+                        <div class="toc-row">
+                            <a href="#section-10" class="toc-level-2">5.<%= dgeSecNum %>. Differential expression analysis</a>
+                            <span class="toc-toggle-btn"><i data-lucide="chevron-down"
+                                    style="width: 16px; height: 16px;"></i></span>
+                        </div>
+                        <ul class="toc-submenu">
+                            <li><a href="#section-5-8-1" class="toc-level-3">5.<%= dgeSecNum %>.1. MA Plot for differentially expressed
+                                    genes</a></li>
+                            <li><a href="#section-5-8-2" class="toc-level-3">5.<%= dgeSecNum %>.2. Volcano plot for differentially
+                                    expressed genes</a></li>
+                            <li><a href="#section-5-8-3" class="toc-level-3">5.<%= dgeSecNum %>.3. Heatmap for significantly differential
+                                    expressed genes</a></li>
+                            <% let sideSubSec = 4; %>
+                            <li><a href="#section-5-8-4" class="toc-level-3">5.<%= dgeSecNum %>.<%= sideSubSec++ %>. Gene Ontology (GO) analysis for
+                                    significant DEG</a></li>
+                            <% if (func_assets && (func_assets.kegg_results_xlsx || func_assets.kegg_pathway_image_src)) { %>
+                                <li><a href="#section-5-8-5" class="toc-level-3">5.<%= dgeSecNum %>.<%= sideSubSec++ %>. Pathway analysis for significant
+                                        DGE</a></li>
+                            <% } %>
+                        </ul>
+                    </li>
+
+                    <%
+                    let sideMainSec = correlationSecNum;
+                    %>
+                    <% if (typeof correlation_plots !== 'undefined' && correlation_plots && correlation_plots.length > 0) { %>
+                        <li><a href="#section-pearson" class="toc-level-2">5.<%= sideMainSec++ %>. Correlation coefficient analysis</a></li>
+                    <% } %>
+                    <% if (typeof pca_plots !== 'undefined' && pca_plots && pca_plots.length > 0) { %>
+                        <li><a href="#section-pca" class="toc-level-2">5.<%= sideMainSec++ %>. PCA Plot</a></li>
+                    <% } %>
+                    <% if (func_assets && func_assets.enrichment_plots && func_assets.enrichment_plots.length > 0) { %>
+                        <li><a href="#section-enrichment" class="toc-level-2">5.<%= sideMainSec++ %>. Over-representation (or enrichment) analysis</a></li>
+                    <% } %>
+                </ul>
+            </li>
+
+            <li><a href="#section-12">6 Deliverables</a></li>
+        </ul>
+    </div>
+

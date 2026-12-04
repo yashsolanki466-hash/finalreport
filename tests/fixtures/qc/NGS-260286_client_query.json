@@ -1,0 +1,88 @@
+{
+  "ngsId": "260286",
+  "revision": 0,
+  "reportDate": "01/09/2026",
+  "pi": {
+    "title": "Dr.",
+    "name": "Client Query"
+  },
+  "sampleType": "RNA",
+  "totalSamples": 6,
+  "projectTitle": "Response to Client Query Regarding Sample QC",
+  "analyte": "RNA",
+  "extraction": {
+    "mode": "received"
+  },
+  "quant": {
+    "instrument": "Qubit\u00ae 4.0 Fluorometer",
+    "nanodropIncluded": true
+  },
+  "gel": {
+    "agarosePercent": 1.0,
+    "images": [
+      {
+        "id": "gel1",
+        "file": "gel1.png",
+        "caption": "Gel image for query resolution"
+      }
+    ]
+  },
+  "showRemarksColumn": false,
+  "samples": [
+    {
+      "sn": 1,
+      "laneId": "1",
+      "sampleId": "Query-S1",
+      "concentration": 20.0,
+      "volume": 40,
+      "nanodropConcentration": 170.0
+    },
+    {
+      "sn": 2,
+      "laneId": "2",
+      "sampleId": "Query-S2",
+      "concentration": 25.0,
+      "volume": 40,
+      "nanodropConcentration": 190.0
+    },
+    {
+      "sn": 3,
+      "laneId": "3",
+      "sampleId": "Query-S3",
+      "concentration": 30.0,
+      "volume": 40,
+      "nanodropConcentration": 210.0
+    },
+    {
+      "sn": 4,
+      "laneId": "4",
+      "sampleId": "Query-S4",
+      "concentration": 35.0,
+      "volume": 40,
+      "nanodropConcentration": 230.0
+    },
+    {
+      "sn": 5,
+      "laneId": "5",
+      "sampleId": "Query-S5",
+      "concentration": 40.0,
+      "volume": 40,
+      "nanodropConcentration": 250.0
+    },
+    {
+      "sn": 6,
+      "laneId": "6",
+      "sampleId": "Query-S6",
+      "concentration": 45.0,
+      "volume": 40,
+      "nanodropConcentration": 270.0
+    }
+  ],
+  "extras": {
+    "clientQueryResponse": {
+      "issueSummary": "Discrepancy between client NanoDrop reading and laboratory Qubit reading.",
+      "explanation": "NanoDrop quantifies total absorbance at 260nm including free nucleotides, salts, and degraded fragments, whereas Qubit uses target-specific fluorometric dye binding only to intact nucleic acids."
+    }
+  },
+  "template": "query_response"
+}

@@ -1,0 +1,104 @@
+                    <div id="section-enrichment" class="section">
+                        <% let enrichmentSubSec = 1; %>
+<% if (typeof isLncRNA !== 'undefined' && isLncRNA) { %>
+<h2>5.<%= contentMainSec %>. Over-representation (or enrichment) analysis of lncRNA Transcripts <span class="header-date">Date: <%= report_date %></span></h2>
+<% } else { %>
+<h2>5.<%= contentMainSec %>. Over-representation (or enrichment) analysis <span class="header-date">Date: <%= report_date %></span></h2>
+<% } %>
+                         <p>
+                            Over-representation (enrichment) analysis is a statistical approach used to identify biological functions, pathways, or processes that are significantly over-represented among a given list of genes compared to a reference background. This helps in interpreting large-scale transcriptomic data by linking differentially expressed genes (DEGs) to specific molecular mechanisms and biological pathways.
+                        </p>
+                        <p>
+                            Functional enrichment analysis was performed using the clusterProfiler R package to identify over-represented Gene Ontology (GO) terms and Kyoto Encyclopedia of Genes and Genomes (KEGG) pathways among the significantly differentially expressed genes (DEGs). The functions enrichGO and enrichKEGG were applied independently to both up-regulated and down-regulated gene sets.
+                        </p>
+                        <p>
+                            Multiple hypothesis testing correction was performed using the Benjamini-Hochberg (BH) method, and GO and KEGG terms with pvalueCutoff = 0.05, and qvalueCutoff = 0.2 were considered statistically significant.
+                        </p>
+                        <p>
+                            The results of the enrichment analyses were visualized using bar plots, highlighting the most significantly enriched GO terms and KEGG pathways that may represent key biological processes and molecular mechanisms underlying the observed expression changes.
+                        </p>
+
+                        <%
+                            const allPlots = (func_assets && func_assets.enrichment_plots) ? func_assets.enrichment_plots : [];
+                            const barPlotsOnly = allPlots.filter(p => p.plotType === 'barplot');
+
+                            // Find comparison represented in the barplots (prefer C2 if available, else C1, or first comparison)
+                            let targetComp = 'c2';
+                            const hasC2 = barPlotsOnly.some(p => (p.comparison + ' ' + p.src).toLowerCase().includes('c2'));
+                            const hasC1 = barPlotsOnly.some(p => (p.comparison + ' ' + p.src).toLowerCase().includes('c1'));
+                            if (!hasC2 && hasC1) {
+                                targetComp = 'c1';
+                            } else if (!hasC2 && !hasC1 && barPlotsOnly.length > 0) {
+                                const m = (barPlotsOnly[0].comparison + ' ' + barPlotsOnly[0].src).match(/(?:comparison_?|comp_?|c)\s*(\d+)/i);
+                                if (m) targetComp = 'c' + m[1];
+                            }
+
+                            // 1. GO Up-regulated Bar Plot
+                            let go_up_bar = barPlotsOnly.find(p => (p.comparison + ' ' + p.src).toLowerCase().includes(targetComp) && p.type === 'GO' && (p.comparison + ' ' + p.src).toLowerCase().includes('up'));
+                            if (!go_up_bar) go_up_bar = barPlotsOnly.find(p => p.type === 'GO' && (p.comparison + ' ' + p.src).toLowerCase().includes('up'));
+
+                            // 2. GO Down-regulated Bar Plot
+                            let go_down_bar = barPlotsOnly.find(p => (p.comparison + ' ' + p.src).toLowerCase().includes(targetComp) && p.type === 'GO' && (p.comparison + ' ' + p.src).toLowerCase().includes('down'));
+                            if (!go_down_bar) go_down_bar = barPlotsOnly.find(p => p.type === 'GO' && (p.comparison + ' ' + p.src).toLowerCase().includes('down'));
+
+                            // 3. KEGG Up-regulated Bar Plot
+                            let kegg_up_bar = barPlotsOnly.find(p => (p.comparison + ' ' + p.src).toLowerCase().includes(targetComp) && p.type === 'KEGG' && (p.comparison + ' ' + p.src).toLowerCase().includes('up'));
+                            if (!kegg_up_bar) kegg_up_bar = barPlotsOnly.find(p => p.type === 'KEGG' && (p.comparison + ' ' + p.src).toLowerCase().includes('up'));
+
+                            // 4. KEGG Down-regulated Bar Plot
+                            let kegg_down_bar = barPlotsOnly.find(p => (p.comparison + ' ' + p.src).toLowerCase().includes(targetComp) && p.type === 'KEGG' && (p.comparison + ' ' + p.src).toLowerCase().includes('down'));
+                            if (!kegg_down_bar) kegg_down_bar = barPlotsOnly.find(p => p.type === 'KEGG' && (p.comparison + ' ' + p.src).toLowerCase().includes('down'));
+
+                            function formatCompTitle(plot) {
+                                if (!plot) return 'Comparison 2';
+                                const m = (plot.comparison + ' ' + plot.src).match(/(?:comparison_?|comp_?|c)\s*(\d+)/i);
+                                return m ? ('Comparison ' + m[1]) : (plot.comparison ? plot.comparison.replace(/_sig_(up|down)/i, '') : 'Comparison 2');
+                            }
+
+                            let figIdx = 1;
+                        %>
+
+                        <% if (go_up_bar) { %>
+                            <div class="figure" style="text-align: center; margin: 30px auto; max-width: 700px;">
+                                <img src="<%= go_up_bar.src %>" alt="Upregulated GO Barplot" style="width: 100%; height: auto; border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: var(--card-shadow);" />
+                                <p class="caption">Figure 5.<%= contentMainSec %>.<%= figIdx++ %>: Bar plot of GO enrichment for <%= formatCompTitle(go_up_bar) %> of up-regulated genes showing the most significantly enriched Gene Ontology (GO) terms in the differentially expressed genes (DEGs).</p>
+                            </div>
+                        <% } %>
+                        <% if (go_down_bar) { %>
+                            <div class="figure" style="text-align: center; margin: 30px auto; max-width: 700px;">
+                                <img src="<%= go_down_bar.src %>" alt="Downregulated GO Barplot" style="width: 100%; height: auto; border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: var(--card-shadow);" />
+                                <p class="caption">Figure 5.<%= contentMainSec %>.<%= figIdx++ %>: Bar plot of GO enrichment for <%= formatCompTitle(go_down_bar) %> of down-regulated genes showing the most significantly enriched Gene Ontology (GO) terms in the differentially expressed genes (DEGs).</p>
+                            </div>
+                        <% } %>
+                        <% if (kegg_up_bar) { %>
+                            <div class="figure" style="text-align: center; margin: 30px auto; max-width: 700px;">
+                                <img src="<%= kegg_up_bar.src %>" alt="Upregulated KEGG Barplot" style="width: 100%; height: auto; border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: var(--card-shadow);" />
+                                <p class="caption">Figure 5.<%= contentMainSec %>.<%= figIdx++ %>: Bar plot of KEGG pathway enrichment for <%= formatCompTitle(kegg_up_bar) %> of up-regulated genes showing the most significantly enriched KEGG pathways in the differentially expressed genes (DEGs).</p>
+                            </div>
+                        <% } %>
+                        <% if (kegg_down_bar) { %>
+                            <div class="figure" style="text-align: center; margin: 30px auto; max-width: 700px;">
+                                <img src="<%= kegg_down_bar.src %>" alt="Downregulated KEGG Barplot" style="width: 100%; height: auto; border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: var(--card-shadow);" />
+                                <p class="caption">Figure 5.<%= contentMainSec %>.<%= figIdx++ %>: Bar plot of KEGG pathway enrichment for <%= formatCompTitle(kegg_down_bar) %> of down-regulated genes showing the most significantly enriched KEGG pathways in the differentially expressed genes (DEGs).</p>
+                            </div>
+                        <% } %>
+
+                        <% if (figIdx === 1) { %>
+                            <% barPlotsOnly.slice(0, 4).forEach(function(plot) { %>
+                                <div class="figure" style="text-align: center; margin: 30px auto; max-width: 700px;">
+                                    <img src="<%= plot.src %>" alt="<%= plot.type %> Barplot" style="width: 100%; height: auto; border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: var(--card-shadow);" />
+                                    <p class="caption">Figure 5.<%= contentMainSec %>.<%= figIdx++ %>: Bar plot of <%= plot.type %> enrichment for <%= plot.comparison %> showing significantly enriched terms.</p>
+                                </div>
+                            <% }); %>
+                        <% } %>
+
+                        <div class="note-block">
+                            <strong>Note:</strong> Bar plots for representative comparison are shown above (GO and KEGG up-regulated and down-regulated), however plots for all other combinations and comparisons have been provided as a part of data deliverables <strong>&ldquo;08_Significant_DGE_Enrichment/&rdquo;</strong>. An interactive visualization of all functional enrichment plots and data tables is also available in the <strong>&ldquo;interactive_enrichment.html&rdquo;</strong> file within the same directory.
+                        </div>
+                        <div class="note-block">
+                            <strong>Note:</strong> Empty files indicate that no significantly enriched GO terms or KEGG pathways were identified for the corresponding comparison.
+                        </div>
+                    </div>
+                    <% contentMainSec++; %>
+
+                    <!-- Section 12 Deliverables -->

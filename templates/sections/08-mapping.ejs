@@ -1,0 +1,305 @@
+                <div id="section-8" class="section">
+                    <h3>5.5. Mapping to reference genome</h3>
+                    <p>
+                        <%= static_snippets.mapping?.star_methodology
+                            || 'Alignment to the reference genome allows the identification of reads originating from specific loci. Mapping results show high percentages of uniquely mapped reads for most samples.'
+                            %>
+                    </p>
+                    <div class="table-wrapper">
+                        <div class="table-title">Table 5.5.1: Mapping Statistics</div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Sample Name</th>
+                                    <th>Total Clean Reads</th>
+                                    <th>No. of Mapped Reads</th>
+                                    <th>% Mapped</th>
+                                    <th># Uniquely Mapped</th>
+                                    <th>% Uniquely Mapped</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (!mapping_stats || mapping_stats.length===0) { %>
+                                    <tr>
+                                        <td colspan="6">No mapping statistics found. Add Mapping.xlsx under <strong>03_Mapping</strong>
+                                            or <strong>01_Raw_Data</strong>.</td>
+                                    </tr>
+                                    <% } else { mapping_stats.forEach(function(m) { %>
+                                        <tr>
+                                            <td>
+                                                <%= m.sample_name %>
+                                            </td>
+                                            <td class="mono">
+                                                <%= m.total_reads || 'N/A' %>
+                                            </td>
+                                            <td class="mono">
+                                                <%= m.mapped_reads || 'N/A' %>
+                                            </td>
+                                            <td>
+                                                <%= m.percent_mapped || 'N/A' %>
+                                            </td>
+                                            <td class="mono">
+                                                <%= m.unique_reads || 'N/A' %>
+                                            </td>
+                                            <td>
+                                                <%= m.percent_unique || 'N/A' %>
+                                            </td>
+                                        </tr>
+                                        <% }); } %>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <% if (typeof mapping_stats !== 'undefined' && mapping_stats && mapping_stats.length > 0) { %>
+                    <style>
+                        .chart-toggle-btn {
+                            font-family: var(--font-ui);
+                            font-size: 11.5px;
+                            font-weight: 600;
+                            padding: 6px 14px;
+                            border: 1px solid var(--border-color);
+                            background: var(--bg-paper);
+                            color: var(--text-muted);
+                            border-radius: var(--radius-sm);
+                            cursor: pointer;
+                            transition: all 0.2s ease;
+                        }
+                        .chart-toggle-btn.active {
+                            background: var(--accent-soft);
+                            color: var(--accent-color);
+                            border-color: var(--accent-color);
+                        }
+                        .chart-toggle-btn:hover {
+                            border-color: var(--accent-color);
+                        }
+                    </style>
+
+                    <div class="figure" style="max-width: 1000px; margin: 30px auto; padding: 24px; box-sizing: border-box; text-align: left;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                            <h4 style="margin: 0; font-size: 14px; font-weight: 700; color: var(--secondary-color); text-transform: uppercase; letter-spacing: 0.05em;">STAR: Alignment Scores</h4>
+                            <div class="chart-toggle-buttons" style="display: flex; gap: 8px;">
+                                <button id="btn-mapping-val" class="chart-toggle-btn active" onclick="setMappingChartMode('value')">Number of Reads</button>
+                                <button id="btn-mapping-pct" class="chart-toggle-btn" onclick="setMappingChartMode('percent')">Percentages</button>
+                            </div>
+                        </div>
+                        <div style="position: relative; height: <%= Math.max(260, mapping_stats.length * 52 + 80) %>px; width: 100%;">
+                            <canvas id="mappingChart"></canvas>
+                        </div>
+                    </div>
+
+                    <script>
+                        (function() {
+                            const rawMappingData = <%- JSON.stringify(mapping_stats) %>;
+                            
+                            function cleanNum(val) {
+                                if (typeof val === 'number') return val;
+                                if (!val) return 0;
+                                const cleaned = String(val).replace(/,/g, '').trim();
+                                const num = parseFloat(cleaned);
+                                return isNaN(num) ? 0 : num;
+                            }
+
+                            // Prepare chart datasets
+                            const labels = rawMappingData.map(m => m.sample_name);
+                            
+                            const chartData = {
+                                value: {
+                                    labels: labels,
+                                    datasets: [
+                                        {
+                                            label: 'Uniquely Mapped',
+                                            data: rawMappingData.map(m => cleanNum(m.unique_reads)),
+                                            backgroundColor: '#2B6CB0', // Deep/Teal Blue
+                                            borderColor: '#2B6CB0',
+                                            borderWidth: 1
+                                        },
+                                        {
+                                            label: 'Mapped to Multiple Loci',
+                                            data: rawMappingData.map(m => {
+                                                const totalMapped = cleanNum(m.mapped_reads);
+                                                const uniqueMapped = cleanNum(m.unique_reads);
+                                                return Math.max(0, totalMapped - uniqueMapped);
+                                            }),
+                                            backgroundColor: '#63B3ED', // Light/Sky Blue
+                                            borderColor: '#63B3ED',
+                                            borderWidth: 1
+                                        },
+                                        {
+                                            label: 'Unmapped',
+                                            data: rawMappingData.map(m => {
+                                                const total = cleanNum(m.total_reads);
+                                                const mapped = cleanNum(m.mapped_reads);
+                                                return Math.max(0, total - mapped);
+                                            }),
+                                            backgroundColor: '#EDF2F7', // Soft Light Grey
+                                            borderColor: '#CBD5E0',
+                                            borderWidth: 1
+                                        }
+                                    ]
+                                },
+                                percent: {
+                                    labels: labels,
+                                    datasets: [
+                                        {
+                                            label: 'Uniquely Mapped (%)',
+                                            data: rawMappingData.map(m => {
+                                                const total = cleanNum(m.total_reads);
+                                                const unique = cleanNum(m.unique_reads);
+                                                if (total <= 0) return 0;
+                                                return parseFloat(((unique / total) * 100).toFixed(2));
+                                            }),
+                                            backgroundColor: '#2B6CB0',
+                                            borderColor: '#2B6CB0',
+                                            borderWidth: 1
+                                        },
+                                        {
+                                            label: 'Mapped to Multiple Loci (%)',
+                                            data: rawMappingData.map(m => {
+                                                const total = cleanNum(m.total_reads);
+                                                const totalMapped = cleanNum(m.mapped_reads);
+                                                const uniqueMapped = cleanNum(m.unique_reads);
+                                                const multi = Math.max(0, totalMapped - uniqueMapped);
+                                                if (total <= 0) return 0;
+                                                return parseFloat(((multi / total) * 100).toFixed(2));
+                                            }),
+                                            backgroundColor: '#63B3ED',
+                                            borderColor: '#63B3ED',
+                                            borderWidth: 1
+                                        },
+                                        {
+                                            label: 'Unmapped (%)',
+                                            data: rawMappingData.map(m => {
+                                                const total = cleanNum(m.total_reads);
+                                                const mapped = cleanNum(m.mapped_reads);
+                                                const unmapped = Math.max(0, total - mapped);
+                                                if (total <= 0) return 0;
+                                                return parseFloat(((unmapped / total) * 100).toFixed(2));
+                                            }),
+                                            backgroundColor: '#EDF2F7',
+                                            borderColor: '#CBD5E0',
+                                            borderWidth: 1
+                                        }
+                                    ]
+                                }
+                            };
+
+                            let currentChartMode = 'value';
+                            let mappingChartInstance = null;
+
+                            function formatLabelValue(val) {
+                                if (val >= 1e6) {
+                                    return (val / 1e6).toFixed(1) + 'M';
+                                } else if (val >= 1e3) {
+                                    return (val / 1e3).toFixed(0) + 'K';
+                                }
+                                return val;
+                            }
+
+                            function initMappingChart() {
+                                const canvas = document.getElementById('mappingChart');
+                                if (!canvas) return;
+                                const ctx = canvas.getContext('2d');
+                                const modeData = chartData[currentChartMode];
+                                
+                                mappingChartInstance = new Chart(ctx, {
+                                    type: 'bar',
+                                    data: modeData,
+                                    options: {
+                                        indexAxis: 'y',
+                                        responsive: true,
+                                        maintainAspectRatio: false,
+                                        plugins: {
+                                            legend: {
+                                                position: 'bottom',
+                                                labels: {
+                                                    font: {
+                                                        family: 'Outfit, system-ui, sans-serif',
+                                                        size: 11
+                                                    },
+                                                    boxWidth: 12
+                                                }
+                                            },
+                                            tooltip: {
+                                                callbacks: {
+                                                    label: function(context) {
+                                                        let label = context.dataset.label || '';
+                                                        if (label) {
+                                                            label += ': ';
+                                                        }
+                                                        if (currentChartMode === 'percent') {
+                                                            label += context.raw.toFixed(2) + '%';
+                                                        } else {
+                                                            label += context.raw.toLocaleString();
+                                                        }
+                                                        return label;
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        scales: {
+                                            x: {
+                                                stacked: true,
+                                                title: {
+                                                    display: true,
+                                                    text: currentChartMode === 'percent' ? 'Percentage (%)' : 'Number of Reads',
+                                                    font: {
+                                                        family: 'Outfit, system-ui, sans-serif',
+                                                        size: 11,
+                                                        weight: 'bold'
+                                                    }
+                                                },
+                                                ticks: {
+                                                    callback: function(value) {
+                                                        return currentChartMode === 'percent' ? value + '%' : formatLabelValue(value);
+                                                    },
+                                                    font: {
+                                                        family: 'Outfit, system-ui, sans-serif',
+                                                        size: 10
+                                                    }
+                                                },
+                                                max: currentChartMode === 'percent' ? 100 : undefined
+                                            },
+                                            y: {
+                                                stacked: true,
+                                                ticks: {
+                                                    font: {
+                                                        family: 'Outfit, system-ui, sans-serif',
+                                                        size: 11,
+                                                        weight: '600'
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                });
+                            }
+
+                            window.setMappingChartMode = function(mode) {
+                                if (currentChartMode === mode) return;
+                                currentChartMode = mode;
+                                
+                                // Update toggle buttons
+                                document.getElementById('btn-mapping-val').classList.toggle('active', mode === 'value');
+                                document.getElementById('btn-mapping-pct').classList.toggle('active', mode === 'percent');
+                                
+                                // Re-initialize chart
+                                if (mappingChartInstance) {
+                                    mappingChartInstance.destroy();
+                                }
+                                initMappingChart();
+                            };
+
+                            // Initialize once DOM is ready / loaded
+                            if (document.readyState === 'complete' || document.readyState === 'interactive') {
+                                initMappingChart();
+                            } else {
+                                document.addEventListener('DOMContentLoaded', initMappingChart);
+                            }
+                        })();
+                    </script>
+                    <p style="margin-top: 12px; font-size: 12px; color: var(--text-muted); font-style: italic; padding: 8px 12px; background: #f8fafc; border-left: 3px solid var(--accent-color); border-radius: 2px;">
+                        <strong>Note:</strong> The mapping files (.bam) are provided in the <strong>03_transcript_gtf</strong> folder in the final data deliverables.
+                    </p>
+                    <% } %>
+                </div>
+                <!-- Section 9 -->

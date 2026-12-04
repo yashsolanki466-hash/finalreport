@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+/*
+ * Sidebar tokens. The original index.css defined none of these, so every
+ * var(--sidebar...) in SidebarNavigation fell back to nothing.
+ * Change the values here to re-theme the whole sidebar.
+ */
+:root {
+  --sidebar: #0f1b2d;
+  --sidebarBorder: rgb(255 255 255 / 0.1);
+  --sidebarForeground: #f1f5f9;
+  --sidebarMuted: #a3b1c6;
+  --sidebarPrimary: #2563eb;
+  --sidebarPrimaryForeground: #ffffff;
+  --sidebarOk: #34d399;
+  --sidebarWarn: #fbbf24;
+}

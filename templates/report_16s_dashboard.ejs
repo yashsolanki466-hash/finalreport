@@ -1,0 +1,3520 @@
+
+<% function isPlaceholder(src) { 
+    if (!src) return true; 
+    const lower = src.toLowerCase(); 
+    return lower.includes('workflow.png') || lower.includes('workflow.svg'); 
+} %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Unigenome Final Report - <%= project_id %></title>
+    
+    <!-- Dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        
+        :root {
+            /* Unigenome Brand Colors - Official */
+            --primary: #2B4570;        /* Navy Blue - Unigenome Brand */
+            --primary-light: #4A6FA5;
+            --primary-dark: #1A2A45;
+            --accent-orange: #FF8C42;  /* Orange - Unigenome Accent */
+            --secondary: #10B981;      /* Emerald Green */
+            --secondary-light: #6EE7B7;
+            --secondary-dark: #059669;
+            --accent: #F1F5F9;         /* Light Slate BG - Slightly darker for better contrast */
+            --orange: #FF8C42;         /* Unigenome Orange Accent */
+            
+            /* UI Colors - Enhanced */
+            --text-main: #0F172A;
+            --text-light: #64748B;
+            --text-muted: #94A3B8;
+            --border: #E2E8F0;
+            --border-light: #F1F5F9;
+            --bg-body: #F8FAFC;
+            --bg-sidebar: #FFFFFF;
+            --bg-card: #FFFFFF;
+            --bg-gradient-start: #FAFBFC;
+            --bg-gradient-end: #F8FAFC;
+            
+            /* Status Colors */
+            --success: #10B981;
+            --success-bg: #D1FAE5;
+            --danger: #EF4444;
+            --danger-bg: #FEE2E2;
+            --warning: #F59E0B;
+            --warning-bg: #FEF3C7;
+
+            /* Enhanced Properties */
+            --shadow-sm: 0 1px 3px 0 rgb(43 69 112 / 0.08), 0 1px 2px -1px rgb(43 69 112 / 0.06);
+            --shadow-md: 0 4px 6px -1px rgb(43 69 112 / 0.1), 0 2px 4px -2px rgb(43 69 112 / 0.08);
+            --shadow-lg: 0 10px 15px -3px rgb(43 69 112 / 0.12), 0 4px 6px -4px rgb(43 69 112 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(43 69 112 / 0.15), 0 8px 10px -6px rgb(43 69 112 / 0.1);
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-fast: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            --sidebar-width: 280px;
+            --sidebar-collapsed-width: 72px;
+        }
+
+        .dark {
+            --primary: #60A5FA;
+            --primary-light: #93C5FD;
+            --primary-dark: #2563EB;
+            --secondary: #FDBA74;
+            --accent: #121212;
+            --text-main: #FFFFFF;
+            --text-light: #E2E8F0;
+            --text-muted: #94A3B8;
+            --border: #27272a;
+            --border-light: #18181b;
+            --bg-body: #000000;
+            --bg-sidebar: #050505;
+            --bg-card: #0a0a0a;
+            --bg-gradient-start: #0F172A; /* Dark blue-ish tint for gradients */
+            --success-bg: rgba(16, 185, 129, 0.15);
+            --danger-bg: rgba(239, 68, 68, 0.15);
+            --warning-bg: rgba(245, 158, 11, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Modern Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+        /* === SIDEBAR === */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            z-index: 50;
+            transition: width var(--transition);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+        
+        body.sidebar-collapsed .sidebar { width: var(--sidebar-collapsed-width); }
+        body.sidebar-collapsed .brand-text { opacity: 0; width: 0; pointer-events: none; }
+        body.sidebar-collapsed .nav-group-label { display: none; }
+        body.sidebar-collapsed .nav-text { opacity: 0; width: 0; display: none; }
+        body.sidebar-collapsed .nav-item { padding: 12px; justify-content: center; }
+        body.sidebar-collapsed .nav-item i { margin-right: 0; }
+        body.sidebar-collapsed .brand { justify-content: center; padding: 20px 12px; }
+
+        .brand {
+            padding: 24px;
+            height: 90px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            /* Removed fixed gradient background for better dark mode compatibility */
+            /* background: linear-gradient(135deg, #2B4570 0%, #1A2A45 100%); */
+            background: var(--bg-sidebar); 
+            white-space: nowrap;
+            overflow: hidden;
+            transition: var(--transition);
+            position: relative;
+        }
+        
+        .brand::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent 0%, rgba(255, 140, 66, 0.1) 100%);
+            pointer-events: none;
+        }
+        
+        .brand::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-orange) 0%, var(--primary) 50%, var(--accent-orange) 100%);
+            opacity: 0.8;
+        }
+
+        .brand-logo { display: flex; align-items: center; gap: 12px; }
+
+        .logo-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 14px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+            backdrop-filter: blur(8px);
+        }
+
+        .logo-img {
+            height: 36px;
+            max-width: 190px;
+            width: auto;
+            object-fit: contain;
+            display: block;
+        }
+
+        .brand-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 140, 66, 0.15);
+            border: 2px solid rgba(255, 140, 66, 0.3);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 800;
+            flex-shrink: 0;
+            color: var(--accent-orange);
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 12px rgba(255, 140, 66, 0.2);
+        }
+
+        .brand-text { transition: opacity 0.2s; }
+        .brand-text h2 { color: white; font-size: 19px; font-weight: 800; letter-spacing: -0.5px; text-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .brand-text p { color: rgba(255,255,255,0.85); font-size: 11px; font-family: 'Inter', sans-serif; font-weight: 500; letter-spacing: 0.3px; }
+
+        .nav-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 16px 12px; }
+        .nav-group-label {
+            padding: 16px 12px 8px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 11px 16px;
+            margin-bottom: 6px;
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: var(--radius-md);
+            transition: var(--transition-fast);
+            white-space: nowrap;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: linear-gradient(180deg, var(--accent-orange), var(--primary));
+            transform: scaleY(0);
+            transition: transform 0.2s ease;
+            border-radius: 0 2px 2px 0;
+        }
+
+        .nav-item:hover { 
+            background: linear-gradient(90deg, rgba(255, 140, 66, 0.08) 0%, rgba(43, 69, 112, 0.05) 100%);
+            color: var(--primary);
+            transform: translateX(4px);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .nav-item.active { 
+            background: linear-gradient(90deg, rgba(255, 140, 66, 0.12) 0%, rgba(43, 69, 112, 0.08) 100%);
+            color: var(--primary); 
+            font-weight: 600;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .nav-item.active::before {
+            transform: scaleY(1);
+        }
+        
+        .dark .nav-item.active { background: rgba(59, 130, 246, 0.15); }
+        .nav-item i { width: 20px; height: 20px; margin-right: 12px; flex-shrink: 0; stroke-width: 2px; }
+        
+        /* Progress indicator badge */
+        .nav-item .progress-badge {
+            margin-left: auto;
+            padding: 2px 6px;
+            background: var(--success-bg);
+            color: var(--success);
+            font-size: 10px;
+            font-weight: 700;
+            border-radius: 10px;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.2s ease;
+        }
+        
+        .nav-item.completed .progress-badge {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        /* Mobile Menu */
+        .mobile-menu-toggle {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            background: var(--primary);
+            border-radius: 50%;
+            box-shadow: 0 4px 12px rgba(43, 69, 112, 0.4);
+            z-index: 100;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .mobile-menu-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.6);
+        }
+        
+        /* === RESPONSIVE DESIGN === */
+        
+        /* Tablet (768px - 1024px) */
+        @media (max-width: 1024px) and (min-width: 769px) {
+            .sidebar {
+                width: 220px;
+            }
+            .top-header {
+                padding: 0 20px;
+            }
+            .container {
+                padding: 0 20px;
+            }
+            .grid-4 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        /* Mobile (up to 768px) */
+        @media (max-width: 768px) {
+            .mobile-menu-toggle { 
+                display: flex; 
+            }
+            .sidebar {
+                position: fixed;
+                left: -100%;
+                top: 0;
+                height: 100vh;
+                width: 280px;
+                z-index: 999;
+                transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                box-shadow: 2px 0 12px rgba(0, 0, 0, 0.15);
+            }
+            .sidebar.mobile-open {
+                left: 0;
+            }
+            .overlay {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 998;
+                backdrop-filter: blur(4px);
+            }
+            .overlay.active {
+                display: block;
+            }
+            .main-content {
+                margin-left: 0 !important;
+            }
+            .top-header {
+                padding: 0 16px;
+                height: 64px;
+            }
+            .scroll-area {
+                padding: 16px;
+            }
+            .container {
+                padding: 0;
+            }
+            .header-actions {
+                gap: 8px;
+            }
+            .header-actions .badge {
+                display: none;
+            }
+            .btn {
+                padding: 8px 12px;
+                font-size: 13px;
+            }
+            .btn span {
+                display: none;
+            }
+            .page-title {
+                font-size: 22px;
+            }
+            .page-subtitle {
+                font-size: 13px;
+            }
+        }
+        
+        /* Mobile Portrait (9:16 ratio - optimized for PDF) */
+        @media (max-width: 480px) {
+            .sidebar {
+                width: 100%;
+                max-width: 320px;
+            }
+            .top-header {
+                padding: 0 12px;
+                height: 56px;
+            }
+            .scroll-area {
+                padding: 12px;
+            }
+            .stat-box {
+                padding: 16px;
+            }
+            .stat-value {
+                font-size: 28px;
+            }
+            .stat-label {
+                font-size: 11px;
+            }
+            .card-body {
+                padding: 16px;
+            }
+            .page-title {
+                font-size: 20px;
+            }
+            .page-subtitle {
+                font-size: 12px;
+            }
+            table {
+                font-size: 11px;
+            }
+            th, td {
+                padding: 10px 12px;
+            }
+            .mobile-menu-toggle {
+                bottom: 16px;
+                right: 16px;
+                width: 52px;
+                height: 52px;
+            }
+        }
+
+        /* === MAIN CONTENT === */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            transition: margin-left var(--transition);
+        }
+
+        .top-header {
+            height: 72px;
+            background: rgba(255, 255, 255, 0.95);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            flex-shrink: 0;
+            backdrop-filter: blur(12px);
+            z-index: 40;
+            box-shadow: 0 1px 3px rgba(43, 69, 112, 0.05);
+        }
+
+        .breadcrumb { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text-muted); }
+        .breadcrumb-active { color: var(--text-main); font-weight: 600; }
+
+        .header-actions { display: flex; gap: 12px; align-items: center; }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-main);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .btn:hover { 
+            background: var(--accent); 
+            border-color: var(--accent-orange); 
+            color: var(--primary); 
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        .btn:active { transform: translateY(0); }
+        
+        .btn-primary { 
+            background: linear-gradient(135deg, var(--accent-orange) 0%, #FF7A2E 100%);
+            color: white; 
+            border-color: var(--accent-orange); 
+            box-shadow: 0 4px 12px rgba(255, 140, 66, 0.3);
+        }
+        .btn-primary:hover { 
+            background: linear-gradient(135deg, #FF7A2E 0%, var(--accent-orange) 100%);
+            color: white; 
+            border-color: #FF7A2E;
+            box-shadow: 0 6px 16px rgba(255, 140, 66, 0.4);
+        }
+        .btn-icon { padding: 8px; width: 38px; height: 38px; justify-content: center; border-radius: 50%; }
+
+        .scroll-area { 
+            flex: 1; 
+            overflow-y: auto; 
+            padding: 32px; 
+            scroll-behavior: smooth; 
+        }
+        .container { max-width: 1600px; margin: 0 auto; width: 100%; }
+
+        /* === SECTIONS & CARDS === */
+        .section { display: none; animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); margin-bottom: 40px; }
+        .section.active { display: block; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .page-header { margin-bottom: 32px; }
+        .page-title { 
+            font-size: 28px; 
+            font-weight: 800; 
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent-orange) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px; 
+            letter-spacing: -0.5px; 
+        }
+        .page-subtitle { color: var(--text-light); font-size: 15px; max-width: 600px; line-height: 1.5; }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            margin-bottom: 24px;
+            overflow: hidden;
+            transition: var(--transition);
+            position: relative;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-orange), var(--primary), var(--accent-orange));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .card:hover::before {
+            opacity: 1;
+        }
+        
+        .card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+        
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to bottom, var(--bg-card) 0%, var(--bg-gradient-start) 100%);
+        }
+        .card-title { 
+            font-size: 16px; 
+            font-weight: 700; 
+            color: var(--primary); 
+            display: flex; 
+            align-items: center; 
+            gap: 10px;
+        }
+        .card-title i {
+            color: var(--accent-orange);
+        }
+        .card-body { padding: 24px; transition: all 0.3s ease; }
+        .card-toggle { background: none; border: none; cursor: pointer; color: var(--text-main); display: flex; align-items: center; justify-content: center; transition: transform 0.3s; }
+        .card-toggle:hover { color: var(--primary); }
+
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-bottom: 32px; }
+        @media (max-width: 1280px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 768px) { .grid-2, .grid-4 { grid-template-columns: 1fr; } }
+
+        /* === ENHANCED STAT BOXES === */
+        .stat-box {
+            background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-gradient-start) 100%);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .stat-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-orange), var(--primary));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .stat-box:hover::before {
+            opacity: 1;
+        }
+        
+        .stat-box:hover { 
+            transform: translateY(-6px) scale(1.02); 
+            box-shadow: var(--shadow-xl);
+            border-color: var(--accent-orange);
+        }
+        
+        .stat-box::after {
+            content: ''; 
+            position: absolute; 
+            top: -50%; 
+            right: -50%; 
+            width: 200px; 
+            height: 200px;
+            background: radial-gradient(circle, var(--warning-bg) 0%, transparent 70%); /* Use variable for accent tint */
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .stat-box:hover::after {
+            opacity: 1;
+        }
+        
+        .stat-label { 
+            font-size: 13px; 
+            text-transform: uppercase; 
+            font-weight: 700; 
+            color: var(--text-muted); 
+            margin-bottom: 12px; 
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .stat-value { 
+            font-size: 36px; 
+            font-weight: 800; 
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent-orange) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -1.5px; 
+            line-height: 1;
+            position: relative;
+            z-index: 1;
+        }
+        .stat-desc { 
+            font-size: 13px; 
+            color: var(--text-light); 
+            margin-top: 12px; 
+            display: flex; 
+            align-items: center; 
+            gap: 6px; 
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Sparkline mini chart */
+        .stat-sparkline {
+            width: 60px;
+            height: 24px;
+            opacity: 0.6;
+        }
+        
+        /* Trend indicator */
+        .stat-trend {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .stat-trend.up {
+            background: rgba(16, 185, 129, 0.1);
+            color: #059669;
+        }
+        .stat-trend.down {
+            background: rgba(239, 68, 68, 0.1);
+            color: #DC2626;
+        }
+        .stat-trend i {
+            width: 12px;
+            height: 12px;
+        }
+        
+        /* Animated counter */
+        @keyframes countUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .stat-value.animated {
+            animation: countUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* === ENHANCED TABLES === */
+        .table-container { 
+            overflow-x: auto; 
+            border: 1px solid var(--border); 
+            border-radius: var(--radius-md); 
+            box-shadow: var(--shadow-sm);
+            position: relative;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th { 
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            padding: 14px 20px; 
+            text-align: left; 
+            font-weight: 700; 
+            color: white;
+            border-bottom: 2px solid var(--accent-orange);
+            white-space: nowrap;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.8px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+        }
+        th:hover {
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
+        }
+        th.sortable::after {
+            content: '⇅';
+            margin-left: 8px;
+            opacity: 0.3;
+            font-size: 10px;
+        }
+        th.sorted-asc::after {
+            content: '↑';
+            opacity: 1;
+            color: var(--primary);
+        }
+        th.sorted-desc::after {
+            content: '↓';
+            opacity: 1;
+            color: var(--primary);
+        }
+        td { 
+            padding: 14px 20px; 
+            border-bottom: 1px solid var(--border-light); 
+            color: var(--text-main); 
+            transition: all 0.2s ease;
+        }
+        tr:last-child td { border-bottom: none; }
+        tbody tr {
+            transition: all 0.2s ease;
+        }
+        tbody tr:hover {
+            background: linear-gradient(90deg, rgba(255, 140, 66, 0.04), rgba(43, 69, 112, 0.03));
+            transform: scale(1.005);
+            box-shadow: 0 2px 8px rgba(43, 69, 112, 0.08);
+        }
+        tbody tr:hover td {
+            color: var(--primary);
+        }
+        .text-right { text-align: right; }
+        
+        /* Cell number formatting */
+        .cell-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+        }
+        
+        /* Row selection */
+        tbody tr.selected {
+            background: rgba(37, 99, 235, 0.1);
+            border-left: 3px solid var(--primary);
+        }
+        
+        /* Table actions */
+        .table-actions {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            align-items: center;
+        }
+        .table-search {
+            flex: 1;
+            max-width: 300px;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            transition: all 0.2s ease;
+        }
+        .table-search:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        /* === CHART ENHANCEMENTS === */
+        .chart-wrapper {
+            position: relative;
+            margin-bottom: 24px;
+        }
+        .chart-controls {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+        }
+        .chart-btn {
+            padding: 8px 14px;
+            background: linear-gradient(135deg, white 0%, var(--bg-gradient-start) 100%);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .chart-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 140, 66, 0.1) 0%, rgba(43, 69, 112, 0.05) 100%);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        
+        .chart-btn:hover::before {
+            opacity: 1;
+        }
+        
+        .chart-btn:hover {
+            background: linear-gradient(135deg, var(--accent) 0%, rgba(255, 140, 66, 0.08) 100%);
+            border-color: var(--accent-orange);
+            color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .chart-btn:active {
+            transform: translateY(0);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .chart-btn i {
+            width: 14px;
+            height: 14px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .chart-btn span {
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Download button specific styling */
+        .chart-btn.download-btn {
+            background: linear-gradient(135deg, var(--accent-orange) 0%, #FF7A2E 100%);
+            color: white;
+            border-color: var(--accent-orange);
+            box-shadow: 0 2px 8px rgba(255, 140, 66, 0.25);
+        }
+        
+        .chart-btn.download-btn:hover {
+            background: linear-gradient(135deg, #FF7A2E 0%, var(--accent-orange) 100%);
+            color: white;
+            border-color: #FF7A2E;
+            box-shadow: 0 4px 12px rgba(255, 140, 66, 0.35);
+            transform: translateY(-3px);
+        }
+        
+        .chart-btn.download-btn::before {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, transparent 100%);
+            opacity: 1;
+        }
+        
+        /* Chart legend enhancements */
+        .chart-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 16px;
+            padding: 16px;
+            background: var(--accent);
+            border-radius: var(--radius-md);
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: var(--radius-md);
+            transition: all 0.2s ease;
+        }
+        .legend-item:hover {
+            background: white;
+            box-shadow: var(--shadow-sm);
+        }
+        .legend-item.disabled {
+            opacity: 0.4;
+        }
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            border: 2px solid white;
+            box-shadow: 0 0 0 1px var(--border);
+        }
+        .legend-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+        
+        /* Crosshair tooltip */
+        .chart-crosshair {
+            position: absolute;
+            pointer-events: none;
+            background: rgba(15, 23, 42, 0.95);
+            color: white;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            font-size: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            z-index: 100;
+        }
+        .chart-crosshair-title {
+            font-weight: 700;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+        .chart-crosshair-value {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        /* === MERMAID === */
+        .mermaid { 
+            width: 100%; 
+            display: flex; 
+            justify-content: center; 
+            min-height: 400px;
+        }
+        /* Custom Drawflow Node Styling */
+        .drawflow .drawflow-node {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            width: auto;
+            min-width: 160px;
+            padding: 0;
+            display: block;
+        }
+        .drawflow .drawflow-node.selected .drawflow-node-content { 
+            border-color: #333; 
+            box-shadow: 0 0 0 2px rgba(0,0,0,0.1); 
+        }
+        
+        /* === HEATMAP ENHANCEMENTS === */
+        .heatmap-container {
+            position: relative;
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+        .heatmap-controls {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .heatmap-search {
+            flex: 1;
+            min-width: 250px;
+            padding: 10px 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+        .heatmap-search:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        .heatmap-btn-group {
+            display: flex;
+            gap: 8px;
+        }
+        .heatmap-btn {
+            padding: 10px 16px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .heatmap-btn:hover {
+            background: var(--accent);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .heatmap-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        /* Dendrogram styling */
+        .dendrogram {
+            opacity: 0.7;
+            transition: opacity 0.2s ease;
+        }
+        .dendrogram:hover {
+            opacity: 1;
+        }
+        
+        /* Gene highlight */
+        .gene-highlight {
+            outline: 3px solid var(--primary);
+            outline-offset: 2px;
+            animation: pulse 1s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { outline-color: var(--primary); }
+            50% { outline-color: var(--primary-light); }
+        }
+        
+        /* Clustering info panel */
+        .cluster-info {
+            position: absolute;
+            top: 24px;
+            left: 24px;
+            background: white;
+            padding: 16px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+            max-width: 300px;
+            z-index: 20;
+        }
+        .cluster-info-title {
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+        .cluster-info-item {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* === ENHANCED TABS === */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 24px;
+            overflow-x: auto;
+            position: relative;
+        }
+        .tab-btn {
+            padding: 13px 22px;
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            position: relative;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-radius: var(--radius-md) var(--radius-md) 0 0;
+        }
+        .tab-btn::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-orange), var(--primary));
+            transform: scaleX(0);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 2px 2px 0 0;
+        }
+        .tab-btn:hover {
+            color: var(--primary);
+            background: linear-gradient(to bottom, rgba(255, 140, 66, 0.05), transparent);
+        }
+        .tab-btn.active {
+            color: var(--primary);
+            background: linear-gradient(to bottom, rgba(255, 140, 66, 0.08), transparent);
+        }
+        .tab-btn.active::after {
+            transform: scaleX(1);
+        }
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Tab badge */
+        .tab-badge {
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 700;
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* Keyboard shortcut hint */
+        .tab-shortcut {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--border-light);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+
+        /* === BADGES === */
+        .badge { 
+            padding: 5px 12px; 
+            border-radius: 20px; 
+            font-size: 11px; 
+            font-weight: 700; 
+            text-transform: uppercase; 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 6px;
+            box-shadow: var(--shadow-sm);
+        }
+        .badge-success { background: var(--success-bg); color: #065F46; border: 1px solid rgba(16, 185, 129, 0.2); }
+        .badge-danger { background: var(--danger-bg); color: #991B1B; border: 1px solid rgba(239, 68, 68, 0.2); }
+        .badge-warning { background: var(--warning-bg); color: #92400E; border: 1px solid rgba(245, 158, 11, 0.2); }
+
+        /* === SECTION NUMBERING (Manual) === */
+        /* Auto-numbering removed due to conflict with tab display logic */
+
+        /* === SIGNIFICANCE COLOR CODING FOR TABLES === */
+        .sig-high {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%) !important;
+            color: #991b1b !important;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 4px;
+            border-left: 3px solid #dc2626;
+        }
+        
+        .sig-medium {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%) !important;
+            color: #92400e !important;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 4px;
+            border-left: 3px solid #f59e0b;
+        }
+        
+        .sig-low {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%) !important;
+            color: #1e40af !important;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 4px;
+            border-left: 3px solid #3b82f6;
+        }
+        
+        .sig-none {
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%) !important;
+            color: #6b7280 !important;
+            font-weight: 500;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        
+        /* Significance legend */
+        .sig-legend {
+            display: flex;
+            gap: 16px;
+            padding: 12px 16px;
+            background: var(--bg-gradient-start);
+            border-radius: var(--radius-md);
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            border: 1px solid var(--border);
+        }
+        
+        .sig-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .sig-legend-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            border: 2px solid white;
+            box-shadow: 0 0 0 1px var(--border);
+        }
+        
+        /* Fold change color coding */
+        .fc-up {
+            color: #dc2626;
+            font-weight: 700;
+        }
+        
+        .fc-down {
+            color: #2563eb;
+            font-weight: 700;
+        }
+        
+        .fc-neutral {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* === DELIVERABLES STACK (Collapsible Horizontal) === */
+        .folder-stack { display: flex; flex-direction: column; gap: 16px; }
+        
+        .folder-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+        
+        .folder-card.active {
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary-light);
+        }
+        
+        .folder-header {
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            background: var(--bg-card);
+            transition: background 0.2s;
+            user-select: none;
+        }
+        
+        .folder-header:hover {
+            background: linear-gradient(to right, rgba(255, 140, 66, 0.03), transparent);
+        }
+        
+        .folder-title-group {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .folder-icon {
+            width: 42px; height: 42px;
+            border-radius: 12px;
+            background: rgba(255, 140, 66, 0.1);
+            color: var(--accent-orange);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 1px solid rgba(255, 140, 66, 0.2);
+        }
+        
+        .folder-info h4 { margin: 0 0 2px 0; font-size: 15px; font-weight: 700; color: var(--text-main); }
+        .folder-info span { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+        
+        .folder-toggle-icon {
+            color: var(--text-muted);
+            transition: transform 0.3s ease;
+        }
+        
+        .folder-card.active .folder-toggle-icon {
+            transform: rotate(180deg);
+            color: var(--primary);
+        }
+        
+        .folder-content {
+            display: none;
+            padding: 24px;
+            background: var(--bg-card); /* Use variable instead of #ffffff */
+            border-top: 1px solid var(--border-light);
+            animation: slideDown 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .folder-content.active {
+            display: block;
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .file-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 12px;
+        }
+        
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            background: #f8fafc;
+            transition: all 0.2s;
+        }
+        
+        .file-item:hover {
+            background: var(--bg-body); /* Use variable instead of white */
+            border-color: var(--primary-light);
+            box-shadow: var(--shadow-sm);
+            transform: translateY(-1px);
+        }
+        
+        .file-name-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            overflow: hidden;
+        }
+        
+        .file-name-text {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 13px;
+            color: var(--text-main);
+            font-weight: 500;
+        }
+        
+        .file-action-btn {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px;
+            color: var(--primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        
+        .file-action-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* === PROFESSIONAL PRINT & PDF STYLES === */
+        @media print {
+            @page { 
+                size: A4; 
+                margin: 25mm 20mm; /* Professional report margins */
+            }
+            html, body {
+                overflow: visible !important;
+                height: auto !important;
+                background: white !important;
+                display: block !important;
+                font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
+                font-size: 11pt !important;
+                color: #1A1A1A !important;
+                line-height: 1.6 !important;
+            }
+            /* Hide UI elements */
+            .sidebar, .top-header, .btn, .card-toggle, .nav-item, .header-actions, .mobile-menu-toggle, .overlay, .tab-btn, .tab-bar, .tabs, .comp-toggles { 
+                display: none !important; 
+            }
+            /* Reset Layout */
+            .main-content, .scroll-area, .container { 
+                margin: 0 !important; padding: 0 !important; width: 100% !important; 
+                height: auto !important; overflow: visible !important; display: block !important; 
+                background: white !important; max-width: 100% !important;
+            }
+            
+            /* Typography & Spacing */
+            h1, h2, h3, h4, h5 { 
+                color: #0F172A !important; 
+                font-family: 'Inter', sans-serif !important;
+                page-break-after: avoid !important;
+                page-break-inside: avoid !important;
+                margin-top: 1.5em !important;
+                margin-bottom: 0.5em !important;
+            }
+            h1 { font-size: 22pt !important; font-weight: 800 !important; border-bottom: 2px solid #E2E8F0 !important; padding-bottom: 8px !important; }
+            h2 { font-size: 18pt !important; font-weight: 700 !important; color: var(--primary) !important; }
+            h3 { font-size: 14pt !important; font-weight: 600 !important; }
+            p { margin-bottom: 1em !important; orphans: 3; widows: 3; text-align: justify !important; }
+            
+            /* Sections and Page Breaks */
+            .section { 
+                display: block !important; 
+                page-break-before: always !important; 
+                margin-bottom: 2cm !important; 
+                padding-top: 0 !important;
+            }
+            .section:first-child { page-break-before: avoid !important; }
+            
+            /* Elements */
+            .card { 
+                break-inside: avoid !important; 
+                border: 1px solid #E2E8F0 !important; 
+                border-radius: 8px !important;
+                box-shadow: none !important; 
+                margin-bottom: 24px !important; 
+                background: white !important;
+            }
+            .card-header {
+                background: #F8FAFC !important;
+                border-bottom: 1px solid #E2E8F0 !important;
+                padding: 12px 16px !important;
+            }
+            .card-title { font-size: 12pt !important; font-weight: 700 !important; color: #0F172A !important; }
+            .card-body, .table-container { display: block !important; height: auto !important; overflow: visible !important; padding: 16px !important; }
+            
+            /* Tables */
+            table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                margin: 1em 0 !important;
+                page-break-inside: auto !important;
+                font-size: 10pt !important;
+            }
+            tr { page-break-inside: avoid !important; page-break-after: auto !important; }
+            th {
+                background-color: #F1F5F9 !important;
+                color: #0F172A !important;
+                font-weight: 600 !important;
+                text-align: left !important;
+                padding: 10px !important;
+                border-bottom: 2px solid #CBD5E1 !important;
+            }
+            td {
+                padding: 10px !important;
+                border-bottom: 1px solid #E2E8F0 !important;
+                color: #334155 !important;
+            }
+            
+            /* Charts & Media */
+            canvas, .apexcharts-canvas, img { 
+                max-width: 100% !important; 
+                height: auto !important; 
+                page-break-inside: avoid !important; 
+            }
+            
+            /* Tabs content visible */
+            .tab-content { display: block !important; opacity: 1 !important; visibility: visible !important; margin-bottom: 20px !important; }
+            
+            /* Formal Report Header per section */
+            .section::before {
+                display: block;
+                font-size: 8.5pt;
+                font-weight: 600;
+                color: #64748B;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                border-bottom: 1px solid #E2E8F0;
+                padding-bottom: 8px;
+                margin-bottom: 24px;
+                content: "UNIGENOME ANALYSIS REPORT | CONFIDENTIAL";
+                page-break-inside: avoid;
+            }
+        }
+        
+        /* Mobile PDF Optimization (9:16 ratio) */
+        @media print and (max-width: 480px) {
+            @page { size: 9in 16in; margin: 15mm; }
+            body { font-size: 10pt !important; }
+            .page-title { font-size: 18pt !important; }
+            table { font-size: 9pt !important; }
+        }
+
+        /* PDF Export Styling overrides (.is-exporting simulates print mode in JS logic) */
+        html.is-exporting, body.is-exporting { overflow: visible !important; height: auto !important; background: white !important; }
+        .is-exporting {
+            font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
+            font-size: 11pt !important;
+            background: white !important;
+            color: #1A1A1A !important;
+            line-height: 1.6 !important;
+        }
+        /* Reuse print display rules for .is-exporting class (often used by html2pdf) */
+        .is-exporting .sidebar, .is-exporting .top-header, .is-exporting .card-toggle,
+        .is-exporting .header-actions, .is-exporting .tab-bar, .is-exporting .tabs,
+        .is-exporting .btn, .is-exporting .comp-toggles { display: none !important; }
+        .is-exporting .main-content, .is-exporting .scroll-area, .is-exporting .container { 
+            margin: 0 !important; padding: 0 !important; width: 100% !important; 
+            height: auto !important; overflow: visible !important; display: block !important; 
+        }
+        .is-exporting .section { 
+            display: block !important; page-break-before: always; margin-bottom: 2cm !important; 
+            padding-top: 0 !important;
+        }
+        .is-exporting .page-title { font-size: 22pt !important; font-weight: 800 !important; border-bottom: 2px solid #E2E8F0 !important; padding-bottom: 8px !important; margin-bottom: 24px !important; color: #0F172A !important; text-align: left !important; text-transform: none !important; }
+        .is-exporting h1, .is-exporting h2, .is-exporting h3, .is-exporting h4 { page-break-after: avoid !important; page-break-inside: avoid !important; margin-top: 1.5em !important; margin-bottom: 0.5em !important; color: #0F172A !important; }
+        .is-exporting h2 { font-size: 18pt !important; font-weight: 700 !important; color: var(--primary) !important; }
+        .is-exporting p { margin-bottom: 1em !important; text-align: justify !important; }
+        .is-exporting .card { break-inside: avoid !important; border: 1px solid #E2E8F0 !important; border-radius: 8px !important; box-shadow: none !important; margin-bottom: 24px !important; }
+        .is-exporting .card-header { background: #F8FAFC !important; border-bottom: 1px solid #E2E8F0 !important; padding: 12px 16px !important; }
+        .is-exporting .card-title { font-size: 12pt !important; font-weight: 700 !important; color: #0F172A !important; }
+        .is-exporting .card-body { padding: 16px !important; }
+        .is-exporting table { width: 100% !important; border-collapse: collapse !important; margin: 1em 0 !important; font-size: 10pt !important; page-break-inside: auto !important; }
+        .is-exporting tr { page-break-inside: avoid !important; page-break-after: auto !important; }
+        .is-exporting th { background-color: #F1F5F9 !important; color: #0F172A !important; font-weight: 600 !important; text-align: left !important; padding: 10px !important; border-bottom: 2px solid #CBD5E1 !important; text-transform: none !important; }
+        .is-exporting td { padding: 10px !important; border-bottom: 1px solid #E2E8F0 !important; color: #334155 !important; }
+        .is-exporting .section::before { display: block; font-size: 8.5pt; font-weight: 600; color: #64748B; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #E2E8F0; padding-bottom: 8px; margin-bottom: 24px; content: "UNIGENOME ANALYSIS REPORT | CONFIDENTIAL"; page-break-inside: avoid; }
+        .is-exporting .tab-content { display: block !important; opacity: 1 !important; visibility: visible !important; margin-bottom: 20px !important; }
+        .is-exporting canvas, .is-exporting .apexcharts-canvas, .is-exporting img { max-width: 100% !important; max-height: 350px !important; page-break-inside: avoid !important; object-fit: contain !important; }
+
+        /* === TABS === */
+        
+.tab-content { display: none; animation: fadeIn 0.3s ease; }
+.tab-content.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+.comp-toggles { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+.comp-btn {
+    padding: 6px 14px; border: 1px solid var(--border); border-radius: 20px; background: var(--bg-card);
+    font-size: 12px; font-weight: 600; cursor: pointer; color: var(--text-light); transition: var(--transition);
+}
+.comp-btn:hover { border-color: var(--primary); color: var(--primary); }
+.comp-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .comp-toggles { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .comp-btn {
+            padding: 8px 16px; 
+            border: 1px solid var(--border); 
+            border-radius: 20px; 
+            background: var(--bg-card);
+            font-size: 12px; 
+            font-weight: 600; 
+            cursor: pointer; 
+            color: var(--text-light); 
+            transition: var(--transition-fast);
+            box-shadow: var(--shadow-sm);
+        }
+        .comp-btn:hover { 
+            border-color: var(--accent-orange); 
+            color: var(--primary);
+            background: linear-gradient(135deg, rgba(255, 140, 66, 0.08), rgba(43, 69, 112, 0.05));
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+        .comp-btn.active { 
+            background: linear-gradient(135deg, var(--accent-orange), #FF7A2E);
+            color: white; 
+            border-color: var(--accent-orange);
+            box-shadow: 0 4px 12px rgba(255, 140, 66, 0.3);
+        }
+
+        /* === OVERLAY === */
+        .overlay { 
+            position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 998; 
+            display: none; opacity: 0; transition: opacity 0.3s; backdrop-filter: blur(4px);
+            cursor: pointer;
+        }
+        .overlay.show, .overlay.active { display: block; opacity: 1; }
+
+        /* === LIGHTBOX & MODAL === */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 1000;
+            display: none; align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 0.3s ease; backdrop-filter: blur(5px);
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        
+        .lightbox-content {
+            max-width: 95%; max-height: 95%;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            border-radius: 8px; overflow: hidden;
+            background: white;
+            animation: zoomIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .lightbox-image {
+            max-width: 100%; max-height: 90vh; display: block;
+        }
+        
+        .modal-card {
+            background: var(--bg-card);
+            width: 100%; max-width: 600px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-xl);
+            display: flex; flex-direction: column;
+            max-height: 85vh;
+            animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        
+        .modal-title { font-size: 18px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 10px; }
+        
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            color: var(--text-main);
+        }
+        
+        .modal-close {
+            background: none; border: none; color: var(--text-muted); cursor: pointer;
+            width: 32px; height: 32px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
+        }
+        .modal-close:hover { background: rgba(0,0,0,0.1); color: var(--text-main); }
+        
+        .glossary-item {
+            margin-bottom: 16px; padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .glossary-term { font-weight: 700; color: var(--primary); font-size: 14px; margin-bottom: 4px; }
+        .glossary-def { font-size: 13px; line-height: 1.5; color: var(--text-light); }
+        
+        @keyframes zoomIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        
+        .scale-bar {
+            width: 200px;
+            height: 12px;
+            background: linear-gradient(to right, #2563eb, #ffffff, #ef4444);
+            border-radius: 6px;
+        }
+
+        /* ApexCharts Customization */
+        .apexcharts-canvas {
+            margin: 0 auto;
+        }
+        .apexcharts-tooltip {
+            background: #0f172a !important;
+            color: #fff !important;
+            border: none !important;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1) !important;
+        }
+
+        .mobile-toggle { display: none; background: none; border: none; cursor: pointer; color: var(--text-main); }
+        .desktop-toggle { background: none; border: none; cursor: pointer; color: var(--text-main); }
+
+        /* Print adjustments */
+
+        /* Class Code Visuals */
+        .class-code-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+        .class-code-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--bg-body);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            transition: all 0.2s;
+        }
+        .class-code-item:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+        .class-code-item.highlight {
+            border: 2px solid #22c55e;
+            background: #f0fdf4;
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.15);
+        }
+        .code-symbol {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent);
+            color: var(--text-main);
+            font-weight: 900;
+            font-size: 16px;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+        .highlight .code-symbol {
+            background: #22c55e;
+            color: white;
+        }
+        .code-diagram {
+            flex-shrink: 0;
+            background: white;
+            border-radius: 4px;
+            border: 1px solid var(--border-light);
+        }
+        .code-desc {
+            font-size: 12px;
+            color: var(--text-light);
+            line-height: 1.3;
+        }
+        .highlight .code-desc { font-weight: 600; color: #166534; }
+
+        /* === INTERACTIVE WORKFLOW === */
+        .workflow-container {
+            width: 100%;
+            min-height: 800px;
+            position: relative;
+            background: linear-gradient(135deg, #fafbfc 0%, #f1f5f9 100%);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            padding: 20px;
+        }
+
+
+        .workflow-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(6, 1fr);
+            gap: 20px;
+            height: 100%;
+            min-height: 760px;
+        }
+
+
+        .workflow-node {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+
+        .workflow-node::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent-orange));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+
+        .workflow-node:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            border-color: var(--primary);
+        }
+
+        .workflow-node:hover::before {
+            opacity: 1;
+        }
+
+
+        .workflow-node.active {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(43, 69, 112, 0.05) 0%, rgba(255, 140, 66, 0.05) 100%);
+            box-shadow: 0 0 20px rgba(43, 69, 112, 0.2);
+        }
+
+
+        .workflow-node.process {
+            background: linear-gradient(135deg, #deebf7 0%, #f0f8ff 100%);
+            border-color: #5b9bd5;
+        }
+
+
+        .workflow-node.input {
+            background: linear-gradient(135deg, #e2f0d9 0%, #f0fff0 100%);
+            border-color: #70ad47;
+        }
+
+
+        .workflow-node.output {
+            background: linear-gradient(135deg, #fff2cc 0%, #fffef0 100%);
+            border-color: #ffc000;
+        }
+
+
+        .workflow-node.analysis {
+            background: linear-gradient(135deg, #fce4ec 0%, #fdf2f8 100%);
+            border-color: #e91e63;
+        }
+
+
+        .workflow-node-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            font-size: 18px;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+
+        .workflow-node.process .workflow-node-icon {
+            background: linear-gradient(135deg, #5b9bd5, #4472c4);
+        }
+
+
+        .workflow-node.input .workflow-node-icon {
+            background: linear-gradient(135deg, #70ad47, #548235);
+        }
+
+
+        .workflow-node.output .workflow-node-icon {
+            background: linear-gradient(135deg, #ffc000, #e6b800);
+        }
+
+
+        .workflow-node.analysis .workflow-node-icon {
+            background: linear-gradient(135deg, #e91e63, #ad1457);
+        }
+
+        .workflow-node:hover .workflow-node-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+
+        .workflow-node-title {
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-main);
+            margin-bottom: 4px;
+            line-height: 1.2;
+        }
+
+
+        .workflow-node-desc {
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.3;
+        }
+
+
+        .workflow-connections {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+
+        .workflow-tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            font-size: 12px;
+            max-width: 250px;
+            z-index: 1000;
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+
+        .workflow-tooltip.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+
+        .workflow-legend {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: var(--radius-md);
+            backdrop-filter: blur(10px);
+        }
+
+
+        .workflow-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-main);
+        }
+
+
+        .workflow-legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            border: 2px solid white;
+            box-shadow: 0 0 0 1px var(--border);
+        }
+
+
+        /* Responsive adjustments */
+        @media (max-width: 1200px) {
+            .workflow-grid {
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: repeat(8, 1fr);
+            }
+        }
+
+
+        @media (max-width: 768px) {
+            .workflow-container {
+                padding: 16px;
+                min-height: 600px;
+            }
+            
+            .workflow-grid {
+                grid-template-columns: 1fr;
+                grid-template-rows: repeat(12, 1fr);
+                gap: 16px;
+            }
+            
+            .workflow-node {
+                padding: 12px;
+            }
+            
+            .workflow-node-title {
+                font-size: 12px;
+            }
+            
+            .workflow-node-desc {
+                font-size: 10px;
+            }
+            
+            .workflow-legend {
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+        }
+
+        #tapestation-gallery {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        @media (max-width: 768px) {
+            #tapestation-gallery {
+                grid-template-columns: 1fr !important;
+            }
+        }
+    
+        
+        /* Terminal simulator for deliverables tree */
+        .terminal-window {
+            background: #0F1620;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            border: 1px solid #1E2A38;
+            margin-top: 15px;
+        }
+        .terminal-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            background: #182230;
+            border-bottom: 1px solid #232F3E;
+        }
+        .terminal-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .terminal-dot.red { background: #FF5F56; }
+        .terminal-dot.yellow { background: #FFBD2E; }
+        .terminal-dot.green { background: #27C93F; }
+        .terminal-title {
+            font-family: var(--font-ui), sans-serif;
+            font-size: 11px;
+            color: #8A97A8;
+            margin-left: 6px;
+            letter-spacing: 0.02em;
+        }
+        .terminal-window pre {
+            margin: 0;
+            background: transparent !important;
+            color: #D7E0EA;
+            padding: 20px 22px !important;
+            font-family: var(--font-mono), monospace !important;
+            font-size: 11.5px;
+            line-height: 1.7;
+            overflow-x: auto;
+            border-radius: 0 !important;
+            text-align: left;
+        }
+        
+        /* Info box */
+        .info-box {
+            padding: 18px 22px;
+            margin: 15px 0;
+            border-left: 4px solid var(--accent-orange);
+            background: rgba(255, 140, 66, 0.05);
+            border-radius: 0 6px 6px 0;
+            color: var(--text-main);
+            font-size: 13px;
+        }
+        .info-box code {
+            background: rgba(0, 0, 0, 0.05);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: var(--font-mono), monospace;
+        }
+        
+        /* TapeStation Profiles Grid */
+        .tapestation-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 20px 0;
+        }
+        @media (max-width: 768px) {
+            .tapestation-grid {
+                grid-template-columns: 1fr !important;
+            }
+        }
+    
+    </style>
+</head>
+<body>
+
+    <!-- Overlay -->
+    <div class="overlay" id="overlay" onclick="toggleSidebarMobile()"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-logo" style="display: flex; align-items: center; gap: 14px; padding: 8px 0;">
+                <div class="logo-badge">
+                    <img src="<%= logo_path %>" alt="Unigenome" class="logo-img" draggable="false" />
+                </div>
+            </div>
+        </div>
+
+        <nav class="nav-scroll">
+            <div class="nav-group-label">Project Overview</div>
+            <a class="nav-item active" onclick="showSection('overview')"><i data-lucide="layout-dashboard"></i> <span class="nav-text">Dashboard</span></a>
+            <a class="nav-item" onclick="showSection('methods')"><i data-lucide="flask-conical"></i> <span class="nav-text">Methods</span></a>
+            <a class="nav-item" onclick="showSection('dna-qubit')"><i data-lucide="activity"></i> <span class="nav-text">DNA Gel &amp; Qubit</span></a>
+            <a class="nav-item" onclick="showSection('tapestation')"><i data-lucide="image"></i> <span class="nav-text">TapeStation Profiles</span></a>
+            <a class="nav-item" onclick="showSection('wetlab-inference')"><i data-lucide="check-square"></i> <span class="nav-text">Wetlab Inference</span></a>
+
+            <div class="nav-group-label">Analysis Data</div>
+            <a class="nav-item" onclick="showSection('data')"><i data-lucide="database"></i> <span class="nav-text">Data Generation</span></a>
+            <a class="nav-item" onclick="showSection('workflow')"><i data-lucide="git-branch"></i> <span class="nav-text">Bioinformatics Overview</span></a>
+            <a class="nav-item" onclick="showSection('features')"><i data-lucide="table"></i> <span class="nav-text">Feature Summary</span></a>
+            
+            <% if (typeof metagenome_taxonomy_distribution !== 'undefined' && metagenome_taxonomy_distribution) { %>
+                <a class="nav-item" onclick="showSection('taxonomy')"><i data-lucide="bar-chart-3"></i> <span class="nav-text">Taxonomy</span></a>
+            <% } %>
+            
+            <% if (typeof metagenome_heatmap_src !== 'undefined' && metagenome_heatmap_src && !isPlaceholder(metagenome_heatmap_src)) { %>
+                <a class="nav-item" onclick="showSection('heatmap')"><i data-lucide="grid"></i> <span class="nav-text">Heatmap</span></a>
+            <% } %>
+            
+            <% if ((typeof metagenome_alpha_plot_src !== 'undefined' && metagenome_alpha_plot_src && !isPlaceholder(metagenome_alpha_plot_src)) || (typeof metagenome_alpha_diversity !== 'undefined' && metagenome_alpha_diversity && metagenome_alpha_diversity.length > 0)) { %>
+                <a class="nav-item" onclick="showSection('alpha')"><i data-lucide="sliders"></i> <span class="nav-text">Alpha Diversity</span></a>
+            <% } %>
+            
+            <% if ((typeof metagenome_rarefaction_src !== 'undefined' && metagenome_rarefaction_src && !isPlaceholder(metagenome_rarefaction_src)) || (typeof metagenome_rarefaction_html_src !== 'undefined' && metagenome_rarefaction_html_src)) { %>
+                <a class="nav-item" onclick="showSection('rarefaction')"><i data-lucide="trending-up"></i> <span class="nav-text">Rarefaction Plot</span></a>
+            <% } %>
+            
+            <% if ((typeof metagenome_pcoa_src !== 'undefined' && metagenome_pcoa_src && !isPlaceholder(metagenome_pcoa_src)) || (typeof metagenome_pcoa_html_src !== 'undefined' && metagenome_pcoa_html_src) || (typeof metagenome_beta_matrix !== 'undefined' && metagenome_beta_matrix)) { %>
+                <a class="nav-item" onclick="showSection('beta')"><i data-lucide="map"></i> <span class="nav-text">Beta Diversity</span></a>
+            <% } %>
+            
+            <% if ((typeof metagenome_krona_src !== 'undefined' && metagenome_krona_src && !isPlaceholder(metagenome_krona_src)) || (typeof metagenome_krona_html_src !== 'undefined' && metagenome_krona_html_src)) { %>
+                <a class="nav-item" onclick="showSection('krona')"><i data-lucide="pie-chart"></i> <span class="nav-text">Krona Graph</span></a>
+            <% } %>
+
+            <div class="nav-group-label">Results</div>
+            <a class="nav-item" onclick="showSection('deliverables')"><i data-lucide="folder-open"></i> <span class="nav-text">Deliverables</span></a>
+            <a class="nav-item" onclick="showSection('references')"><i data-lucide="book"></i> <span class="nav-text">References</span></a>
+            
+            <a class="nav-item" href="http://localhost:5173" target="_blank" rel="noopener noreferrer">
+                <i data-lucide="log-in"></i>
+                <span class="nav-text">Open Deliverables Portal (Login)</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="top-header">
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <button class="mobile-toggle" onclick="toggleSidebarMobile()"><i data-lucide="menu"></i></button>
+                <button class="desktop-toggle" onclick="toggleSidebarDesktop()"><i data-lucide="menu"></i></button>
+                <div class="breadcrumb">
+                    <i data-lucide="home" style="width:16px; height:16px;"></i>
+                    <span>/</span>
+                    <span id="current-section" class="breadcrumb-active">Dashboard</span>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <span class="badge badge-success" style="padding: 6px 12px; font-size: 11px;">
+                    <i data-lucide="check-circle" style="width:12px; height:12px;"></i> QC Passed
+                </span>
+                <button class="btn btn-icon" onclick="toggleDarkMode()" title="Toggle Dark Mode"><i data-lucide="moon"></i></button>
+                <button class="btn btn-primary" onclick="exportToPDF()"><i data-lucide="file-down"></i> Export PDF</button>
+            </div>
+        </header>
+
+        <div class="scroll-area">
+            <div class="container">
+
+                <!-- SECTION: DASHBOARD -->
+                <section id="overview" class="section active">
+                    <!-- Cover Card -->
+                    <div class="card" style="background: linear-gradient(135deg, #0B1F3A 0%, #1A365D 50%, #1e293b 100%); color: #fff; padding: 25px 30px; margin-bottom: 24px; border-radius: 12px; border: none; border-left: 5px solid var(--accent-orange); box-shadow: 0 4px 20px rgba(11, 31, 58, 0.08); position: relative; overflow: hidden;">
+                        <div style="position: absolute; right: -50px; bottom: -50px; opacity: 0.05; transform: rotate(-15deg); pointer-events: none;">
+                            <i data-lucide="dna" style="width: 250px; height: 250px;"></i>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 20px;">
+                            <div style="flex: 1; min-width: 280px;">
+                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                                    <span style="background: rgba(255, 140, 66, 0.15); color: var(--accent-orange); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; padding: 4px 10px; border-radius: 4px; border: 1px solid rgba(255, 140, 66, 0.3);">Work Report</span>
+                                    <span style="color: rgba(255,255,255,0.6); font-size: 11px; font-family: var(--font-mono); font-weight: 600; letter-spacing: 0.1em; margin-left: 8px;">CONFIDENTIAL</span>
+                                </div>
+                                <h2 style="color: #fff; font-size: 24px; font-weight: 700; line-height: 1.3; margin: 0 0 6px 0; font-family: var(--font-serif);">16S Metagenome Sequencing &amp; Analysis</h2>
+                                <p style="color: rgba(255,255,255,0.7); font-size: 13.5px; margin: 0 0 20px 0; font-weight: 400;">Final NGS Bioinformatics Analysis Results &amp; Deliverables</p>
+                                
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 16px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 16px;">
+                                    <div>
+                                        <span style="font-size: 10px; color: rgba(255,255,255,0.4); display: block; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px;">Project ID</span>
+                                        <strong style="font-size: 13.5px; font-weight: 600; color: #fff;"><%= project_id %></strong>
+                                    </div>
+                                    <div>
+                                        <span style="font-size: 10px; color: rgba(255,255,255,0.4); display: block; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px;">Report Date</span>
+                                        <strong style="font-size: 13.5px; font-weight: 600; color: #fff;"><%= report_date %></strong>
+                                    </div>
+                                    <div>
+                                        <span style="font-size: 11px; color: rgba(255,255,255,0.5); display: block; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">Client / PI</span>
+                                        <strong style="font-size: 19px; font-weight: 800; color: var(--accent-orange);"><%= typeof project_pi !== 'undefined' && project_pi ? project_pi : client_name %></strong>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="background: #fff; padding: 10px; border-radius: 8px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0,0,0,0.15); margin-left: auto;">
+                                <img src="<%= logo_path %>" alt="Logo" style="max-height: 40px; width: auto; display: block;" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid-4">
+                        <div class="stat-box">
+                            <div class="stat-label">Total Samples</div>
+                            <div class="stat-value" id="dash-samples"><%= sample_count %></div>
+                            <div class="stat-desc"><i data-lucide="server" size="14"></i> <%= platform %></div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Total Data</div>
+                            <div class="stat-value" id="dash-data"><%= (typeof data_throughput !== "undefined" && data_throughput) ? data_throughput : "NA" %></div>
+                            <div class="stat-desc"><i data-lucide="hard-drive" size="14"></i> <%= read_length %></div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Platform</div>
+                            <div class="stat-value" style="font-size:20px; padding: 4px 0;"><%= platform || 'Illumina MiSeq' %></div>
+                            <div class="stat-desc"><i data-lucide="cpu" size="14"></i> Sequencing Platform</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Read Length</div>
+                            <div class="stat-value" style="font-size:20px; padding: 4px 0;"><%= read_length || '2x300 PE' %></div>
+                            <div class="stat-desc"><i data-lucide="sliders" size="14"></i> Paired-End Reads</div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2" style="margin-top: 24px;">
+                        <!-- Project Specifications Card -->
+                        <div class="card" style="margin-top: 0;">
+                            <div class="card-header">
+                                <div class="card-title"><i data-lucide="info"></i> Project Specifications</div>
+                                <button class="card-toggle" onclick="toggleCard(this)"><i data-lucide="chevron-up"></i></button>
+                            </div>
+                            <div class="card-body">
+                                <table class="details-table">
+                                    <tr><td width="40%"><strong>Service Type</strong></td><td class="text-right"><strong><%= service_type || "16S Metagenome Sequencing & Analysis" %></strong></td></tr>
+                                    <tr><td><strong>Platform</strong></td><td class="text-right"><%= platform %></td></tr>
+                                    <tr><td><strong>Read Length</strong></td><td class="text-right"><%= read_length %></td></tr>
+                                    <tr><td><strong>Data Throughput</strong></td><td class="text-right"><%= typeof data_throughput !== 'undefined' ? data_throughput : '~1,00,000 reads/sample' %></td></tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Sample Specifications Card -->
+                        <div class="card" style="margin-top: 0;">
+                            <div class="card-header">
+                                <div class="card-title"><i data-lucide="server"></i> Sample Specifications</div>
+                                <button class="card-toggle" onclick="toggleCard(this)"><i data-lucide="chevron-up"></i></button>
+                            </div>
+                            <div class="card-body">
+                                <table class="details-table">
+                                    <tr><td width="40%"><strong>Sample Type</strong></td><td class="text-right"><%= sample_type || 'Root' %></td></tr>
+                                    <tr><td><strong>No. of Samples</strong></td><td class="text-right"><%= sample_count %></td></tr>
+                                    <tr><td><strong>Sample Names</strong></td><td class="text-right" style="word-break: break-all; max-width: 400px;"><%= samples.join(", ") %></td></tr>
+                                    <tr><td><strong>Shipping Condition</strong></td><td class="text-right"><%= typeof shipping_condition !== 'undefined' ? shipping_condition : 'NA' %></td></tr>
+                                    <tr><td><strong>No. of Libraries Prepared</strong></td><td class="text-right"><%= typeof no_of_libraries_prepared !== 'undefined' ? no_of_libraries_prepared : sample_count %></td></tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION: METHODS -->
+                <section id="methods" class="section">
+                    <div class="page-header">
+                        <h1 class="page-title">3. Methods</h1>
+                        <p class="page-subtitle">Wet lab protocols for DNA isolation, library prep, and sequencing</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title"><i data-lucide="microscope"></i> Wet Lab Methodology</div>
+                            <button class="card-toggle" onclick="toggleCard(this)"><i data-lucide="chevron-up"></i></button>
+                        </div>
+                        <div class="card-body">
+                            <div id="section-3-1">
+                                <h3>3.1 Isolation and Quantitative analysis of DNA</h3>
+                                <p>DNA samples were extracted from root samples using CTAB DNA extraction method. DNA quantity was measured using Qubit® 4.0 fluorometer and DNA sample was amplified using 16s primer set and analyzed by gel electrophoresis.</p>
+                            </div>
+
+                            <div id="section-3-2" style="margin-top:25px;">
+                                <h3>3.2 Preparation of library</h3>
+                                <p>The V3-V4 (Product size ~459bp) region of 16s RNA gene was amplified using specific primers. PCR amplified product will be re-amplified using specific V3-F and V4-R primers with overhang adapter via PCR.</p>
+                                <div class="info-box">
+                                    <strong>V3-F = 16S Amplicon PCR Forward Primer:</strong><br>
+                                    <code class="mono">TCGTCGGCAGCGTCAGATGTGTATAAGAGACAGCCTACGGGNGGCWGCAG</code><br><br>
+                                    <strong>V4-R = 16S Amplicon PCR Reverse Primer:</strong><br>
+                                    <code class="mono">GTCTCGTGGGCTCGGAGATGTGTATAAGAGACAGGACTACHVGGGTATCTAATCC</code>
+                                </div>
+                                <p>Afterwards, PCR products were purified by using Ampure XP beads. The purified amplicons were subjected to index PCR using Nextera XT indices kit. The resulting indexed amplicons were purified using AmPure XP beads and checked on Agilent tapestation. Libraries were quantified using Qubit HS and qPCR mix pooled together for sequencing.</p>
+                            </div>
+
+                            <div id="section-3-3" style="margin-top:25px;">
+                                <h3>3.3 Quantity and quality check (QC) of library on Agilent Tape Station 4150</h3>
+                                <p>The amplified libraries were analyzed on TapeStation 4150 (Agilent Technologies) using High Sensitivity D1000 ScreenTape® as per manufacturer's instructions.</p>
+                            </div>
+
+                            <div id="section-3-4" style="margin-top:25px;">
+                                <h3>3.4 Cluster Generation and Sequencing</h3>
+                                <p>The pooled PCR products (library) were loaded on sequencer for cluster generation by hybridization onto the oligonucleotide-coated surface of the flowcell. Immobilized DNA template copies were amplified by bridge amplification to generate clonal DNA clusters. Sequencing was performed using PE300 kit for sequencing of 16S sequencing on Miseq platform.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION: DNA Gel & Qubit -->
+                <section id="dna-qubit" class="section">
+                    <div class="page-header">
+                        <h1 class="page-title">4. Results</h1>
+                        <p class="page-subtitle">DNA quality control gel and quantification readings</p>
+                    </div>
+
+                    <div class="grid-2">
+                        <!-- DNA Gel Image Card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title"><i data-lucide="image"></i> 4.1 DNA QC on agarose gel</div>
+                                <button class="card-toggle" onclick="toggleCard(this)"><i data-lucide="chevron-up"></i></button>
+                            </div>
+                            <div class="card-body" style="display:flex; flex-direction:column; gap:16px;">
+                                <% if (typeof gel_image_src !== 'undefined' && gel_image_src) { %>
+                                    <div style="background:var(--bg-body); border-radius:8px; padding: 15px; border:1px solid var(--border); display:flex; flex-direction:column; align-items:center; width:100%;">
+                                        <img src="<%= gel_image_src %>" alt="Agarose Gel QC" style="max-width:100%; max-height:350px; object-fit:contain; border-radius:4px;" />
+                                        <span style="margin-top:8px; font-size:11px; color:var(--text-light); font-weight:500;">Figure 1: QC of amplicons on agarose gel</span>
+                                    </div>
+                                <% } else { %>
+                                    <p style="font-size:12px; color:var(--text-light); font-style:italic;">No Gel image supplied.</p>
+                                <% } %>
+
+                                <div style="width:100%;">
+                                    <h4 style="font-size:12px; font-weight:600; margin-bottom:6px; color:var(--primary);">Lane ID mapping details</h4>
+                                    <% if (typeof lane_mapping !== 'undefined' && lane_mapping && lane_mapping.headers && lane_mapping.rows && lane_mapping.rows.length > 0) { %>
+                                        <div class="table-container">
+                                            <table style="font-size: 11px;">
+                                                <thead>
+                                                    <tr>
+                                                        <% lane_mapping.headers.forEach(function(h) { %>
+                                                            <th><%= h %></th>
+                                                        <% }); %>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <% lane_mapping.rows.forEach(function(row) { %>
+                                                        <tr>
+                                                            <% row.forEach(function(cell) { %>
+                                                                <td><%= cell %></td>
+                                                            <% }); %>
+                                                        </tr>
+                                                    <% }); %>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Qubit Concentration Table Card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title"><i data-lucide="table"></i> 4.2 Quantification by using Qubit® 4.0 Fluorometer</div>
+                                <button class="card-toggle" onclick="toggleCard(this)"><i data-lucide="chevron-up"></i></button>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-container" style="max-height: 480px; overflow-y: auto;">
+                                    <div class="table-title" style="font-size:11px; margin-bottom:8px; color:var(--accent-orange);">Table 4.2: Qubit Fluorometer readings</div>
+                                    <table style="font-size: 11px;">
+                                        <thead>
+                                            <tr>
+                                                <th>S.N</th>
+                                                <th>Sample ID</th>
+                                                <th>Concentration (ng/µl)</th>
+                                                <th>Volume (µl)</th>
+                                                <th>Yield (ng)</th>
+                                                <th>Remarks</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% if (typeof qubit_data !== 'undefined' && qubit_data && qubit_data.length > 0) { %>
+                                                <% qubit_data.forEach(function(q, idx) { %>
+                                                    <tr>
+                                                        <td><%= idx + 1 %></td>
+                                                        <td><strong><%= q.sample_id %></strong></td>
+                                                        <td><%= q.conc %></td>
+                                                        <td><%= q.vol %></td>
+                                                        <td><%= q.yield %></td>
+                                                        <td>
+                                                            <span class="badge <%= q.remarks.toLowerCase().includes('pass') ? 'badge-success' : 'badge-danger' %>">
+                                                                <%= q.remarks %>
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+                                                <% }); %>
+                                            <% } else { %>
+                                                <tr>
+                                                    <td colspan="6" style="text-align:center;">No Qubit data available</td>
+                                                </tr>
+                                            <% } %>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION: TapeStation Profiles -->
+                <section id="tapestation" class="section">
+                    <div class="page-header">
+                        <h1 class="page-title">5. TapeStation Library Check</h1>
+                        <p class="page-subtitle">Fragment size distribution analysis of the prepared libraries</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title"><i data-lucide="image"></i> 5.1 TapeStation 4150 profiles of library loaded in Agilent High Sensitivity D1000 ScreenTape®</div>
+                            <button class="card-toggle" onclick="toggleCard(this)"><i data-lucide="chevron-up"></i></button>
+                        </div>
+                        <div class="card-body">
+                            <p style="font-size:13.5px; line-height:1.6; margin-bottom:20px;">Agilent High Sensitivity D1000 ScreenTape® profiles for prepared libraries are shown below:</p>
+                            <% if (typeof tapestation_images !== 'undefined' && tapestation_images && tapestation_images.length > 0) { %>
+                                <div class="tapestation-grid">
+                                    <% tapestation_images.forEach(function(img, index) { %>
+                                        <div class="tapestation-card">
+                                            <img src="<%= img.src %>" alt="TapeStation Profile <%= img.sample_id %>" />
+                                            <span>Profile <%= index + 1 %>: <%= img.sample_id %></span>
+                                        </div>
+                                    <% }); %>
+                                </div>
+                            <% } else { %>
+                                <p style="font-size:13.5px; color:var(--text-light); font-style:italic;">TapeStation profile images not supplied.</p>
+                            <% } %>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION: Wetlab Inference -->
+                <section id="wetlab-inference" class="section">
+                    <div class="page-header">
+                        <h1 class="page-title">6. Wetlab Inference</h1>
+                        <p class="page-subtitle">Processing and chemistry conclusions summary</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title"><i data-lucide="check-square"></i> Conclusions</div>
+                            <button class="card-toggle" onclick="toggleCard(this)"><i data-lucide="chevron-up"></i></button>
+                        </div>
+                        <div class="card-body">
+                            <ul style="font-size: 13.5px; line-height: 1.8; padding-left: 20px; color: var(--text-light); display: flex; flex-direction: column; gap: 10px;">
+                                <% if (typeof conclusions !== 'undefined' && conclusions && conclusions.length > 0) { %>
+                                    <% conclusions.forEach(function(c) { %>
+                                        <li><%= c %></li>
+                                    <% }); %>
+                                <% } else { %>
+                                    <li>The libraries were prepared from the samples by using Nextera XT Indices kit.</li>
+                                    <li>The average size of library is 600bp for 16s pool.</li>
+                                    <li>The libraries were sequenced on Illumina Miseq platform (2 x 300 bp chemistry) to generate ~1,00,000 reads/sample.</li>
+                                <% } %>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION: Data Generation -->
+                <section id="data" class="section">
+                    <div class="page-header">
+                        <h1 class="page-title">7. Data Generation</h1>
+                        <p class="page-subtitle">Raw sequencing reads data statistics</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title"><i data-lucide="database"></i> Table 1: Raw reads data statistics</div>
+                            <button class="card-toggle" onclick="toggleCard(this)"><i data-lucide="chevron-up"></i></button>
+                        </div>
+                        <div class="card-body">
+                            <p style="font-size: 13.5px; margin-bottom: 20px;">The data statistics of the reads obtained for each sample is provided in the below Table.</p>
+                            <% if (typeof metagenome_raw_stats !== 'undefined' && metagenome_raw_stats && metagenome_raw_stats.length > 0) { %>
+                                <div class="table-container">
+                                    <table style="font-size: 11px;">
+                                        <thead>
+                                            <tr>
+                                                <th>Sample ID</th>
+                                                <th>PE seq</th>
+                                                <th>Total reads (R1+R2)</th>
+                                                <th>Avg. read len(bp)</th>
+                                                <th>Data (bp)</th>
+                                                <th>Data (MB)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% metagenome_raw_stats.forEach(function(row) { %>
+                                                <tr>
+                                                    <td><strong><%= row.sample_id %></strong></td>
+                                                    <td><%= row.pe_seq %></td>
+                                                    <td><%= row.total_reads %></td>
+                                                    <td><%= row.avg_len %></td>
+                                                    <td><%= row.data_bp %></td>
+                                                    <td><%= row.data_mb %></td>
+                                                </tr>
+                                            <% }); %>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            <% } %>
+                            <p style="font-size:13px; font-weight:600; margin-top:20px; color:var(--text-light);">
+                                Reads are provided in data deliverables folder “00_Raw_data”. Data was filtered to remove adapter and low-quality reads. Clean high quality (HQ) reads thus obtained was used for analysis.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION: Bioinformatics Overview -->
+                <section id="workflow" class="section">
+                    <div class="page-header">
+                        <h1 class="page-title">8. Bioinformatics Analysis</h1>
+                        <p class="page-subtitle">QIIME2-based metagenomics processing pipeline</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title"><i data-lucide="cpu"></i> 8.1 QIIME2 Overview and steps for 16S analysis</div>
+                            <button class="card-toggle" onclick="toggleCard(this)"><i data-lucide="chevron-up"></i></button>
+                        </div>
+                        <div class="card-body">
+                            <p style="font-size:13.5px; line-height:1.7; margin-bottom:20px;">
+                                Data was subjected to analysis by QIIME 2, which is an open-source microbiome data science platform. It is improved version of QIIME and it provides new features for analysis of the next generation of microbiome research. QIIME 2 is developed based on a plugin architecture that allows third parties to contribute functionality. QIIME 2 plugins exist for latest generation tools for sequence quality control from different sequencing platforms, taxonomy assignment, and phylogenetic insertion, that quantitatively improve results over QIIME and other tools. Plugins also support qualitatively new functionality including microbiome paired sample and time series analysis, critical for studying the impact of treatment on the microbiome, and for machine learning, including the ability to save trained models and apply them to new data and to interrogate models to identify important microbiome features. QIIME 2 provides many new interactive visualization tools facilitating exploratory analyses and result reporting.
+                            </p>
+                            
+                            <div class="table-container" style="margin-bottom:24px;">
+                                <h4 style="font-size:11px; font-weight:700; color:var(--accent-orange); margin-bottom:10px; text-transform:uppercase;">Table 2: QIIME2 plugins used for Analysis</h4>
+                                <table style="font-size: 11px;">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 30%;">Plugin</th>
+                                            <th>Function</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>demux</strong></td>
+                                            <td>Plugin for demultiplexing &amp; viewing sequence quality</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>cutadapt</strong></td>
+                                            <td>Plugin for removing adapter sequences, primers, and other unwanted sequence from sequence data</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>vsearch</strong></td>
+                                            <td>Plugin for joining paired-end clustering and dereplicating with vsearch</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>quality-filter</strong></td>
+                                            <td>Plugin for PHRED-based filtering and trimming</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>deblur</strong></td>
+                                            <td>Plugin for sequence quality control with Deblur</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>feature-table</strong></td>
+                                            <td>Plugin for working with sample by feature tables</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>feature-classifier</strong></td>
+                                            <td>Plugin for taxonomic classification</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>taxa</strong></td>
+                                            <td>Plugin provides functionality for working with and visualizing taxonomic annotations of features</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>fragment-insertion</strong></td>
+                                            <td>Plugin for extending phylogenies.</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>diversity</strong></td>
+                                            <td>Plugin for exploring community diversity</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Q2-krona</strong></td>
+                                            <td>Plugin for plotting krona graph</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <h4 style="font-size:13px; font-weight:600; margin-bottom: 16px; color:var(--primary);">Below described are the steps executed during analysis through QIIME:</h4>
+                            <div class="qiime-pipeline">
+                                <div class="qiime-pipeline-step">
+                                    <div class="step-header">
+                                        <div class="step-icon-wrapper"><i data-lucide="file-input" class="step-icon"></i></div>
+                                        <div class="step-meta">
+                                            <span class="step-number">Step 01</span>
+                                            <span class="step-title">Data Import</span>
+                                        </div>
+                                    </div>
+                                    <p style="font-size:11.5px; color:var(--text-light); line-height:1.5;">Importing of demultiplexed paired-end fastq data as QIIME 2 artifacts.</p>
+                                </div>
+
+                                <div class="qiime-pipeline-step">
+                                    <div class="step-header">
+                                        <div class="step-icon-wrapper"><i data-lucide="git-merge" class="step-icon"></i></div>
+                                        <div class="step-meta">
+                                            <span class="step-number">Step 02</span>
+                                            <span class="step-title">Paired-End Joining</span>
+                                        </div>
+                                    </div>
+                                    <p style="font-size:11.5px; color:var(--text-light); line-height:1.5;">Joining of forward and reverse reads into a single sequence.</p>
+                                </div>
+
+                                <div class="qiime-pipeline-step">
+                                    <div class="step-header">
+                                        <div class="step-icon-wrapper"><i data-lucide="filter" class="step-icon"></i></div>
+                                        <div class="step-meta">
+                                            <span class="step-number">Step 03</span>
+                                            <span class="step-title">Quality Filtering</span>
+                                        </div>
+                                    </div>
+                                    <p style="font-size:11.5px; color:var(--text-light); line-height:1.5;">Filtering of joined reads based on quality to remove low-quality reads.</p>
+                                </div>
+
+                                <div class="qiime-pipeline-step">
+                                    <div class="step-header">
+                                        <div class="step-icon-wrapper"><i data-lucide="sparkles" class="step-icon"></i></div>
+                                        <div class="step-meta">
+                                            <span class="step-number">Step 04</span>
+                                            <span class="step-title">Denoising (ASVs)</span>
+                                        </div>
+                                    </div>
+                                    <p style="font-size:11.5px; color:var(--text-light); line-height:1.5;">Denoising reads with Deblur. 16S reference (88% OTUs from Greengenes 138) used as positive filter via local SortMeRNA alignment; not for characterization.</p>
+                                </div>
+
+                                <div class="qiime-pipeline-step">
+                                    <div class="step-header">
+                                        <div class="step-icon-wrapper"><i data-lucide="dna" class="step-icon"></i></div>
+                                        <div class="step-meta">
+                                            <span class="step-number">Step 05</span>
+                                            <span class="step-title">Taxonomy Assignment</span>
+                                        </div>
+                                    </div>
+                                    <p style="font-size:11.5px; color:var(--text-light); line-height:1.5;">Assigning taxonomy against V3-V4 region of SILVA 138 database using pre-fitted "classifysklearn" taxonomy classifier.</p>
+                                </div>
+
+                                <div class="qiime-pipeline-step">
+                                    <div class="step-header">
+                                        <div class="step-icon-wrapper"><i data-lucide="shield-check" class="step-icon"></i></div>
+                                        <div class="step-meta">
+                                            <span class="step-number">Step 06</span>
+                                            <span class="step-title">Feature Filtration</span>
+                                        </div>
+                                    </div>
+                                    <p style="font-size:11.5px; color:var(--text-light); line-height:1.5;">Filtering feature table to remove rare variants, mitochondrial contaminants, and unclassified ASVs post-assignment.</p>
+                                </div>
+
+                                <div class="qiime-pipeline-step">
+                                    <div class="step-header">
+                                        <div class="step-icon-wrapper"><i data-lucide="bar-chart-3" class="step-icon"></i></div>
+                                        <div class="step-meta">
+                                            <span class="step-number">Step 07</span>
+                                            <span class="step-title">Taxa Abundances</span>
+                                        </div>
+                                    </div>
+                                    <p style="font-size:11.5px; color:var(--text-light); line-height:1.5;">Generating interactive stacked barchart profiles of relative taxa abundances across samples.</p>
+                                </div>
+
+                                <div class="qiime-pipeline-step">
+                                    <div class="step-header">
+                                        <div class="step-icon-wrapper"><i data-lucide="grid" class="step-icon"></i></div>
+                                        <div class="step-meta">
+                                            <span class="step-number">Step 08</span>
+                                            <span class="step-title">OTU Heatmap</span>
+                                        </div>
+                                    </div>
+                                    <p style="font-size:11.5px; color:var(--text-light); line-height:1.5;">Generating OTU heatmaps at the genus level to display feature clustering and sample distribution.</p>
+                                </div>
+
+                                <div class="qiime-pipeline-step">
+                                    <div class="step-header">
+                                        <div class="step-icon-wrapper"><i data-lucide="git-fork" class="step-icon"></i></div>
+                                        <div class="step-meta">
+                                            <span class="step-number">Step 09</span>
+                                            <span class="step-title">Phylogenetic Tree</span>
+                                        </div>
+                                    </div>
+                                    <p style="font-size:11.5px; color:var(--text-light); line-height:1.5;">Building phylogenetic placement tree using SEPP method to locate short sequences in reference tree.</p>
+                                </div>
+
+                                <div class="qiime-pipeline-step">
+                                    <div class="step-header">
+                                        <div class="step-icon-wrapper"><i data-lucide="line-chart" class="step-icon"></i></div>
+                                        <div class="step-meta">
+                                            <span class="step-number">Step 10</span>
+                                            <span class="step-title">Rarefaction curves</span>
+                                        </div>
+                                    </div>
+                                    <p style="font-size:11.5px; color:var(--text-light); line-height:1.5;">Plotting rarefaction curves to evaluate if sequencing depth is sufficient for community description.</p>
+                                </div>
+
+                                <div class="qiime-pipeline-step">
+                                    <div class="step-header">
+                                        <div class="step-icon-wrapper"><i data-lucide="pie-chart" class="step-icon"></i></div>
+                                        <div class="step-meta">
+                                            <span class="step-number">Step 11</span>
+                                            <span class="step-title">Diversity Metrics</span>
+                                        </div>
+                                    </div>
+                                    <p style="font-size:11.5px; color:var(--text-light); line-height:1.5;">Calculating alpha-diversity and beta-diversity indices (Chao1, Shannon, Observed, Bray-Curtis matrix).</p>
+                                </div>
+
+                                <div class="qiime-pipeline-step">
+                                    <div class="step-header">
+                                        <div class="step-icon-wrapper"><i data-lucide="globe" class="step-icon"></i></div>
+                                        <div class="step-meta">
+                                            <span class="step-number">Step 12</span>
+                                            <span class="step-title">Krona Graph</span>
+                                        </div>
+                                    </div>
+                                    <p style="font-size:11.5px; color:var(--text-light); line-height:1.5;">Plotting Krona interactive graphs using combined feature table values and taxonomy info.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION: Feature Summary -->
+                <section id="features" class="section">
+                    <div class="page-header">
+                        <h1 class="page-title">8.2 Taxonomy Analysis</h1>
+                        <p class="page-subtitle">Feature statistics and pipeline retention</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title"><i data-lucide="table"></i> 8.2.1 Feature summary</div>
+                            <button class="card-toggle" onclick="toggleCard(this)"><i data-lucide="chevron-up"></i></button>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-container">
+                                <div class="table-title" style="font-size:11px; margin-bottom:8px; color:var(--accent-orange);">Table 3: Feature summary</div>
+                                <table style="font-size: 11px;">
+                                    <thead>
+                                        <tr>
+                                            <th>Sample ID</th>
+                                            <th>PE seq</th>
+                                            <th>Joined filtered reads</th>
+                                            <th>Denoised reads (OTUs)</th>
+                                            <th>Filtered sequences*</th>
+                                            <th>Filtered feature count/OTUs*</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% if (typeof metagenome_feature_summary !== 'undefined' && metagenome_feature_summary) { %>
+                                            <% metagenome_feature_summary.forEach(function(row) { %>
+                                                <tr>
+                                                    <td><strong><%= row.sample_id %></strong></td>
+                                                    <td><%= row.pe_seq %></td>
+                                                    <td><%= row.joined_filtered %></td>
+                                                    <td><%= row.denoised %></td>
+                                                    <td><%= row.filtered_seq %></td>
+                                                    <td><%= row.filtered_features %></td>
+                                                </tr>
+                                            <% }); %>
+                                        <% } %>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p style="font-size: 11.5px; color: var(--text-light); font-style: italic; margin-top: 15px; line-height: 1.6;">
+                                * Filtered sequences: Total sequences belonging to features remained after removing features consisting of single sequences as well as having mitochondrial hits.<br>
+                                * Filtered feature count: Number of features remained after removing features consisting of single sequences as well as having mitochondrial hits.
+                            </p>
+                            <div class="info-box" style="margin-top: 20px;">
+                                <strong>Further detail of above stats obtained can be found in data deliverables folders:</strong><br>
+                                <code class="mono">01_Cutadapt_trimmed</code>, <code class="mono">02_PE_Joined_and_filtered</code>, <code class="mono">03_Deblur_denoised_feature</code>, <code class="mono">04_deblur_filter_contam</code>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION: Taxonomy -->
+                <% if (typeof metagenome_taxonomy_distribution !== 'undefined' && metagenome_taxonomy_distribution) { %>
+                <section id="taxonomy" class="section">
+                    <div class="page-header">
+                        <h1 class="page-title">8.2.2 Taxonomy Distribution</h1>
+                        <p class="page-subtitle">Phylum-level relative abundance of microbiome</p>
+                    </div>
+
+                    <div class="grid-2">
+                        <!-- Chart/iframe Card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title"><i data-lucide="bar-chart-3"></i> Phylum Abundance Profile</div>
+                                <button class="card-toggle" onclick="toggleCard(this)"><i data-lucide="chevron-up"></i></button>
+                            </div>
+                            <div class="card-body" style="display:flex; flex-direction:column; align-items:center; gap:16px;">
+                                <% if (typeof metagenome_phylum_chart_src !== 'undefined' && metagenome_phylum_chart_src && !isPlaceholder(metagenome_phylum_chart_src)) { %>
+                                    <div style="background:var(--bg-body); border-radius:8px; padding: 15px; border:1px solid var(--border); width:100%; display:flex; justify-content:center;">
+                                        <img src="<%= metagenome_phylum_chart_src %>" alt="Comparative taxonomy at phylum level" style="max-width:100%; max-height:450px; object-fit:contain;" />
+                                    </div>
+                                <% } %>
+                                
+                                <% if (typeof metagenome_phylum_html_src !== 'undefined' && metagenome_phylum_html_src) { %>
+                                    <div style="width: 100%; height: 500px; border-radius: 8px; border: 1px solid var(--border); overflow: hidden; background: #fff;">
+                                        <iframe src="<%= metagenome_phylum_html_src %>" style="height: 100%; width: 100%; border: none; overflow: auto;" title="Interactive Taxonomy Barplot"></iframe>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+
+                        <!-- Abundance Tables Card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title"><i data-lucide="table"></i> Relative Abundances</div>
+                                <button class="card-toggle" onclick="toggleCard(this)"><i data-lucide="chevron-up"></i></button>
+                            </div>
+                            <div class="card-body" style="display:flex; flex-direction:column; gap:20px;">
+                                <div class="table-container" style="max-height:280px; overflow-y:auto;">
+                                    <div class="table-title" style="font-size:11px; margin-bottom:8px; color:var(--accent-orange);">Table 4: Taxonomy distribution at Phylum level</div>
+                                    <table style="font-size: 11px;">
+                                        <thead>
+                                            <tr>
+                                                <% metagenome_taxonomy_distribution.headers.forEach(function(h) { %>
+                                                    <th><%= h %></th>
+                                                <% }); %>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% metagenome_taxonomy_distribution.rows.forEach(function(row) { %>
+                                                <tr>
+                                                    <% row.forEach(function(cell) { %>
+                                                        <td><%= cell %></td>
+                                                    <% }); %>
+                                                </tr>
+                                            <% }); %>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <% if (typeof metagenome_relative_abundance !== 'undefined' && metagenome_relative_abundance) { %>
+                                    <div class="table-container" style="max-height:280px; overflow-y:auto;">
+                                        <div class="table-title" style="font-size:11px; margin-bottom:8px; color:var(--accent-orange);">Table 5: Relative abundance at Phylum level</div>
+                                        <table style="font-size: 11px;">
+                                            <thead>
+                                                <tr>
+                                                    <% metagenome_relative_abundance.headers.forEach(function(h) { %>
+                                                        <th><%= h %></th>
+                                                    <% }); %>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <% metagenome_relative_abundance.rows.forEach(function(row) { %>
+                                                    <tr>
+                                                        <% row.forEach(function(cell) { %>
+                                                            <td><%= cell %></td>
+                                                        <% }); %>
+                                                    </tr>
+                                                <% }); %>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                    <p style="font-size: 13px; color: var(--text-light); font-style: italic; margin-top: 15px; line-height: 1.6;">
+                        Note: Images of other taxonomies (i.e from phylum level to species level) can be visualized from "<strong>05_Taxonomy_barplot/index.html</strong>". For changing the taxonomy level, change the level tab in the index.html.
+                    </p>
+                </section>
+                <% } %>
+
+                <!-- SECTION: Heatmap -->
+                <% if (typeof metagenome_heatmap_src !== 'undefined' && metagenome_heatmap_src && !isPlaceholder(metagenome_heatmap_src)) { %>
+                <section id="heatmap" class="section">
+                    <div class="page-header">
+                        <h1 class="page-title">8.3 Feature/OTU heatmap</h1>
+                        <p class="page-subtitle">Hierarchical clustering of representative genus features</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title"><i data-lucide="grid"></i> Feature Clustering Heatmap</div>
+                            <button class="card-toggle" onclick="toggleCard(this)"><i data-lucide="chevron-up"></i></button>
+                        </div>
+                        <div class="card-body">
+                            <p style="font-size: 13.5px; line-height: 1.6; margin-bottom: 20px;">
+                                Feature-table plugging having heatmap module was used for generation of feature heatmap. For this, feature table was first collapsed at genus level. Heatmap representation of a feature table with clustering on features and samples axes was done after normalizing the feature table by adding a pseudo count of 1 and then taking the log10 of the table. Feature heatmap at different sequence cutoff is provided in data deliverables entitled <strong><em>"06_Feature_heatmap"</em></strong>. However, one heatmap of OTUs having minimum <%= typeof metagenome_heatmap_cutoff !== 'undefined' && metagenome_heatmap_cutoff ? metagenome_heatmap_cutoff : '3000' %> sequence is provided in figure below for visualization purpose:
+                            </p>
+                            <div style="background:var(--bg-body); border-radius:8px; padding: 15px; border:1px solid var(--border); width:100%; display:flex; justify-content:center;">
+                                <img src="<%= metagenome_heatmap_src %>" alt="OTU Heatmap" style="max-width:100%; max-height:550px; object-fit:contain;" />
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <% } %>
+
+                <!-- SECTION: Alpha Diversity -->
+                <% if ((typeof metagenome_alpha_plot_src !== 'undefined' && metagenome_alpha_plot_src && !isPlaceholder(metagenome_alpha_plot_src)) || (typeof metagenome_alpha_diversity !== 'undefined' && metagenome_alpha_diversity && metagenome_alpha_diversity.length > 0)) { %>
+                <section id="alpha" class="section">
+                    <div class="page-header">
+                        <h1 class="page-title">8.4 α-Diversity</h1>
+                        <p class="page-subtitle">Within-sample microbial richness and evenness metrics</p>
+                    </div>
+
+                    <div class="grid-2">
+                        <!-- Table Card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title"><i data-lucide="activity"></i> Table 5: Alpha-diversity statistics</div>
+                                <button class="card-toggle" onclick="toggleCard(this)"><i data-lucide="chevron-up"></i></button>
+                            </div>
+                            <div class="card-body">
+                                <p style="font-size: 13.5px; line-height: 1.6; margin-bottom: 15px;">
+                                    α-Diversity or within-sample diversity is calculated using a feature table which gives idea about species richness. Alpha diversity summarizes the diversity of organisms in a sample with a single number using different metrics in a habitat/sample. The below table summarizes the α-Diversity, where the columns correspond to alpha diversity metrics and the rows correspond to samples and their calculated diversity measurements. Data Deliverables for the same are provided entitled <strong><em>"08_Alpha_diversity"</em></strong>.
+                                </p>
+                                <% if (typeof metagenome_alpha_diversity !== 'undefined' && metagenome_alpha_diversity && metagenome_alpha_diversity.length > 0) { %>
+                                    <div class="table-container">
+                                        <table style="font-size: 11px;">
+                                            <thead>
+                                                <tr>
+                                                    <th>Sample ID</th>
+                                                    <th>Chao1</th>
+                                                    <th>Shannon</th>
+                                                    <th>Observed Features</th>
+                                                    <th>ACE</th>
+                                                    <th>Simpson Evenness</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <% metagenome_alpha_diversity.forEach(function(row) { %>
+                                                    <tr>
+                                                        <td><strong><%= row.sample_id %></strong></td>
+                                                        <td><%= row.chao1 %></td>
+                                                        <td><%= row.shannon %></td>
+                                                        <td><%= row.observed_features %></td>
+                                                        <td><%= row.ace %></td>
+                                                        <td><%= row.simpson_e %></td>
+                                                    </tr>
+                                                <% }); %>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+
+                        <!-- Plot Card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title"><i data-lucide="image"></i> Alpha diversity plot</div>
+                                <button class="card-toggle" onclick="toggleCard(this)"><i data-lucide="chevron-up"></i></button>
+                            </div>
+                            <div class="card-body" style="display:flex; justify-content:center; align-items:center;">
+                                <% if (typeof metagenome_alpha_plot_src !== 'undefined' && metagenome_alpha_plot_src && !isPlaceholder(metagenome_alpha_plot_src)) { %>
+                                    <div style="background:var(--bg-body); border-radius:8px; padding: 15px; border:1px solid var(--border); width:100%; display:flex; justify-content:center;">
+                                        <img src="<%= metagenome_alpha_plot_src %>" alt="Alpha Diversity Plot" style="max-width:100%; max-height:350px; object-fit:contain;" />
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <% } %>
+
+                <!-- SECTION: Rarefaction Plot -->
+                <% if ((typeof metagenome_rarefaction_src !== 'undefined' && metagenome_rarefaction_src && !isPlaceholder(metagenome_rarefaction_src)) || (typeof metagenome_rarefaction_html_src !== 'undefined' && metagenome_rarefaction_html_src)) { %>
+                <section id="rarefaction" class="section">
+                    <div class="page-header">
+                        <h1 class="page-title">8.5 Rarefaction plot</h1>
+                        <p class="page-subtitle">Species richness curves evaluated against sequencing depth</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title"><i data-lucide="trending-up"></i> Rarefaction curves</div>
+                            <button class="card-toggle" onclick="toggleCard(this)"><i data-lucide="chevron-up"></i></button>
+                        </div>
+                        <div class="card-body" style="display:flex; flex-direction:column; gap:20px;">
+                            <p style="font-size: 13.5px; line-height: 1.6;">
+                                Rarefaction allows the calculation of species richness for a given number of individual samples, based on the construction of so-called rarefaction curves. This curve is a plot of the number of species as a function of the number of samples. On the left, the steep slope indicates that a large fraction of the species diversity remains to be discovered. The vertical axis displays the diversity of the community, while the horizontal axis displays the number of sequences considered in the diversity calculation. HTML file for rarefaction analysis is provided in data deliverables folder entitled <strong>"<em>09_Rarefaction_curve</em>"</strong>. Below provided graph is generated by selecting “Description” in dropdown menu of sample metadata column and “observed_Features” in metric.
+                            </p>
+                            
+                            <% if (typeof metagenome_rarefaction_src !== 'undefined' && metagenome_rarefaction_src && !isPlaceholder(metagenome_rarefaction_src)) { %>
+                                <div style="background:var(--bg-body); border-radius:8px; padding: 15px; border:1px solid var(--border); width:100%; display:flex; justify-content:center;">
+                                    <img src="<%= metagenome_rarefaction_src %>" alt="Rarefaction plot" style="max-width:100%; max-height:400px; object-fit:contain;" />
+                                </div>
+                            <% } %>
+
+                            <% if (typeof metagenome_rarefaction_html_src !== 'undefined' && metagenome_rarefaction_html_src) { %>
+                                <div style="width: 100%; height: 500px; border-radius: 8px; border: 1px solid var(--border); overflow: hidden; background: #fff;">
+                                    <iframe src="<%= metagenome_rarefaction_html_src %>" style="height: 100%; width: 100%; border: none; overflow: auto;" title="Interactive Rarefaction Curve"></iframe>
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+                </section>
+                <% } %>
+
+                <!-- SECTION: Beta Diversity -->
+                <% if ((typeof metagenome_pcoa_src !== 'undefined' && metagenome_pcoa_src && !isPlaceholder(metagenome_pcoa_src)) || (typeof metagenome_pcoa_html_src !== 'undefined' && metagenome_pcoa_html_src) || (typeof metagenome_beta_matrix !== 'undefined' && metagenome_beta_matrix)) { %>
+                <section id="beta" class="section">
+                    <div class="page-header">
+                        <h1 class="page-title">8.6 Beta Diversity</h1>
+                        <p class="page-subtitle">Between-sample community composition distance comparison</p>
+                    </div>
+
+                    <div class="grid-2">
+                        <!-- Matrix Table Card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title"><i data-lucide="map"></i> Table 6: Bray Curtis Distance matrix</div>
+                                <button class="card-toggle" onclick="toggleCard(this)"><i data-lucide="chevron-up"></i></button>
+                            </div>
+                            <div class="card-body" style="display:flex; flex-direction:column; gap:16px;">
+                                <p style="font-size: 13.5px; line-height: 1.6;">
+                                    Beta diversity represents the explicit comparison of microbial communities based on their composition Beta-diversity metrics thus assess the differences between microbial communities. Beta diversity can be calculated through different statistical methods. Results obtained from all metrics is provided data deliverables folder <strong><em>“10_Beta_diversity”</em></strong>. Dissimilarity matrix and coordinate results obtained for Bray-Curtis is shown below:
+                                </p>
+                                <% if (typeof metagenome_beta_matrix !== 'undefined' && metagenome_beta_matrix) { %>
+                                    <div class="table-container" style="max-height:380px; overflow-y:auto;">
+                                        <table style="font-size: 11px;">
+                                            <thead>
+                                                <tr>
+                                                    <% metagenome_beta_matrix.headers.forEach(function(h) { %>
+                                                        <th><%= h %></th>
+                                                    <% }); %>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <% metagenome_beta_matrix.rows.forEach(function(row) { %>
+                                                    <tr>
+                                                        <% row.forEach(function(cell) { %>
+                                                            <td><%= cell %></td>
+                                                        <% }); %>
+                                                    </tr>
+                                                <% }); %>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+
+                        <!-- 3D PCoA Card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title"><i data-lucide="box"></i> PCoA Emperor Plot</div>
+                                <button class="card-toggle" onclick="toggleCard(this)"><i data-lucide="chevron-up"></i></button>
+                            </div>
+                            <div class="card-body" style="display:flex; flex-direction:column; gap:16px;">
+                                <% if (typeof metagenome_pcoa_src !== 'undefined' && metagenome_pcoa_src && !isPlaceholder(metagenome_pcoa_src)) { %>
+                                    <div style="background:var(--bg-body); border-radius:8px; padding: 15px; border:1px solid var(--border); width:100%; display:flex; justify-content:center;">
+                                        <img src="<%= metagenome_pcoa_src %>" alt="Principal Coordinates Plot" style="max-width:100%; max-height:280px; object-fit:contain;" />
+                                    </div>
+                                <% } %>
+
+                                <% if (typeof metagenome_pcoa_html_src !== 'undefined' && metagenome_pcoa_html_src) { %>
+                                    <div style="width: 100%; height: 500px; border-radius: 8px; border: 1px solid var(--border); overflow: hidden; background: #fff;">
+                                        <iframe src="<%= metagenome_pcoa_html_src %>" style="height: 100%; width: 100%; border: none; overflow: auto;" title="Interactive Emperor PCoA Plot"></iframe>
+                                    </div>
+                                <% } %>
+                                <p style="font-size: 13px; color: var(--text-light); font-style: italic; line-height: 1.6;">
+                                    Note: Emperor plot visualization can be switched by changing the option “scatter” from color tab provided on right-hand side bar. Result for all 4 matrix namely, bray curtis, jaccard, non-weighted and unweighted are provided in data deliverables folder “<strong>10_Beta_diversity</strong>”.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <% } %>
+
+                <!-- SECTION: Krona Graph -->
+                <% if ((typeof metagenome_krona_src !== 'undefined' && metagenome_krona_src && !isPlaceholder(metagenome_krona_src)) || (typeof metagenome_krona_html_src !== 'undefined' && metagenome_krona_html_src)) { %>
+                <section id="krona" class="section">
+                    <div class="page-header">
+                        <h1 class="page-title">8.7 Krona graph</h1>
+                        <p class="page-subtitle">Hierarchical metagenomic abundance zooming visualizer</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title"><i data-lucide="pie-chart"></i> Krona Abundance Graph</div>
+                            <button class="card-toggle" onclick="toggleCard(this)"><i data-lucide="chevron-up"></i></button>
+                        </div>
+                        <div class="card-body" style="display:flex; flex-direction:column; gap:20px;">
+                            <p style="font-size: 13.5px; line-height: 1.6;">
+                                Krona is an interactive visualization tool for exploring the composition of metagenomes within a Web browser. Krona allows hierarchical metagenome data to be explored with zooming, multilayered pie charts. Krona graph was generated from feature table and taxonomy assigned by qiime2. Krona for one of the sample is given in figure below for species taxonomy. However, krona for all samples is provided as a part of data deliverables folder <strong><em>“11_Krona_graph/index.html”</em></strong>. The taxa level can be changed using “Max_depth” column for phylum (max depth: 2) to species (max depth: 7).
+                            </p>
+                            
+                            <% if (typeof metagenome_krona_src !== 'undefined' && metagenome_krona_src && !isPlaceholder(metagenome_krona_src)) { %>
+                                <div style="background:var(--bg-body); border-radius:8px; padding: 15px; border:1px solid var(--border); width:100%; display:flex; justify-content:center; flex-direction:column; align-items:center;">
+                                    <img src="<%= metagenome_krona_src %>" alt="Krona graph representation" style="max-width:100%; max-height:450px; object-fit:contain;" />
+                                    <p class="caption" style="margin-top:12px; width:100%">Figure 8: Krona graph for sample “<%= (typeof samples !== 'undefined' && samples.length > 0) ? samples[0] : 'S13-En' %>”</p>
+                                </div>
+                            <% } %>
+
+                            <% if (typeof metagenome_krona_html_src !== 'undefined' && metagenome_krona_html_src) { %>
+                                <div style="width: 100%; height: 500px; border-radius: 8px; border: 1px solid var(--border); overflow: hidden; background: #fff;">
+                                    <iframe src="<%= metagenome_krona_html_src %>" style="height: 100%; width: 100%; border: none; overflow: auto;" title="Interactive Krona Graph"></iframe>
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+                </section>
+                <% } %>
+
+                <!-- SECTION: Deliverables -->
+                <section id="deliverables" class="section">
+                    <div class="page-header">
+                        <h1 class="page-title">9. Data Deliverables</h1>
+                        <p class="page-subtitle">Summary of raw data and analysis report folders</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title"><i data-lucide="folder-open"></i> Results &amp; Data Folders</div>
+                            <button class="card-toggle" onclick="toggleCard(this)"><i data-lucide="chevron-up"></i></button>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-wrapper">
+                                <div class="table-title">Deliverables Tree Structure</div>
+                                <div class="terminal-window">
+                                    <div class="terminal-header">
+                                        <span class="terminal-dot red"></span>
+                                        <span class="terminal-dot yellow"></span>
+                                        <span class="terminal-dot green"></span>
+                                        <span class="terminal-title"><%= project_id %> — metagenome deliverables</span>
+                                    </div>
+                                    <pre><%= deliverables_tree %></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION: References -->
+                <section id="references" class="section">
+                    <div class="page-header">
+                        <h1 class="page-title">10. References</h1>
+                        <p class="page-subtitle">Citations for metagenome tools and databases</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title"><i data-lucide="book"></i> Pipeline Citations</div>
+                            <button class="card-toggle" onclick="toggleCard(this)"><i data-lucide="chevron-up"></i></button>
+                        </div>
+                        <div class="card-body">
+                            <p style="text-align: left; font-size: 13.5px; margin-bottom: 25px; line-height: 1.7;">
+                                Bolyen, Evan, et al. "Reproducible, interactive, scalable and extensible microbiome data science using QIIME 2." <em>Nature biotechnology</em> 37.8 (2019): 852-857.
+                            </p>
+                            <p style="margin-top: 40px; font-weight: bold; text-align: center; color:var(--text-light);">
+                                [END OF REPORT]
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        
+        // --- 0. UI Functions ---
+        window.showSection = function(id) {
+            document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            
+            // Update Active Nav
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            // Simple match
+            const navs = document.querySelectorAll('.nav-item');
+            for(let nav of navs) {
+                 const onClick = nav.getAttribute('onclick');
+                 if(onClick && onClick.includes(id)) {
+                     nav.classList.add('active');
+                     document.getElementById('current-section').textContent = nav.textContent.trim();
+                 }
+             }
+            // Close sidebar on mobile
+            if(window.innerWidth < 768) {
+                const sb = document.getElementById('sidebar');
+                const ov = document.getElementById('overlay');
+                if (sb) sb.classList.remove('mobile-open');
+                if (ov) ov.classList.remove('active', 'show');
+                document.body.style.overflow = '';
+            }
+        };
+
+        window.toggleSidebarMobile = function() {
+            const sb = document.getElementById('sidebar');
+            const ov = document.getElementById('overlay');
+            if (!sb || !ov) return;
+            const isOpen = sb.classList.toggle('mobile-open');
+            ov.classList.toggle('active', isOpen);
+            ov.classList.toggle('show', isOpen);
+            document.body.style.overflow = isOpen ? 'hidden' : '';
+        };
+
+        window.toggleSidebarDesktop = function() {
+            document.body.classList.toggle('sidebar-collapsed');
+        };
+
+        window.toggleDarkMode = function() {
+            document.body.classList.toggle('dark');
+            // Re-render charts for color adaptation if needed
+        };
+
+        window.toggleCard = function(btn) {
+            const card = btn.closest('.card');
+            // Find content: could be card-body or table-container
+            const content = card.querySelector('.card-body') || card.querySelector('.table-container');
+            
+            if(content) {
+                if(content.style.display === 'none') {
+                    content.style.display = 'block';
+                    btn.style.transform = 'rotate(0deg)';
+                } else {
+                    content.style.display = 'none';
+                    btn.style.transform = 'rotate(180deg)';
+                }
+            }
+        };
+
+        window.toggleFolder = function(header) {
+            const card = header.closest('.folder-card');
+            const content = card.querySelector('.folder-content');
+            
+            if(content) {
+                if(content.classList.contains('active')) {
+                    content.classList.remove('active');
+                    card.classList.remove('active');
+                } else {
+                    content.classList.add('active');
+                    card.classList.add('active');
+                }
+            }
+        };
+
+        // --- LIGHTBOX & GLOSSARY FUNCTIONS ---
+        window.openLightbox = function(canvasId) {
+            const canvas = document.getElementById(canvasId);
+            if(!canvas) return;
+            
+            const overlay = document.getElementById('lightbox-overlay');
+            const imgTarget = document.getElementById('lightbox-image');
+            
+            // Create a temporary white background version for better visibility
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = canvas.width;
+            tempCanvas.height = canvas.height;
+            const ctx = tempCanvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+            ctx.drawImage(canvas, 0, 0);
+            
+            imgTarget.src = tempCanvas.toDataURL('image/png');
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        };
+        
+        window.closeLightbox = function() {
+            document.getElementById('lightbox-overlay').classList.remove('active');
+            document.body.style.overflow = '';
+        };
+        
+        
+
+        // --- GLOSSARY DATA ---
+        
+        
+        // Populate Glossary
+        
+
+        // --- Download Individual Plot Function (High Quality White Background) ---
+        window.downloadPlot = function(canvasId, filename) {
+            const originalCanvas = document.getElementById(canvasId);
+            if (!originalCanvas) {
+                console.error('Canvas not found:', canvasId);
+                return;
+            }
+            
+            // Create a temporary canvas to composite the white background
+            const tempCanvas = document.createElement('canvas');
+            const ctx = tempCanvas.getContext('2d');
+            
+            // Set dimensions to match original (or scale up for better quality if needed)
+            const scale = 2; // Verify if 2x improves quality for the user, usually 1x or 2x is good. Using original w/h for now but handled via direct dimension copy
+            tempCanvas.width = originalCanvas.width;
+            tempCanvas.height = originalCanvas.height;
+            
+            // 1. Fill with white background
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+            
+            // 2. Draw the original chart
+            ctx.drawImage(originalCanvas, 0, 0);
+            
+            // 3. Add a footer/watermark (Optional premium touch)
+            ctx.font = '12px Inter, sans-serif';
+            ctx.fillStyle = '#64748b'; // muted blue-grey
+            ctx.textAlign = 'right';
+            ctx.fillText('Generated by Unigenome', tempCanvas.width - 15, tempCanvas.height - 15);
+
+            // Create download link
+            const link = document.createElement('a');
+            link.download = filename || (canvasId + '_plot.png');
+            link.href = tempCanvas.toDataURL('image/png', 1.0);
+            link.click();
+            
+            // Show success notification
+            console.log('Downloaded with white background: ' + link.download);
+        };
+
+        // --- Significance Color Coding Helper ---
+        window.applySigColorCoding = function(value, type = 'pvalue') {
+            // Apply significance classes based on p-value or FDR
+            // Returns appropriate CSS class
+            const numValue = parseFloat(value);
+            
+            if (isNaN(numValue)) return 'sig-none';
+            
+            if (type === 'pvalue' || type === 'fdr') {
+                if (numValue < 0.001) return 'sig-high';      // p < 0.001 - Highly significant
+                if (numValue < 0.01) return 'sig-medium';     // p < 0.01 - Medium significance
+                if (numValue < 0.05) return 'sig-low';        // p < 0.05 - Low significance
+                return 'sig-none';                             // Not significant
+            }
+            
+            return 'sig-none';
+        };
+
+        // --- Apply Fold Change Color Coding ---
+        window.applyFCColorCoding = function(value, threshold = 1) {
+            const numValue = parseFloat(value);
+            
+            if (isNaN(numValue)) return 'fc-neutral';
+            
+            if (numValue > threshold) return 'fc-up';      // Up-regulated
+            if (numValue < -threshold) return 'fc-down';   // Down-regulated
+            return 'fc-neutral';                            // Not significant
+        };
+
+        // --- Format Significance Value ---
+        window.formatSigValue = function(value) {
+            const numValue = parseFloat(value);
+            if (isNaN(numValue)) return value;
+            
+            // Scientific notation for very small values
+            if (numValue < 0.0001) {
+                return numValue.toExponential(2);
+            }
+            
+            // Fixed decimal for normal values
+            return numValue.toFixed(4);
+        };
+
+        window.switchTab = function(event, sectionId, tabId) {
+            const section = document.getElementById(sectionId);
+            if(!section) return;
+            
+            // Hide all tab contents in this section
+            const contents = section.querySelectorAll('.tab-content');
+            contents.forEach(c => {
+                c.style.display = 'none';
+                c.classList.remove('active');
+            });
+            
+            // Show selected
+            const target = document.getElementById(tabId + '-tab') || document.getElementById(tabId);
+            if(target) {
+                target.style.display = 'block';
+                target.classList.add('active');
+            }
+            
+            // Active button
+            const btn = event.currentTarget;
+            if(btn) {
+                const bar = btn.parentElement;
+                bar.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            }
+        };
+
+        // Enrichment Analysis Nested Tab Functions
+        window.switchEnrichmentCategory = function(event, category) {
+            // Hide all category sections
+            document.querySelectorAll('.enrichment-category-section').forEach(sec => {
+                sec.style.display = 'none';
+            });
+            
+            // Show selected category
+            const targetSection = document.getElementById(category + '-enrichment-section');
+            if(targetSection) {
+                targetSection.style.display = 'block';
+            }
+            
+            // Update active button
+            const btn = event.currentTarget;
+            if(btn) {
+                const bar = btn.parentElement;
+                bar.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            }
+        };
+
+        window.switchEnrichmentDirection = function(event, category, direction) {
+            // Hide all direction sections within this category
+            const categorySection = document.getElementById(category + '-enrichment-section');
+            if(!categorySection) return;
+            
+            categorySection.querySelectorAll('.enrichment-direction-section').forEach(sec => {
+                sec.style.display = 'none';
+            });
+            
+            // Show selected direction
+            const targetSection = document.getElementById(category + '-' + direction + '-section');
+            if(targetSection) {
+                targetSection.style.display = 'block';
+            }
+            
+            // Update active button
+            const btn = event.currentTarget;
+            if(btn) {
+                const bar = btn.parentElement;
+                bar.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            }
+        };
+
+        window.exportToPDF = function() {
+            const btn = document.querySelector('[onclick="exportToPDF()"]');
+            const originalContent = btn.innerHTML;
+            
+            // 1. Preparation
+            btn.innerHTML = '<i data-lucide="loader-2" class="animate-spin"></i> Finalizing PDF...';
+            btn.style.pointerEvents = 'none';
+            
+            // Ensure we are at the top so capture starts correctly
+            window.scrollTo(0, 0);
+            document.querySelector('.scroll-area').scrollTo(0,0);
+            
+            document.documentElement.classList.add('is-exporting');
+            document.body.classList.add('is-exporting');
+            
+            const element = document.querySelector('.main-content');
+            const projectID = window.REPORT_DATA?.metadata?.projectID || 'Report';
+            
+            const opt = {
+                margin:       [10, 5, 10, 5],
+                filename:     'Unigenome_Report_' + projectID + '.pdf',
+                image:        { type: 'jpeg', quality: 0.95 },
+                html2canvas:  { 
+                    scale: 1, // Critical: Scale 1 is required for very long documents (30+ + pages) to avoid canvas limits
+                    useCORS: true, 
+                    logging: false,
+                    letterRendering: true,
+                    scrollY: 0
+                },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak:    { mode: ['css', 'legacy'] }
+            };
+
+            // 2. Generation with extra delay for rendering stability
+            setTimeout(() => {
+                html2pdf().set(opt).from(element).save().then(() => {
+                    document.documentElement.classList.remove('is-exporting');
+                    document.body.classList.remove('is-exporting');
+                    btn.innerHTML = originalContent;
+                    btn.style.pointerEvents = 'auto';
+                    if(window.lucide) window.lucide.createIcons();
+                }).catch(err => {
+                    console.error('PDF Export failed:', err);
+                    alert('Export failed. Please try again or use the browser print (Ctrl+P) option.');
+                    document.documentElement.classList.remove('is-exporting');
+                    document.body.classList.remove('is-exporting');
+                    btn.innerHTML = originalContent;
+                    btn.style.pointerEvents = 'auto';
+                });
+            }, 2000);
+        };
+
+        // --- 1. Init Icons ---
+        document.addEventListener('DOMContentLoaded', () => {
+            if(window.lucide) window.lucide.createIcons();
+        });
+    
+    </script>
+</body>
+</html>
+    

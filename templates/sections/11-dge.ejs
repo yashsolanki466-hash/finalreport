@@ -1,0 +1,1374 @@
+                    <div id="section-10" class="section">
+                        <h3>5.<%= dgeSecNum %>. Differential expression analysis</h3>
+                        <p>
+                            <%= static_snippets.dge?.intro || '' %>
+                        </p>
+
+                        <h3>Comparison information</h3>
+                        <div class="table-wrapper">
+                            <div class="table-title">Table 5.<%= dgeSecNum %>.1: Comparison information</div>
+                            <% const dgeCmp=dge_comparison_table || static_snippets.dge?.comparison_info_table; %>
+                                <% const dgeCmpRows=dgeCmp?.rows || []; %>
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <% (dgeCmp?.headers || []).forEach(function(h) { %>
+                                                    <th>
+                                                        <%= h %>
+                                                    </th>
+                                                    <% }); %>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% if (dgeCmpRows && dgeCmpRows.length> 0) { %>
+                                                <% dgeCmpRows.forEach(function(r) { %>
+                                                    <tr>
+                                                        <td>
+                                                            <%= r[0] %>
+                                                        </td>
+                                                        <td>
+                                                            <%= r[1] %>
+                                                        </td>
+                                                    </tr>
+                                                    <% }); %>
+                                                        <% } else { %>
+                                                            <tr>
+                                                                <td colspan="2">Comparison table unavailable</td>
+                                                            </tr>
+                                                            <% } %>
+                                        </tbody>
+                                    </table>
+                        </div>
+
+                        
+                        <% if (typeof dgeMethod !== 'undefined' && dgeMethod && dgeMethod.toLowerCase().includes('edger')) { %>
+                        <p style="margin: 16px 0; font-size: 13px; line-height: 1.6; font-weight: 600; color: var(--text-main, #1f2937);">
+                            <strong>Note:</strong> We recommend a minimum of triplicates per group in RNA-Seq experiments to obtain statistically significant results in differential expression analysis. However, as there are no replicates in this study, we performed DEG analysis using edgeR, which is capable of producing reasonable results in single-sample comparisons.
+                        </p>
+                        <% } %>
+
+                        <h3>Group wise sample information</h3>
+                        <div class="table-wrapper">
+                            <div class="table-title">Table 5.<%= dgeSecNum %>.2: Sample description</div>
+                            <% const dgeGrp=dge_group_table || static_snippets.dge?.group_sample_table; %>
+                                <% const dgeGrpRows=dgeGrp?.rows || []; %>
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <% (dgeGrp?.headers || []).forEach(function(h) { %>
+                                                    <th>
+                                                        <%= h %>
+                                                    </th>
+                                                    <% }); %>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% if (dgeGrpRows && dgeGrpRows.length> 0) { %>
+                                                <% dgeGrpRows.forEach(function(r) { %>
+                                                    <tr>
+                                                        <td>
+                                                            <%= r[0] %>
+                                                        </td>
+                                                        <td>
+                                                            <%= r[1] %>
+                                                        </td>
+                                                    </tr>
+                                                    <% }); %>
+                                                        <% } else { %>
+                                                            <tr>
+                                                                <td colspan="2">Group table unavailable</td>
+                                                            </tr>
+                                                            <% } %>
+                                        </tbody>
+                                    </table>
+                        </div>
+
+                        <p>
+                            <%= static_snippets.dge?.deseq2_intro || '' %>
+                        </p>
+                        <div class="table-wrapper">
+                            <div class="table-title">Table 5.<%= dgeSecNum %>.3: Column description of <%= dgeMethod %> output</div>
+                            <% const dgeCols=static_snippets.dge?.deseq2_columns_table; %>
+                                <% const dgeColsRows=dgeCols?.rows || []; %>
+                                    <% if (dgeColsRows && dgeColsRows.length> 0) { %>
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <% (dgeCols?.headers || []).forEach(function(h) { %>
+                                                        <th>
+                                                            <%= h %>
+                                                        </th>
+                                                        <% }); %>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <% dgeColsRows.forEach(function(r) { %>
+                                                    <tr>
+                                                        <td>
+                                                            <%= r[0] %>
+                                                        </td>
+                                                        <td>
+                                                            <%= r[1] %>
+                                                        </td>
+                                                    </tr>
+                                                    <% }); %>
+                                            </tbody>
+                                        </table>
+                                        <% } %>
+                        </div>
+
+                        <p>
+                            <%= static_snippets.dge?.criteria_intro || '' %>
+                        </p>
+                        <div class="table-wrapper">
+                            <div class="table-title">Table 5.<%= dgeSecNum %>.4: Criteria used to identify upregulated and downregulated genes</div>
+                            <% const dgeCrit=static_snippets.dge?.criteria_table; %>
+                                <% const dgeCritRows=dgeCrit?.rows || []; %>
+                                    <% if (dgeCritRows && dgeCritRows.length> 0) { %>
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <% (dgeCrit?.headers || []).forEach(function(h) { %>
+                                                        <th>
+                                                            <%= h %>
+                                                        </th>
+                                                        <% }); %>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <% dgeCritRows.forEach(function(r) { %>
+                                                    <tr>
+                                                        <td>
+                                                            <%= r[0] %>
+                                                        </td>
+                                                        <td>
+                                                            <%= r[1] %>
+                                                        </td>
+                                                    </tr>
+                                                    <% }); %>
+                                            </tbody>
+                                        </table>
+                                        <% } %>
+                        </div>
+
+                        <p>
+                            <%= static_snippets.dge?.stats_note || '' %>
+                        </p>
+                        <div class="table-wrapper">
+                            <div class="table-title">Table 5.<%= dgeSecNum %>.5: Differential expression analysis statistics</div>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Comparison</th>
+                                        <th>Total Genes</th>
+                                        <th>Downregulated</th>
+                                        <th>Upregulated</th>
+                                        <th>Significantly Downregulated</th>
+                                        <th>Significantly Upregulated</th>
+                                        <th>Total Significant</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% diff_expr_stats.forEach(function(d) { %>
+                                        <tr>
+                                            <td>
+                                                <%= d.comparison %>
+                                            </td>
+                                            <td>
+                                                <%= d.total_genes %>
+                                            </td>
+                                            <td>
+                                                <%= d.raw_down ?? 0 %>
+                                            </td>
+                                            <td>
+                                                <%= d.raw_up ?? 0 %>
+                                            </td>
+                                            <td>
+                                                <%= d.sig_down %>
+                                            </td>
+                                            <td>
+                                                <%= d.sig_up %>
+                                            </td>
+                                            <td class="font-bold">
+                                                <%= d.total_sig %>
+                                            </td>
+                                        </tr>
+                                        <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <p>
+                            <%= static_snippets.dge?.annotation_note || '' %>
+                        </p>
+
+                        <% if (dge_figures && dge_figures.length> 0) { %>
+                            <h4 id="section-5-8-1">5.<%= dgeSecNum %>.1. MA Plot for differentially expressed genes</h4>
+                            <p>
+                                <%= static_snippets.dge?.ma_plot_text || '' %>
+                            </p>
+
+                            <h4 id="section-5-8-2">5.<%= dgeSecNum %>.2. Volcano plot for differentially expressed genes</h4>
+                            <p>
+                                <%= static_snippets.dge?.volcano_plot_text || '' %>
+                            </p>
+                            <p>Interactive MA and Volcano plots are provided below for each comparison. These plots
+                                visualize the distribution of differentially expressed genes and can be expanded for
+                                detailed analysis. Click on the expand button (⛶) to view the plot in full screen. The
+                                PDF
+                                versions of these plots are also available for download.</p>
+
+                            <div class="tab-container">
+                                <% dge_figures.slice(0, 5).forEach(function(fig, index) { %>
+                                    <% const sanitizedComp=fig.comparison.replace(/[^a-zA-Z0-9]/g, '_' ); %>
+                                        <button class="tab-button <%= index === 0 ? 'active' : '' %>"
+                                            onclick="openComparison(event, 'tab-<%= sanitizedComp %>')">
+                                            <%= fig.comparison %>
+                                        </button>
+                                        <% }); %>
+                            </div>
+
+                            <% dge_figures.slice(0, 5).forEach(function(fig, index) { %>
+                                <% const sanitizedComp=fig.comparison.replace(/[^a-zA-Z0-9]/g, '_' ); %>
+                                    <div id="tab-<%= sanitizedComp %>"
+                                        class="tab-content <%= index === 0 ? 'active' : '' %>">
+                                        <div class="card"
+                                            style="margin-top: 10px; border: 1px solid #e2e8f0; border-radius: 6px; padding: 20px;">
+                                            <h4
+                                                style="color: var(--primary-color); margin-bottom: 16px; font-size: 14px;">
+                                                Comparison: <%= fig.comparison %>
+                                            </h4>
+
+                                            <div style="display: grid; grid-template-columns: 1fr; gap: 20px;">
+                                                <!-- MA Plot -->
+                                                <div class="card"
+                                                    style="border: 1px solid #e2e8f0; border-radius: 4px; overflow: hidden;">
+                                                    <div
+                                                        style="padding: 10px 15px; background: #f8f9fa; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
+                                                        <span style="font-weight: 600; font-size: 12px;">MA Plot</span>
+                                                        <button onclick="downloadChart('ma-<%= sanitizedComp %>', 'MA_Plot_<%= sanitizedComp %>.png')" style="background: none; border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px 8px; font-size: 10px; cursor: pointer;">Download HD PNG</button>
+                                                    </div>
+                                                    <div style="height: 350px; padding: 15px; position: relative;">
+                                                        <div class="chart-loading"
+                                                            style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #999; font-size: 12px;">
+                                                            Loading chart...</div>
+                                                        <% if (fig.ma_plot_data || fig.volcano_plot_data) { %>
+                                                            <script type="application/json"
+                                                                id="plotdata-<%= sanitizedComp %>"><%- fig.plot_data_json %></script>
+                                                            <% } %>
+
+                                                                <% if (fig.ma_plot_data) { %>
+                                                                    <canvas id="ma-<%= sanitizedComp %>"
+                                                                        class="ma-plot-canvas"
+                                                                        style="display: block; width: 100%; height: 100%;"></canvas>
+                                                                    <% } else { %>
+                                                                        <div
+                                                                            style="display: flex; align-items: center; justify-content: center; height: 100%; background: #f8f9fa; border-radius: 4px;">
+                                                                            <span style="color: #666;">MA Plot data not
+                                                                                available</span>
+                                                                        </div>
+                                                                        <% } %>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Volcano Plot -->
+                                                <div class="card"
+                                                    style="border: 1px solid #e2e8f0; border-radius: 4px; overflow: hidden;">
+                                                    <div
+                                                        style="padding: 10px 15px; background: #f8f9fa; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
+                                                        <span style="font-weight: 600; font-size: 12px;">Volcano
+                                                            Plot</span>
+                                                        <button onclick="downloadChart('volcano-<%= sanitizedComp %>', 'Volcano_Plot_<%= sanitizedComp %>.png')" style="background: none; border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px 8px; font-size: 10px; cursor: pointer;">Download HD PNG</button>
+                                                    </div>
+                                                    <div style="height: 350px; padding: 15px; position: relative;">
+                                                        <div class="chart-loading"
+                                                            style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #999; font-size: 12px;">
+                                                            Loading chart...</div>
+                                                        <% if (fig.volcano_plot_data) { %>
+                                                            <canvas id="volcano-<%= sanitizedComp %>"
+                                                                class="volcano-plot-canvas"
+                                                                style="display: block; width: 100%; height: 100%;"></canvas>
+                                                            <% } else { %>
+                                                                <div
+                                                                    style="display: flex; align-items: center; justify-content: center; height: 100%; background: #f8f9fa; border-radius: 4px;">
+                                                                    <span style="color: #666;">Volcano Plot data not
+                                                                        available</span>
+                                                                </div>
+                                                                <% } %>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <p style="margin-top: 12px; font-size: 12.5px; color: #333; font-style: italic; padding: 8px 12px; background: #f8fafc; border-left: 3px solid var(--secondary-color); border-radius: 2px; line-height: 1.6;">
+                                                <strong>Note:</strong> Only 5 comparison plots are shown here in the interactive view, but the rest of the comparison plots (PDF) and heatmap images (PNG) are available in the directory <strong>&ldquo;05_differential_expression_analysis&rdquo;</strong> in the deliverables folder.
+                                            </p>
+
+                                            <!-- Heatmap -->
+                                            <% if (fig.heatmap_png_src) { %>
+                                                <div id="section-5-8-3" class="figure" style="margin-top: 20px;">
+                                                    <div
+                                                        style="border: 1px solid #e2e8f0; border-radius: 4px; overflow: hidden;">
+                                                        <div
+                                                            style="padding: 10px 15px; background: #f8f9fa; border-bottom: 1px solid #e2e8f0;">
+                                                            <span style="font-weight: 600; font-size: 12px; color: var(--secondary-color);">Expression Heatmap - <%= fig.comparison %></span>
+                                                        </div>
+                                                        <div style="padding: 15px; text-align: center;">
+                                                            <img src="<%= fig.heatmap_png_src %>"
+                                                                alt="<%= fig.comparison %> heatmap"
+                                                                style="max-width: 100%; height: auto; display: inline-block;" />
+                                                        </div>
+                                                    </div>
+                                                    <p class="caption">Figure 5.<%= dgeSecNum %>.3: Heatmap for significantly
+                                                        differential expressed genes for <%= fig.comparison %>
+                                                    </p>
+                                                </div>
+                                            <% } else if (typeof fig.heatmap_data_json !== 'undefined' && fig.heatmap_data_json) { %>
+                                                <div id="heatmap-sec-<%= sanitizedComp %>" class="figure heatmap-interactive-section" style="margin-top: 20px;">
+                                                    <div class="card" style="box-shadow: none; border: 1px solid #e2e8f0; overflow: visible;">
+                                                        <div class="card-header" style="padding: 10px 15px; background: #f8f9fa; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
+                                                            <span style="font-weight: 600; font-size: 12px; color: var(--secondary-color);">Expression Heatmap (Interactive) - <%= fig.comparison %></span>
+                                                        </div>
+                                                        <div class="card-body" style="padding: 15px; background: #fff;">
+                                                            <div class="heatmap-toolbar" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; padding: 8px 12px; background: #f8fafc; border-radius: 6px; border: 1px solid #e2e8f0; align-items: center;">
+                                                                <div class="toolbar-group" style="display: flex; align-items: center; gap: 4px;">
+                                                                    <span class="toolbar-label" style="font-size: 10px; font-weight: 600; color: var(--text-muted);">Scale:</span>
+                                                                    <button class="btn-toggle" style="font-size: 10px; padding: 3px 8px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; border-radius: 4px;" onclick="setHeatmapScale('<%= sanitizedComp %>', 'zscore', this)">Z-Score</button>
+                                                                    <button class="btn-toggle active" style="font-size: 10px; padding: 3px 8px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; border-radius: 4px;" onclick="setHeatmapScale('<%= sanitizedComp %>', 'log10', this)">Log10</button>
+                                                                </div>
+                                                                <div class="toolbar-group" style="display: flex; align-items: center; gap: 4px; margin-left: 8px;">
+                                                                    <span class="toolbar-label" style="font-size: 10px; font-weight: 600; color: var(--text-muted);">Palette:</span>
+                                                                    <select class="select-input" style="font-size: 10px; padding: 2px 6px; border-radius: 4px; border: 1px solid #cbd5e1; background: #fff;" onchange="setHeatmapPalette('<%= sanitizedComp %>', this.value)">
+                                                                        <option value="sunset">Warm Sunset</option>
+                                                                        <option value="bwr">Blue-White-Red</option>
+                                                                        <option value="viridis">Viridis</option>
+                                                                    </select>
+                                                                </div>
+                                                                <div class="toolbar-group" style="display: flex; align-items: center; gap: 4px; margin-left: 8px;">
+                                                                    <span class="toolbar-label" style="font-size: 10px; font-weight: 600; color: var(--text-muted);">Sort:</span>
+                                                                    <select class="select-input" style="font-size: 10px; padding: 2px 6px; border-radius: 4px; border: 1px solid #cbd5e1; background: #fff;" onchange="setHeatmapSorting('<%= sanitizedComp %>', this.value)">
+                                                                        <option value="clustered">Clustered</option>
+                                                                        <option value="raw">Original</option>
+                                                                        <option value="name">Gene Name</option>
+                                                                    </select>
+                                                                </div>
+                                                                <div class="toolbar-group" style="margin-left: auto; display: flex; align-items: center; gap: 4px;">
+                                                                    <input type="text" class="search-input" style="font-size: 10px; padding: 3px 8px; border-radius: 4px; border: 1px solid #cbd5e1; width: 120px;" placeholder="Search gene..." oninput="searchHeatmapGene('<%= sanitizedComp %>', this.value)">
+                                                                </div>
+                                                            </div>
+                                                            <div id="heatmap-container-<%= sanitizedComp %>" class="heatmap-container" style="display: grid; grid-template-columns: 70px 1fr 300px; grid-template-rows: auto auto 1fr; gap: 0px; position: relative;">
+                                                                <!-- Injected dynamically -->
+                                                            </div>
+                                                            <div class="heatmap-legend" style="margin-top: 15px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 10px; color: var(--text-muted);">
+                                                                <span id="legend-min-<%= sanitizedComp %>">Min</span>
+                                                                <div class="legend-bar" id="legend-bar-<%= sanitizedComp %>" style="width: 150px; height: 10px; border-radius: 5px; border: 1px solid #cbd5e1;"></div>
+                                                                <span id="legend-max-<%= sanitizedComp %>">Max</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <p class="caption">Figure 5.<%= dgeSecNum %>.3: Interactive expression heatmap for significantly differential expressed genes for <%= fig.comparison %> (values are scaled across samples)</p>
+                                                    <div style="display:none;" id="heatmap-data-<%= sanitizedComp %>"><%- fig.heatmap_data_json %></div>
+                                                </div>
+                                            <% } %>
+                                        </div>
+                                    </div>
+                                    <% }); %>
+
+                                        <script>
+                                            const __dgeCharts = { ma: {}, volcano: {} };
+
+                                            function openComparison(evt, compId) {
+                                                const tabContents = document.getElementsByClassName("tab-content");
+                                                for (let i = 0; i < tabContents.length; i++) {
+                                                    tabContents[i].classList.remove("active");
+                                                }
+
+                                                const tabButtons = document.getElementsByClassName("tab-button");
+                                                for (let i = 0; i < tabButtons.length; i++) {
+                                                    tabButtons[i].classList.remove("active");
+                                                }
+
+                                                document.getElementById(compId).classList.add("active");
+                                                evt.currentTarget.classList.add("active");
+
+                                                // Trigger chart initialization for the newly visible tab
+                                                // Extract comparison name from tab ID (tab-Comparison1 -> Comparison1)
+                                                const sanitizedName = compId.replace('tab-', '');
+                                                initSingleDgeChart(sanitizedName);
+                                            }
+
+                                            function __getPlotData(comp) {
+                                                const el = document.getElementById('plotdata-' + comp);
+                                                if (!el) return null;
+                                                try {
+                                                    return JSON.parse(el.textContent || '');
+                                                } catch (e) {
+                                                    console.error('Failed to parse plot data for ' + comp, e);
+                                                    return null;
+                                                }
+                                            }
+
+                                            function __makeScatterChart(canvasId, titleText, datasets, xLabel, yLabel) {
+                                                const canvas = document.getElementById(canvasId);
+                                                if (!canvas) {
+                                                    console.warn('Canvas not found: ' + canvasId);
+                                                    return null;
+                                                }
+
+                                                // Hide loading indicator
+                                                const container = canvas.parentElement;
+                                                if (container) {
+                                                    const loader = container.querySelector('.chart-loading');
+                                                    if (loader) loader.style.display = 'none';
+                                                }
+
+                                                const ctx = canvas.getContext('2d');
+                                                if (!ctx) {
+                                                    console.error('Could not get 2D context for ' + canvasId);
+                                                    return null;
+                                                }
+
+                                                // Threshold lines plugin
+                                                const thresholdLinesPlugin = {
+                                                    id: 'thresholdLines',
+                                                    afterDraw: function(chart) {
+                                                        const { ctx, chartArea: { top, bottom, left, right }, scales: { x, y } } = chart;
+                                                        ctx.save();
+                                                        ctx.strokeStyle = 'rgba(148, 163, 184, 0.6)'; // Slate 400 with 60% opacity
+                                                        ctx.lineWidth = 1.5;
+                                                        ctx.setLineDash([4, 4]); // Dashed line
+
+                                                        const isVolcano = titleText.toLowerCase().includes('volcano');
+                                                        const isMA = titleText.toLowerCase().includes('ma');
+
+                                                        if (isVolcano) {
+                                                            // Vertical line at x = -1
+                                                            const xVal1 = x.getPixelForValue(-1);
+                                                            if (xVal1 >= left && xVal1 <= right) {
+                                                                ctx.beginPath();
+                                                                ctx.moveTo(xVal1, top);
+                                                                ctx.lineTo(xVal1, bottom);
+                                                                ctx.stroke();
+                                                            }
+                                                            // Vertical line at x = 1
+                                                            const xVal2 = x.getPixelForValue(1);
+                                                            if (xVal2 >= left && xVal2 <= right) {
+                                                                ctx.beginPath();
+                                                                ctx.moveTo(xVal2, top);
+                                                                ctx.lineTo(xVal2, bottom);
+                                                                ctx.stroke();
+                                                            }
+                                                            // Horizontal line at y = 1.301 (p-value = 0.05)
+                                                            const yVal = y.getPixelForValue(1.301);
+                                                            if (yVal >= top && yVal <= bottom) {
+                                                                ctx.beginPath();
+                                                                ctx.moveTo(left, yVal);
+                                                                ctx.lineTo(right, yVal);
+                                                                ctx.stroke();
+                                                            }
+                                                        } else if (isMA) {
+                                                            // Horizontal line at y = -1
+                                                            const yVal1 = y.getPixelForValue(-1);
+                                                            if (yVal1 >= top && yVal1 <= bottom) {
+                                                                ctx.beginPath();
+                                                                ctx.moveTo(left, yVal1);
+                                                                ctx.lineTo(right, yVal1);
+                                                                ctx.stroke();
+                                                            }
+                                                            // Horizontal line at y = 1
+                                                            const yVal2 = y.getPixelForValue(1);
+                                                            if (yVal2 >= top && yVal2 <= bottom) {
+                                                                ctx.beginPath();
+                                                                ctx.moveTo(left, yVal2);
+                                                                ctx.lineTo(right, yVal2);
+                                                                ctx.stroke();
+                                                            }
+                                                        }
+
+                                                        ctx.restore();
+                                                    }
+                                                };
+
+                                                try {
+                                                    console.log('Creating chart for ' + canvasId + ' with ' + datasets.length + ' datasets');
+                                                    return new Chart(canvas, {
+                                                        type: 'scatter',
+                                                        plugins: [thresholdLinesPlugin],
+                                                        data: {
+                                                            datasets: datasets.map(ds => ({
+                                                                label: ds.label,
+                                                                data: ds.data,
+                                                                backgroundColor: ds.backgroundColor || 'rgba(156,163,175,0.45)',
+                                                                pointRadius: ds.label === 'Not Sig' ? 2 : 3.2,
+                                                                pointHoverRadius: 6,
+                                                                borderWidth: 0
+                                                            }))
+                                                        },
+                                                        options: {
+                                                            responsive: true,
+                                                            maintainAspectRatio: false,
+                                                            animation: false,
+                                                            plugins: {
+                                                                title: {
+                                                                    display: true,
+                                                                    text: titleText,
+                                                                    font: { family: 'Outfit, system-ui, sans-serif', size: 14, weight: 'bold' },
+                                                                    color: 'var(--secondary-color)',
+                                                                    padding: { bottom: 10 }
+                                                                },
+                                                                legend: {
+                                                                    position: 'bottom',
+                                                                    labels: {
+                                                                        boxWidth: 12,
+                                                                        padding: 15,
+                                                                        font: { family: 'Outfit, system-ui, sans-serif', size: 11, weight: '600' },
+                                                                        color: 'var(--text-muted)'
+                                                                    }
+                                                                },
+                                                                tooltip: {
+                                                                    backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                                                                    titleFont: { family: 'Outfit, system-ui, sans-serif', size: 12, weight: 'bold' },
+                                                                    titleColor: '#fff',
+                                                                    bodyFont: { family: 'Outfit, system-ui, sans-serif', size: 11 },
+                                                                    bodyColor: '#e2e8f0',
+                                                                    padding: 10,
+                                                                    cornerRadius: 6,
+                                                                    displayColors: true,
+                                                                    callbacks: {
+                                                                        title: function(context) {
+                                                                            const raw = context[0].raw;
+                                                                            return raw && raw.label ? raw.label : 'Unknown Gene';
+                                                                        },
+                                                                        label: function(context) {
+                                                                            const x = context.parsed.x !== undefined ? context.parsed.x.toFixed(3) : 'N/A';
+                                                                            const y = context.parsed.y !== undefined ? context.parsed.y.toFixed(3) : 'N/A';
+                                                                            const datasetLabel = context.dataset.label;
+                                                                            if (titleText.toLowerCase().includes('volcano')) {
+                                                                                return [
+                                                                                    `Status: ${datasetLabel}`,
+                                                                                    `log₂ Fold Change (x): ${x}`,
+                                                                                    `-log₁₀ p-value (y): ${y}`
+                                                                                ];
+                                                                            } else {
+                                                                                return [
+                                                                                    `Status: ${datasetLabel}`,
+                                                                                    `log Mean Expression (x): ${x}`,
+                                                                                    `log₂ Fold Change (y): ${y}`
+                                                                                ];
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            },
+                                                            scales: {
+                                                                x: {
+                                                                    title: {
+                                                                        display: true,
+                                                                        text: xLabel,
+                                                                        font: { family: 'Outfit, system-ui, sans-serif', size: 12, weight: 'bold' },
+                                                                        color: 'var(--secondary-color)'
+                                                                    },
+                                                                    ticks: {
+                                                                        font: { family: 'Outfit, system-ui, sans-serif', size: 10 }
+                                                                    },
+                                                                    grid: { color: 'rgba(226, 232, 240, 0.6)' }
+                                                                },
+                                                                y: {
+                                                                    title: {
+                                                                        display: true,
+                                                                        text: yLabel,
+                                                                        font: { family: 'Outfit, system-ui, sans-serif', size: 12, weight: 'bold' },
+                                                                        color: 'var(--secondary-color)'
+                                                                    },
+                                                                    ticks: {
+                                                                        font: { family: 'Outfit, system-ui, sans-serif', size: 10 }
+                                                                    },
+                                                                    grid: { color: 'rgba(226, 232, 240, 0.6)' }
+                                                                }
+                                                            }
+                                                        }
+                                                    });
+                                                } catch (e) {
+                                                    console.error('Chart.js error for ' + canvasId, e);
+                                                    if (container) {
+                                                        const loader = container.querySelector('.chart-loading');
+                                                        if (loader) {
+                                                            loader.textContent = 'Error rendering chart';
+                                                            loader.style.color = 'red';
+                                                            loader.style.display = 'block';
+                                                        }
+                                                    }
+                                                    return null;
+                                                }
+                                            }
+
+                                            function initSingleDgeChart(compId) {
+                                                const data = __getPlotData(compId);
+                                                if (!data) return;
+
+                                                // Add small delay to ensure DOM is ready and visible
+                                                // Function to split top 20 and rest
+                                                function getTopAndRest(arr, isVolcano) {
+                                                    if (!arr || !arr.length) return { top: [], rest: [] };
+                                                    let cloned = [...arr];
+                                                    cloned.sort((a, b) => {
+                                                        if (isVolcano) return b.y - a.y; // Volcano: y is -log10(p)
+                                                        else return Math.abs(b.y) - Math.abs(a.y); // MA: y is log2FC
+                                                    });
+                                                    return { top: cloned.slice(0, 20), rest: cloned.slice(20) };
+                                                }
+
+                                                setTimeout(() => {
+                                                    // MA plot
+                                                    const maCanvasId = 'ma-' + compId;
+                                                    const maCanvas = document.getElementById(maCanvasId);
+                                                    if (data.ma && maCanvas && !__dgeCharts.ma[compId]) {
+                                                        const ds = [];
+                                                        if (data.ma.ns && data.ma.ns.length) ds.push({ label: 'Not Sig', data: data.ma.ns, backgroundColor: 'rgba(148,163,184,0.15)', pointRadius: 2 });
+                                                        
+                                                        const downSplit = getTopAndRest(data.ma.down, false);
+                                                        if (downSplit.rest.length) ds.push({ label: 'Down', data: downSplit.rest, backgroundColor: 'rgba(59,130,246,0.3)', pointRadius: 2.5 });
+                                                        if (downSplit.top.length) ds.push({ label: 'Top 20 Down', data: downSplit.top, backgroundColor: 'rgba(29,78,216,0.9)', pointRadius: 5 });
+                                                        
+                                                        const upSplit = getTopAndRest(data.ma.up, false);
+                                                        if (upSplit.rest.length) ds.push({ label: 'Up', data: upSplit.rest, backgroundColor: 'rgba(239,68,68,0.3)', pointRadius: 2.5 });
+                                                        if (upSplit.top.length) ds.push({ label: 'Top 20 Up', data: upSplit.top, backgroundColor: 'rgba(185,28,28,0.9)', pointRadius: 5 });
+                                                        
+                                                        __dgeCharts.ma[compId] = __makeScatterChart(maCanvasId, 'MA Plot', ds, 'logCPM', 'log2FC');
+                                                    }
+
+                                                    // Volcano plot
+                                                    const volCanvasId = 'volcano-' + compId;
+                                                    const volCanvas = document.getElementById(volCanvasId);
+                                                    if (data.volcano && volCanvas && !__dgeCharts.volcano[compId]) {
+                                                        const ds = [];
+                                                        if (data.volcano.ns && data.volcano.ns.length) ds.push({ label: 'Not Sig', data: data.volcano.ns, backgroundColor: 'rgba(148,163,184,0.15)', pointRadius: 2 });
+                                                        
+                                                        const downSplit = getTopAndRest(data.volcano.down, true);
+                                                        if (downSplit.rest.length) ds.push({ label: 'Down', data: downSplit.rest, backgroundColor: 'rgba(59,130,246,0.3)', pointRadius: 2.5 });
+                                                        if (downSplit.top.length) ds.push({ label: 'Top 20 Down', data: downSplit.top, backgroundColor: 'rgba(29,78,216,0.9)', pointRadius: 5 });
+                                                        
+                                                        const upSplit = getTopAndRest(data.volcano.up, true);
+                                                        if (upSplit.rest.length) ds.push({ label: 'Up', data: upSplit.rest, backgroundColor: 'rgba(239,68,68,0.3)', pointRadius: 2.5 });
+                                                        if (upSplit.top.length) ds.push({ label: 'Top 20 Up', data: upSplit.top, backgroundColor: 'rgba(185,28,28,0.9)', pointRadius: 5 });
+                                                        
+                                                        __dgeCharts.volcano[compId] = __makeScatterChart(volCanvasId, 'Volcano Plot', ds, 'log2FC', '-log10(p)');
+                                                    }
+
+                                                    // Heatmap
+                                                    initSingleHeatmap(compId);
+                                                }, 50);
+                                            }
+
+                                            function initDgeCharts() {
+                                                if (typeof Chart === 'undefined') {
+                                                    console.error('Chart.js not loaded!');
+                                                    document.querySelectorAll('.chart-loading').forEach(el => {
+                                                        el.textContent = 'Chart.js library failed to load';
+                                                        el.style.color = 'red';
+                                                    });
+                                                    return;
+                                                }
+
+                    <% if (typeof dge_figures !== 'undefined' && dge_figures) { %>
+                    <% dge_figures.slice(0, 5).forEach(function (fig, index) { %>
+                                                    (function () {
+                                                        const compId = <%- JSON.stringify(fig.comparison.replace(/[^a-zA-Z0-9]/g, '_')) %>;
+                                                        // Only initialize the first one immediately, others on tab switch
+                                                        if (<%= index %> === 0) {
+                                                        initSingleDgeChart(compId);
+                                                    }
+                                                })();
+                    <% }); %>
+                    <% } %>
+                }
+
+                                            if (document.readyState === 'loading') {
+                                                document.addEventListener('DOMContentLoaded', initDgeCharts);
+                                            } else {
+                                                initDgeCharts();
+                                            }
+
+                                            // Also call on window load to be absolutely sure
+                                            window.addEventListener('load', initDgeCharts);
+
+                                            function downloadChart(canvasId, filename) {
+                                                const canvas = document.getElementById(canvasId);
+                                                if (!canvas) return;
+                                                
+                                                // Create a temporary canvas to draw with a white background instead of transparent
+                                                const tempCanvas = document.createElement('canvas');
+                                                const tempCtx = tempCanvas.getContext('2d');
+                                                // Make it 2x size for HD
+                                                tempCanvas.width = canvas.width * 2;
+                                                tempCanvas.height = canvas.height * 2;
+                                                
+                                                tempCtx.fillStyle = '#ffffff';
+                                                tempCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+                                                
+                                                // Scale context to draw the canvas at 2x
+                                                tempCtx.scale(2, 2);
+                                                tempCtx.drawImage(canvas, 0, 0, canvas.width, canvas.height);
+                                                
+                                                const link = document.createElement('a');
+                                                link.download = filename;
+                                                link.href = tempCanvas.toDataURL('image/png', 1.0);
+                                                link.click();
+                                            }
+
+                                            // ==========================================
+                                            // Interactive Heatmap JavaScript Engine
+                                            // ==========================================
+                                            const __heatmapStates = {};
+
+                                            // Euclidean distance calculation
+                                            function __euclideanDistance(a, b) {
+                                                let sum = 0;
+                                                for (let i = 0; i < a.length; i++) {
+                                                    sum += Math.pow(a[i] - b[i], 2);
+                                                }
+                                                return Math.sqrt(sum);
+                                            }
+
+                                            // Hierarchical clustering (average linkage)
+                                            function __performClustering(matrix, labels) {
+                                                const n = matrix.length;
+                                                if (n === 0) return { order: [], tree: null };
+                                                if (n === 1) return { order: [0], tree: { id: 0, label: labels[0], height: 0, left: null, right: null, indices: [0] } };
+
+                                                let clusters = Array.from({ length: n }, (_, i) => ({
+                                                    id: i,
+                                                    indices: [i],
+                                                    height: 0,
+                                                    left: null,
+                                                    right: null,
+                                                    vector: matrix[i]
+                                                }));
+
+                                                const dist = Array.from({ length: n }, () => new Float32Array(n));
+                                                for (let i = 0; i < n; i++) {
+                                                    for (let j = 0; j < i; j++) {
+                                                        const d = __euclideanDistance(matrix[i], matrix[j]);
+                                                        dist[i][j] = d;
+                                                        dist[j][i] = d;
+                                                    }
+                                                }
+
+                                                let active = new Set(clusters);
+                                                let nextId = n;
+
+                                                while (active.size > 1) {
+                                                    let minDist = Infinity;
+                                                    let u = null;
+                                                    let v = null;
+
+                                                    const activeArr = Array.from(active);
+                                                    for (let i = 0; i < activeArr.length; i++) {
+                                                        for (let j = i + 1; j < activeArr.length; j++) {
+                                                            const c1 = activeArr[i];
+                                                            const c2 = activeArr[j];
+
+                                                            let sumDist = 0;
+                                                            let count = 0;
+                                                            for (const idx1 of c1.indices) {
+                                                                for (const idx2 of c2.indices) {
+                                                                    sumDist += dist[idx1][idx2];
+                                                                    count++;
+                                                                }
+                                                            }
+                                                            const d = sumDist / count;
+                                                            if (d < minDist) {
+                                                                minDist = d;
+                                                                u = c1;
+                                                                v = c2;
+                                                            }
+                                                        }
+                                                    }
+
+                                                    if (!u || !v) break;
+
+                                                    const merged = {
+                                                        id: nextId++,
+                                                        indices: [...u.indices, ...v.indices],
+                                                        height: minDist,
+                                                        left: u,
+                                                        right: v
+                                                    };
+
+                                                    active.delete(u);
+                                                    active.delete(v);
+                                                    active.add(merged);
+                                                }
+
+                                                const root = Array.from(active)[0];
+                                                const order = [];
+                                                function traverse(node) {
+                                                    if (!node) return;
+                                                    if (node.left === null && node.right === null) {
+                                                        order.push(node.id);
+                                                    } else {
+                                                        traverse(node.left);
+                                                        traverse(node.right);
+                                                    }
+                                                }
+                                                traverse(root);
+
+                                                return { order, tree: root };
+                                            }
+
+                                            // Matrix transpose
+                                            function __transposeMatrix(matrix) {
+                                                if (matrix.length === 0) return [];
+                                                const rows = matrix.length;
+                                                const cols = matrix[0].length;
+                                                const t = Array.from({ length: cols }, () => new Array(rows));
+                                                for (let i = 0; i < rows; i++) {
+                                                    for (let j = 0; j < cols; j++) {
+                                                        t[j][i] = matrix[i][j];
+                                                    }
+                                                }
+                                                return t;
+                                            }
+
+                                            // Get color mapping
+                                            function __getHeatmapColor(val, min, max, paletteName) {
+                                                const pct = (val - min) / (max - min || 1);
+                                                if (paletteName === 'sunset') {
+                                                    if (pct < 0.5) {
+                                                        const subPct = pct * 2;
+                                                        const r = Math.round(59 + (253 - 59) * subPct);
+                                                        const g = Math.round(130 + (224 - 130) * subPct);
+                                                        const b = Math.round(246 + (71 - 246) * subPct);
+                                                        return `rgb(${r}, ${g}, ${b})`;
+                                                    } else {
+                                                        const subPct = (pct - 0.5) * 2;
+                                                        const r = Math.round(253 + (239 - 253) * subPct);
+                                                        const g = Math.round(224 + (68 - 224) * subPct);
+                                                        const b = Math.round(71 + (68 - 71) * subPct);
+                                                        return `rgb(${r}, ${g}, ${b})`;
+                                                    }
+                                                } else if (paletteName === 'bwr') {
+                                                    if (pct < 0.5) {
+                                                        const subPct = pct * 2;
+                                                        const r = Math.round(59 + (255 - 59) * subPct);
+                                                        const g = Math.round(130 + (255 - 130) * subPct);
+                                                        const b = Math.round(246 + (255 - 246) * subPct);
+                                                        return `rgb(${r}, ${g}, ${b})`;
+                                                    } else {
+                                                        const subPct = (pct - 0.5) * 2;
+                                                        const r = Math.round(255 + (239 - 255) * subPct);
+                                                        const g = Math.round(255 + (68 - 255) * subPct);
+                                                        const b = Math.round(255 + (68 - 255) * subPct);
+                                                        return `rgb(${r}, ${g}, ${b})`;
+                                                    }
+                                                } else { // viridis
+                                                    if (pct < 0.5) {
+                                                        const subPct = pct * 2;
+                                                        const r = Math.round(68 + (33 - 68) * subPct);
+                                                        const g = Math.round(1 + (145 - 1) * subPct);
+                                                        const b = Math.round(84 + (140 - 84) * subPct);
+                                                        return `rgb(${r}, ${g}, ${b})`;
+                                                    } else {
+                                                        const subPct = (pct - 0.5) * 2;
+                                                        const r = Math.round(33 + (253 - 33) * subPct);
+                                                        const g = Math.round(145 + (231 - 145) * subPct);
+                                                        const b = Math.round(140 + (37 - 140) * subPct);
+                                                        return `rgb(${r}, ${g}, ${b})`;
+                                                    }
+                                                }
+                                            }
+
+                                            // Process raw matrix according to scale selection
+                                            function __getProcessedMatrix(compId) {
+                                                const state = __heatmapStates[compId];
+                                                const raw = state.rawData.expressionMatrix;
+                                                
+                                                if (state.currentScale === 'raw') {
+                                                    return raw.map(r => [...r]);
+                                                } else if (state.currentScale === 'log10') {
+                                                    return raw.map(r => r.map(v => Math.log10(v + 1)));
+                                                } else { // zscore
+                                                    return raw.map(r => {
+                                                        const mean = r.reduce((a, b) => a + b, 0) / r.length;
+                                                        const variance = r.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / r.length;
+                                                        const std = Math.sqrt(variance) || 1;
+                                                        return r.map(v => (v - mean) / std);
+                                                    });
+                                                }
+                                            }
+
+                                            // Draw SVG dendrogram lines
+                                            function __getTreePaths(node, getLeafCoord, isRowTree, size) {
+                                                const paths = [];
+                                                const maxDist = node.height || 1;
+                                                
+                                                function recurse(n) {
+                                                    if (n.left === null && n.right === null) {
+                                                        const coord = getLeafCoord(n.id);
+                                                        return isRowTree ? { x: size, y: coord } : { x: coord, y: size };
+                                                    }
+                                                    
+                                                    const leftLayout = recurse(n.left);
+                                                    const rightLayout = recurse(n.right);
+                                                    
+                                                    if (isRowTree) {
+                                                        const parentY = (leftLayout.y + rightLayout.y) / 2;
+                                                        const parentX = size - (n.height / maxDist) * size;
+                                                        paths.push(`M ${leftLayout.x} ${leftLayout.y} H ${parentX} V ${rightLayout.y} H ${rightLayout.x}`);
+                                                        return { x: parentX, y: parentY };
+                                                    } else {
+                                                        const parentX = (leftLayout.x + rightLayout.x) / 2;
+                                                        const parentY = size - (n.height / maxDist) * size;
+                                                        paths.push(`M ${leftLayout.x} ${leftLayout.y} V ${parentY} H ${rightLayout.x} V ${rightLayout.y}`);
+                                                        return { x: parentX, y: parentY };
+                                                    }
+                                                }
+                                                
+                                                recurse(node);
+                                                return paths;
+                                            }
+
+                                            // Initialize Heatmap State
+                                            function initSingleHeatmap(compId) {
+                                                const dataEl = document.getElementById('heatmap-data-' + compId);
+                                                if (!dataEl) return;
+                                                
+                                                try {
+                                                    const rawData = JSON.parse(dataEl.textContent);
+                                                    if (!rawData || !rawData.genes || rawData.genes.length === 0) return;
+                                                    
+                                                    __heatmapStates[compId] = {
+                                                        rawData,
+                                                        currentScale: 'log10',
+                                                        currentPalette: 'sunset',
+                                                        currentSorting: 'clustered',
+                                                        searchQuery: ''
+                                                    };
+                                                    
+                                                    renderHeatmap(compId);
+                                                } catch (e) {
+                                                    console.error('Failed to parse interactive heatmap data for ' + compId, e);
+                                                }
+                                            }
+
+                                            // Main Heatmap Render Function
+                                            function renderHeatmap(compId) {
+                                                const state = __heatmapStates[compId];
+                                                if (!state) return;
+                                                
+                                                const rawData = state.rawData;
+                                                const container = document.getElementById('heatmap-container-' + compId);
+                                                if (!container) return;
+                                                
+                                                container.innerHTML = '';
+                                                
+                                                const matrix = __getProcessedMatrix(compId);
+                                                
+                                                // Determine sorting / ordering
+                                                let rowOrder = Array.from({ length: rawData.genes.length }, (_, i) => i);
+                                                let colOrder = Array.from({ length: rawData.samples.length }, (_, i) => i);
+                                                
+                                                let rowTree = null;
+                                                let colTree = null;
+                                                
+                                                if (state.currentSorting === 'clustered') {
+                                                    const rowClustered = __performClustering(matrix, rawData.genes);
+                                                    rowOrder = rowClustered.order;
+                                                    rowTree = rowClustered.tree;
+                                                    
+                                                    const colClustered = __performClustering(__transposeMatrix(matrix), rawData.samples);
+                                                    colOrder = colClustered.order;
+                                                    colTree = colClustered.tree;
+                                                } else if (state.currentSorting === 'name') {
+                                                    rowOrder.sort((a, b) => rawData.genes[a].localeCompare(rawData.genes[b]));
+                                                }
+                                                
+                                                // Find limits for legend
+                                                let minVal = Infinity;
+                                                let maxVal = -Infinity;
+                                                matrix.forEach(r => r.forEach(v => {
+                                                    if (v < minVal) minVal = v;
+                                                    if (v > maxVal) maxVal = v;
+                                                }));
+                                                
+                                                // Update legend limits
+                                                const minLabel = document.getElementById('legend-min-' + compId);
+                                                const maxLabel = document.getElementById('legend-max-' + compId);
+                                                if (minLabel) minLabel.textContent = minVal.toFixed(2);
+                                                if (maxLabel) maxLabel.textContent = maxVal.toFixed(2);
+                                                
+                                                const legendBar = document.getElementById('legend-bar-' + compId);
+                                                if (legendBar) {
+                                                    if (state.currentPalette === 'sunset') {
+                                                        legendBar.style.background = 'linear-gradient(to right, rgb(59,130,246), rgb(253,224,71), rgb(239,68,68))';
+                                                    } else if (state.currentPalette === 'bwr') {
+                                                        legendBar.style.background = 'linear-gradient(to right, rgb(59,130,246), rgb(255,255,255), rgb(239,68,68))';
+                                                    } else { // viridis
+                                                        legendBar.style.background = 'linear-gradient(to right, rgb(68,1,84), rgb(33,145,140), rgb(253,231,37))';
+                                                    }
+                                                }
+                                                
+                                                // Determine dynamic heights
+                                                const rowCount = rowOrder.length;
+                                                const cellHeight = rowCount > 25 ? 18 : (rowCount > 10 ? 25 : 45);
+                                                const gridHeight = rowCount * cellHeight;
+                                                
+                                                // 1. Top Column Dendrogram (SVG)
+                                                if (state.currentSorting === 'clustered' && colTree) {
+                                                    const dendrogramSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                                                    dendrogramSvg.setAttribute('style', 'grid-column: 2; grid-row: 1; height: 35px; width: 100%;');
+                                                    
+                                                    container.appendChild(dendrogramSvg);
+                                                    
+                                                    // Layout paths after SVG fits the DOM width
+                                                    setTimeout(() => {
+                                                        const w = dendrogramSvg.clientWidth || 400;
+                                                        const getLeafX = (id) => (colOrder.indexOf(id) + 0.5) * (w / colOrder.length);
+                                                        const paths = __getTreePaths(colTree, getLeafX, false, 30);
+                                                        
+                                                        paths.forEach(p => {
+                                                            const pathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                                                            pathEl.setAttribute('d', p);
+                                                            pathEl.setAttribute('stroke', '#cbd5e1');
+                                                            pathEl.setAttribute('stroke-width', '1.2');
+                                                            pathEl.setAttribute('fill', 'none');
+                                                            dendrogramSvg.appendChild(pathEl);
+                                                        });
+                                                    }, 10);
+                                                }
+                                                
+                                                // 2. Column Labels (Sample Names)
+                                                const colLabels = document.createElement('div');
+                                                colLabels.className = 'col-labels';
+                                                colLabels.style.gridColumn = '2';
+                                                colLabels.style.gridRow = '2';
+                                                colLabels.style.display = 'grid';
+                                                colLabels.style.gridTemplateColumns = `repeat(${colOrder.length}, 1fr)`;
+                                                colLabels.style.height = '45px';
+                                                colLabels.style.alignItems = 'flex-end';
+                                                colLabels.style.paddingBottom = '6px';
+                                                
+                                                colOrder.forEach(colId => {
+                                                    const lbl = document.createElement('div');
+                                                    lbl.className = 'col-label';
+                                                    lbl.textContent = rawData.samples[colId];
+                                                    colLabels.appendChild(lbl);
+                                                });
+                                                container.appendChild(colLabels);
+                                                
+                                                // 3. Left Row Dendrogram (SVG)
+                                                if (state.currentSorting === 'clustered' && rowTree) {
+                                                    const dendrogramSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                                                    dendrogramSvg.setAttribute('style', `grid-column: 1; grid-row: 3; width: 70px; height: ${gridHeight}px;`);
+                                                    
+                                                    container.appendChild(dendrogramSvg);
+                                                    
+                                                    setTimeout(() => {
+                                                        const h = dendrogramSvg.clientHeight || gridHeight;
+                                                        const getLeafY = (id) => (rowOrder.indexOf(id) + 0.5) * (h / rowOrder.length);
+                                                        const paths = __getTreePaths(rowTree, getLeafY, true, 62);
+                                                        
+                                                        paths.forEach(p => {
+                                                            const pathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                                                            pathEl.setAttribute('d', p);
+                                                            pathEl.setAttribute('stroke', '#cbd5e1');
+                                                            pathEl.setAttribute('stroke-width', '1.2');
+                                                            pathEl.setAttribute('fill', 'none');
+                                                            dendrogramSvg.appendChild(pathEl);
+                                                        });
+                                                    }, 10);
+                                                }
+                                                
+                                                // 4. Heatmap Cells Grid
+                                                const grid = document.createElement('div');
+                                                grid.className = 'heatmap-grid';
+                                                grid.style.gridColumn = '2';
+                                                grid.style.gridRow = '3';
+                                                grid.style.display = 'grid';
+                                                grid.style.gridTemplateColumns = `repeat(${colOrder.length}, 1fr)`;
+                                                grid.style.gridTemplateRows = `repeat(${rowCount}, ${cellHeight}px)`;
+                                                grid.style.height = `${gridHeight}px`;
+                                                
+                                                const globalTooltip = document.getElementById('global-heatmap-tooltip');
+                                                if (!globalTooltip) {
+                                                    // Create tooltip if missing
+                                                    const tooltipDiv = document.createElement('div');
+                                                    tooltipDiv.id = 'global-heatmap-tooltip';
+                                                    tooltipDiv.className = 'heatmap-tooltip';
+                                                    document.body.appendChild(tooltipDiv);
+                                                }
+                                                
+                                                for (let r = 0; r < rowCount; r++) {
+                                                    const rowId = rowOrder[r];
+                                                    const geneName = rawData.genes[rowId];
+                                                    const isSearched = state.searchQuery && geneName.toLowerCase().includes(state.searchQuery.toLowerCase());
+                                                    
+                                                    for (let c = 0; c < colOrder.length; c++) {
+                                                        const colId = colOrder[c];
+                                                        const val = matrix[rowId][colId];
+                                                        const rawVal = rawData.expressionMatrix[rowId][colId];
+                                                        
+                                                        const cell = document.createElement('div');
+                                                        cell.className = 'heatmap-cell';
+                                                        if (isSearched) {
+                                                            cell.classList.add('highlight-searched');
+                                                        }
+                                                        cell.style.backgroundColor = __getHeatmapColor(val, minVal, maxVal, state.currentPalette);
+                                                        
+                                                        // Show value in cells if space permits
+                                                        if (cellHeight >= 22) {
+                                                            cell.textContent = val.toFixed(2);
+                                                        }
+                                                        
+                                                        // Tooltip binding
+                                                        cell.addEventListener('mousemove', (e) => {
+                                                            const tooltip = document.getElementById('global-heatmap-tooltip');
+                                                            if (tooltip) {
+                                                                tooltip.style.display = 'block';
+                                                                tooltip.style.left = (e.pageX + 15) + 'px';
+                                                                tooltip.style.top = (e.pageY + 15) + 'px';
+                                                                tooltip.innerHTML = `
+                                                                    <div style="font-weight: 600; border-bottom: 1px solid rgba(255,255,255,0.25); padding-bottom: 4px; margin-bottom: 6px;">${geneName}</div>
+                                                                    <div style="display: flex; justify-content: space-between; gap: 15px; margin-bottom: 2px;">
+                                                                        <span style="color: #94a3b8;">Sample:</span>
+                                                                        <span style="font-weight:500;">${rawData.samples[colId]}</span>
+                                                                    </div>
+                                                                    <div style="display: flex; justify-content: space-between; gap: 15px; margin-bottom: 2px;">
+                                                                        <span style="color: #94a3b8;">Raw Expr:</span>
+                                                                        <span style="font-weight: 600; color: #38bdf8;">${rawVal.toLocaleString()}</span>
+                                                                    </div>
+                                                                    <div style="display: flex; justify-content: space-between; gap: 15px;">
+                                                                        <span style="color: #94a3b8;">Scaled (${state.currentScale}):</span>
+                                                                        <span style="font-weight: 600; color: #4ade80;">${val.toFixed(3)}</span>
+                                                                    </div>
+                                                                `;
+                                                            }
+                                                        });
+                                                        
+                                                        cell.addEventListener('mouseleave', () => {
+                                                            const tooltip = document.getElementById('global-heatmap-tooltip');
+                                                            if (tooltip) tooltip.style.display = 'none';
+                                                        });
+                                                        
+                                                        grid.appendChild(cell);
+                                                    }
+                                                }
+                                                container.appendChild(grid);
+                                                
+                                                // 5. Right Gene/Row Labels
+                                                const labelsContainer = document.createElement('div');
+                                                labelsContainer.className = 'row-labels';
+                                                labelsContainer.style.gridColumn = '3';
+                                                labelsContainer.style.gridRow = '3';
+                                                labelsContainer.style.height = `${gridHeight}px`;
+                                                
+                                                for (let r = 0; r < rowCount; r++) {
+                                                    const rowId = rowOrder[r];
+                                                    const geneName = rawData.genes[rowId];
+                                                    const isSearched = state.searchQuery && geneName.toLowerCase().includes(state.searchQuery.toLowerCase());
+                                                    
+                                                    const lbl = document.createElement('div');
+                                                    lbl.className = 'row-label';
+                                                    if (isSearched) {
+                                                        lbl.classList.add('highlight-searched');
+                                                    }
+                                                    lbl.style.height = `${cellHeight}px`;
+                                                    lbl.style.lineHeight = `${cellHeight}px`;
+                                                    lbl.textContent = geneName;
+                                                    lbl.title = geneName;
+                                                    
+                                                    lbl.addEventListener('click', () => {
+                                                        const searchBar = container.parentElement.querySelector('.search-input');
+                                                        if (searchBar) {
+                                                            searchBar.value = geneName;
+                                                            searchHeatmapGene(compId, geneName);
+                                                        }
+                                                    });
+                                                    
+                                                    labelsContainer.appendChild(lbl);
+                                                }
+                                                container.appendChild(labelsContainer);
+                                            }
+
+                                            // Toolbar interaction callbacks
+                                            function setHeatmapScale(compId, scale, btn) {
+                                                const state = __heatmapStates[compId];
+                                                if (!state) return;
+                                                
+                                                state.currentScale = scale;
+                                                
+                                                // Update buttons classes
+                                                const toolbar = btn.parentElement;
+                                                toolbar.querySelectorAll('.btn-toggle').forEach(b => b.classList.remove('active'));
+                                                btn.classList.add('active');
+                                                
+                                                renderHeatmap(compId);
+                                            }
+
+                                            function setHeatmapPalette(compId, palette) {
+                                                const state = __heatmapStates[compId];
+                                                if (state) {
+                                                    state.currentPalette = palette;
+                                                    renderHeatmap(compId);
+                                                }
+                                            }
+
+                                            function setHeatmapSorting(compId, sorting) {
+                                                const state = __heatmapStates[compId];
+                                                if (state) {
+                                                    state.currentSorting = sorting;
+                                                    renderHeatmap(compId);
+                                                }
+                                            }
+
+                                            function searchHeatmapGene(compId, query) {
+                                                const state = __heatmapStates[compId];
+                                                if (state) {
+                                                    state.searchQuery = query;
+                                                    renderHeatmap(compId);
+                                                }
+                                            }
+                                        </script>
+                                        <% } %>
+                    </div>
+
+                    <!-- Section 11 -->
+                    <div id="section-11" class="section">
+                        <% let bodySubSec = 4; %>
+                        <h4 id="section-5-8-4">5.<%= dgeSecNum %>.<%= bodySubSec++ %>. Gene Ontology (GO) analysis for significant DEG</h4>
+                        <p>
+                            The Gene Ontology project provides controlled vocabularies of defined terms representing
+                            gene product
+                            properties. These cover three domains: Cellular Component, the parts of a cell or its
+                            extracellular
+                            environment; Molecular Function, the elemental activities of a gene product at the molecular
+                            level, such
+                            as binding or catalysis; and Biological Process, operations or sets of molecular events with
+                            a defined
+                            beginning and end, pertinent to the functioning of integrated living units: cells, tissues,
+                            organs, and
+                            organisms. GO was assigned to significant differentially expressed transcripts using
+                            Blast2go cli.
+                            Single gene can be assigned with multiple GO categories and hence multiple GO terms. The GO
+                            domain
+                            distribution is shown in table below:
+                        </p>
+
+                        <div class="table-wrapper">
+                            <div class="table-title">Table 5.<%= dgeSecNum %>.6: GO Distribution of Significantly Differential
+                                expression transcripts</div>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Sample Name</th>
+                                        <th>Significant DGE</th>
+                                        <th># Seq with GO</th>
+                                        <th>Biological Process</th>
+                                        <th>Cellular Component</th>
+                                        <th>Molecular Function</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% go_distribution.forEach(function(g) { %>
+                                        <tr>
+                                            <td>
+                                                <%= g.combination %>
+                                            </td>
+                                            <td>
+                                                <%= g.sig_dge %>
+                                            </td>
+                                            <td>
+                                                <%= g.sq_go %>
+                                            </td>
+                                            <td>
+                                                <%= g.bp %>
+                                            </td>
+                                            <td>
+                                                <%= g.cc %>
+                                            </td>
+                                            <td>
+                                                <%= g.mf %>
+                                            </td>
+                                        </tr>
+                                        <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <p>
+                            <%= static_snippets.go?.deliverables_note || '' %>
+                        </p>
+
+                        <% if (func_assets && (func_assets.kegg_results_xlsx || func_assets.kegg_pathway_image_src)) { %>
+                            <h4 id="section-5-8-5">5.<%= dgeSecNum %>.<%= bodySubSec++ %>. Pathway analysis for significant DGE</h4>
+                            <p>
+                                <%= static_snippets.pathway?.intro
+                                    || 'Ortholog assignment and mapping of Significant differentially expressed transcripts to the biological pathways were performed using KEGG automatic annotation server (KAAS).'
+                                    %>
+                            </p>
+
+                            <% if (func_assets && func_assets.kegg_results_preview &&
+                                func_assets.kegg_results_preview.length > 0) { %>
+                                <div class="table-wrapper">
+                                    <div class="table-title">Table 5.<%= dgeSecNum %>.7: KEGG pathway statistics for Significant
+                                        differentially expressed transcripts for
+                                        Comparison-1 </div>
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <% if (func_assets.kegg_results_preview[0]) { %>
+                                                    <% func_assets.kegg_results_preview[0].forEach(function(col) { %>
+                                                        <th>
+                                                            <%= col %>
+                                                        </th>
+                                                        <% }); %>
+                                                            <% } %>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% func_assets.kegg_results_preview.slice(1).forEach(function(row) { %>
+                                                <tr>
+                                                    <% row.forEach(function(cell) { %>
+                                                        <td>
+                                                            <%= cell %>
+                                                        </td>
+                                                        <% }); %>
+                                                </tr>
+                                                <% }); %>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div style="margin-top: 12px; margin-bottom: 20px; font-size: 12.5px; color: #333; font-style: italic; padding: 8px 12px; background: #f8fafc; border-left: 3px solid var(--secondary-color); border-radius: 2px; line-height: 1.7;">
+                                    <strong>Note:</strong><br>
+                                    (a) Non-specific organism pathway hits are obtained in pathway results due to lenient threshold (bit score: 60) applied in KAAS webserver.<br>
+                                    (b) Pathway stats for only one comparison has been shown above, however stats and images for all other combinations has been provided as a part of data deliverables <strong>&ldquo;07_Significant_DGE_pathways&rdquo;</strong>.
+                                </div>
+                                <% } %>
+
+                                    <% if (func_assets && func_assets.kegg_pathway_image_src) { %>
+                                        <div class="figure">
+                                            <img src="<%= func_assets.kegg_pathway_image_src %>" alt="KEGG pathway" />
+                                            <p class="caption">Figure 5.<%= dgeSecNum %>.5: Example of Comparison-1 KEGG pathway image:
+                                                Purple color entry
+                                                has been assigned to at
+                                                least one gene entry whereas a pink color entry corresponds to an ortholog
+                                                table
+                                                entry, which
+                                                corresponds to a gene that is a part of a functional unit on the pathway</p>
+                                        </div>
+                                        <% } %>
+
+                                            <% if (pathway_ex_figure_src && (!func_assets ||
+                                                !func_assets.kegg_pathway_image_src)) { %>
+                                                <div class="figure">
+                                                    <img src="<%= pathway_ex_figure_src %>" alt="KEGG pathway example" />
+                                                    <p class="caption">Figure 5.<%= dgeSecNum %>.5: Example of kegg pathway ko image for
+                                                        Comparison-1 DGE: Purple color entry has been assigned to at
+                                                        least one gene entry whereas a pink color entry corresponds to an
+                                                        ortholog table entry, which
+                                                        corresponds to a gene that is a part of a functional unit on the
+                                                        pathway. </p>
+                                                </div>
+                                                <% } %>
+                        <% } %>
+                    </div>

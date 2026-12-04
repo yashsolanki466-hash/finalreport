@@ -1,0 +1,91 @@
+{
+  "ngsId": "260300",
+  "revision": 0,
+  "reportDate": "01/09/2026",
+  "pi": {
+    "title": "Dr.",
+    "name": "Sheetal Ambardar"
+  },
+  "sampleType": "Leaf in Trizol",
+  "totalSamples": 6,
+  "projectTitle": "Meta-Transcriptome Sequencing on Illumina NovaSeq X Plus Platform",
+  "analyte": "RNA",
+  "extraction": {
+    "mode": "extracted",
+    "method": "TRIzol extraction method"
+  },
+  "quant": {
+    "instrument": "Qubit\u00ae 4.0 Fluorometer",
+    "nanodropIncluded": false
+  },
+  "gel": {
+    "agarosePercent": 1.0,
+    "images": [
+      {
+        "id": "gel1",
+        "file": "gel1.png",
+        "caption": "Figure 01. QC on 1.0 % agarose gel"
+      }
+    ]
+  },
+  "showRemarksColumn": true,
+  "samples": [
+    {
+      "sn": 1,
+      "laneId": "1",
+      "sampleId": "TR1",
+      "concentration": 1120.0,
+      "volume": 50,
+      "verdict": "PASS",
+      "remarks": "QC PASS"
+    },
+    {
+      "sn": 2,
+      "laneId": "2",
+      "sampleId": "TR2",
+      "concentration": 167.0,
+      "volume": 50,
+      "verdict": "PASS",
+      "remarks": "QC PASS"
+    },
+    {
+      "sn": 3,
+      "laneId": "3",
+      "sampleId": "TR3",
+      "concentration": 474.0,
+      "volume": 50,
+      "verdict": "PASS",
+      "remarks": "QC PASS"
+    },
+    {
+      "sn": 4,
+      "laneId": "4",
+      "sampleId": "TS1",
+      "concentration": 626.0,
+      "volume": 50,
+      "verdict": "PASS",
+      "remarks": "QC PASS"
+    },
+    {
+      "sn": 5,
+      "laneId": "5",
+      "sampleId": "TS2",
+      "concentration": 402.0,
+      "volume": 50,
+      "verdict": "PASS",
+      "remarks": "QC PASS"
+    },
+    {
+      "sn": 6,
+      "laneId": "6",
+      "sampleId": "TS3",
+      "concentration": 648.0,
+      "volume": 50,
+      "verdict": "PASS",
+      "remarks": "QC PASS"
+    }
+  ],
+  "extras": {
+    "customNote": "N/A"
+  }
+}

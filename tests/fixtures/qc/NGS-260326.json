@@ -1,0 +1,85 @@
+{
+  "ngsId": "260326",
+  "revision": 0,
+  "reportDate": "07/10/2026",
+  "pi": {
+    "title": "Dr.",
+    "name": "Sreenivasulu Kilari"
+  },
+  "sampleType": "RNA",
+  "totalSamples": 6,
+  "projectTitle": "Viral Whole Genome Sequencing & Analysis on Illumina Novaseq X Plus Platform",
+  "analyte": "RNA",
+  "extraction": {
+    "mode": "received"
+  },
+  "quant": {
+    "instrument": "Qubit\u00ae 4.0 Fluorometer",
+    "nanodropIncluded": true
+  },
+  "gel": {
+    "agarosePercent": 1.0,
+    "images": [
+      {
+        "id": "gel1",
+        "file": "gel1.png",
+        "caption": "Figure 01. QC on 1.0 % agarose gel"
+      }
+    ]
+  },
+  "showRemarksColumn": false,
+  "samples": [
+    {
+      "sn": 1,
+      "laneId": "1",
+      "sampleId": "BV-CRV-D",
+      "concentration": 21.4,
+      "volume": 45,
+      "nanodropConcentration": 85.0
+    },
+    {
+      "sn": 2,
+      "laneId": "2",
+      "sampleId": "BV-PPS-D",
+      "concentration": 53.2,
+      "volume": 45,
+      "nanodropConcentration": 120.0
+    },
+    {
+      "sn": 3,
+      "laneId": "3",
+      "sampleId": "BV-PPN-D",
+      "concentration": 31.4,
+      "volume": 45,
+      "nanodropConcentration": 92.0
+    },
+    {
+      "sn": 4,
+      "laneId": "4",
+      "sampleId": "BV-LSD-D",
+      "concentration": 45.0,
+      "volume": 45,
+      "nanodropConcentration": 110.0
+    },
+    {
+      "sn": 5,
+      "laneId": "5",
+      "sampleId": "BV-ORV-D",
+      "concentration": 22.8,
+      "volume": 45,
+      "nanodropConcentration": 78.0
+    },
+    {
+      "sn": 6,
+      "laneId": "6",
+      "sampleId": "BV-EQJ-D",
+      "concentration": 48.0,
+      "volume": 45,
+      "nanodropConcentration": 115.0
+    }
+  ],
+  "extras": {
+    "customNote": "N/A"
+  },
+  "template": "viral"
+}

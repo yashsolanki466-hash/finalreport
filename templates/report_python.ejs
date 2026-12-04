@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Unigenome <%= project_id %></title>
+
+    <!-- Dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color: #F97316;
+            --primary-hover: #EA580C;
+            --primary-light: #FFF7ED;
+            --secondary-color: #0F172A;
+            --secondary-light: #1E293B;
+            --accent-color: #3B82F6;
+            --text-main: #0F172A;
+            --text-muted: #64748B;
+            --text-light: #94A3B8;
+            --bg-body: #F8FAFC;
+            --bg-sidebar: rgba(255, 255, 255, 0.98);
+            --bg-paper: #FFFFFF;
+            --border-color: #E2E8F0;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+            --card-shadow-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+            --glass-blur: blur(16px);
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-xl: 24px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 16px;
+            line-height: 1.7;
+            color: var(--text-main);
+            background: linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%);
+            margin: 0;
+            padding-left: 300px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            print-color-adjust: exact;
+            -webkit-print-color-adjust: exact;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, h4, .ui-font {
+            font-family: 'Playfair Display', 'Georgia', serif;
+            color: var(--secondary-color);
+            letter-spacing: -0.02em;
+            margin: 0;
+        }
+
+        p {
+            margin-bottom: 1.2rem;
+            text-align: justify;
+            color: var(--text-main);
+        }
+
+        a {
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        a:hover {
+            color: var(--primary-hover);
+        }
+
+        .section {
+            scroll-margin-top: 50px;
+        }
+
+        /* Fixed TOC Sidebar Style */
+        #TOC {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 300px;
+            height: 100vh;
+            overflow-y: auto;
+            background: var(--bg-sidebar);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border-right: 1px solid var(--border-color);
+            padding: 36px 0 40px;
+            z-index: 1000;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 2px 0 20px rgba(0, 0, 0, 0.03);
+        }
+
+        /* Custom Scrollbar */
+        #TOC::-webkit-scrollbar, body::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #TOC::-webkit-scrollbar-track, body::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        #TOC::-webkit-scrollbar-thumb, body::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+            transition: background 0.2s ease;
+        }
+
+        #TOC::-webkit-scrollbar-thumb:hover, body::-webkit-scrollbar-thumb:hover {
+            background: var(--text-light);
+        }
+
+        /* Mobile Sidebar Toggle */
+        #mobile-toc-toggle {
+            display: none;
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-hover) 100%);
+            color: white;
+            box-shadow: 0 10px 25px rgba(249, 115, 22, 0.3);
+            border: none;
+            cursor: pointer;
+            z-index: 1010;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            transition: all 0.3s ease;
+        }
+
+        #mobile-toc-toggle:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 30px rgba(249, 115, 22, 0.35);
+        }
+
+        .toc-header {
+            padding: 0 28px 28px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 24px;
+        }
+
+        .toc-header img {
+            max-width: 160px;
+            width: 100%;
+            height: auto;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .toc-header .project-id {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+
+        #TOC ul {
+            list-style: none;
+            padding: 0 16px;
+            margin: 0;
+        }
+
+        #TOC li a {
+            display: block;
+            padding: 10px 16px;
+            margin: 2px 0;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        #TOC li a:hover {
+            color: var(--secondary-color);
+            background: var(--primary-light);
+        }
+
+        #TOC li a.active {
+            color: var(--primary-color);
+            background: var(--primary-light);
+            font-weight: 700;
+        }
+
+        /* Sidebar Submenu */
+        #TOC ul.toc-submenu {
+            list-style: none;
+            padding-left: 0;
+            margin: 4px 0 0;
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #TOC ul.toc-submenu.expanded {
+            max-height: 600px;
+            opacity: 1;
+        }
+
+        #TOC li.has-children > .toc-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 2px 0;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        #TOC li.has-children > .toc-row:hover {
+            background: var(--primary-light);
+        }
+
+        #TOC li.has-children > .toc-row.active-row {
+            background: var(--primary-light);
+        }
+
+        #TOC li.has-children > .toc-row a {
+            flex-grow: 1;
+            margin: 0;
+            padding: 10px 12px 10px 16px;
+            border-radius: 10px 0 0 10px;
+        }
+
+        #TOC li.has-children > .toc-row a.active {
+            background: transparent;
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        .toc-toggle-btn {
+            padding: 10px 16px 10px 8px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .toc-toggle-btn:hover {
+            color: var(--primary-color);
+        }
+
+        .toc-toggle-btn i {
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .toc-toggle-btn.rotated i {
+            transform: rotate(180deg);
+        }
+
+        /* Sidebar Subsection Indentation */
+        #TOC li a.toc-level-2 {
+            padding-left: 32px;
+            font-size: 13.5px;
+        }
+
+        #TOC li a.toc-level-3 {
+            padding-left: 48px;
+            font-size: 13px;
+        }
+
+        /* Main Content Area */
+        .main-container {
+            margin: 48px auto;
+            padding: 0 56px;
+            max-width: 1000px;
+            background: transparent;
+        }
+
+        /* Cover Page */
+        .cover-page {
+            min-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            padding: 60px 40px 80px;
+            page-break-after: always;
+            background: #FFFFFF;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--card-shadow);
+            color: var(--text-main);
+            margin-bottom: 56px;
+            border: 1px solid var(--border-color);
+        }
+
+        .cover-logo {
+            max-width: 220px;
+            margin-bottom: 48px;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.05));
+        }
+
+        .cover-title {
+            font-size: 40px;
+            font-weight: 800;
+            color: var(--secondary-color);
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            line-height: 1.2;
+        }
+
+        .cover-subtitle {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--secondary-color);
+            margin-bottom: 32px;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: -0.01em;
+        }
+
+        .cover-details {
+            font-size: 16px;
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 16px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .submitted-by {
+            margin-top: 32px;
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .submitted-to {
+            margin-top: auto;
+            padding-top: 32px;
+            color: var(--secondary-color);
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .submitted-to .client-name {
+            font-size: 28px;
+            color: var(--primary-color);
+            font-weight: 800;
+            margin: 8px 0 4px;
+            display: block;
+        }
+
+        .submitted-to .client-org {
+            font-size: 16px;
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        .confidential-footer {
+            width: 100%;
+            border-top: 2px solid var(--primary-color);
+            padding-top: 16px;
+            margin-top: 40px;
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        /* Typography */
+        h1.title {
+            font-size: 32px;
+            margin-top: 0;
+            margin-bottom: 12px;
+            font-weight: 800;
+            color: var(--secondary-color);
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: var(--text-muted);
+            margin-bottom: 36px;
+            font-weight: 400;
+        }
+
+        .section {
+            scroll-margin-top: 60px;
+            background-color: var(--bg-paper);
+            border-radius: var(--radius-lg);
+            padding: 48px;
+            margin-bottom: 48px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-color);
+            page-break-inside: avoid;
+            transition: box-shadow 0.3s ease;
+        }
+
+        .section:hover {
+            box-shadow: var(--card-shadow-hover);
+        }
+
+        h2 {
+            font-size: 26px;
+            color: var(--secondary-color);
+            border-bottom: none;
+            padding-bottom: 0;
+            margin-top: 0;
+            margin-bottom: 28px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            page-break-after: avoid;
+        }
+
+        .header-date {
+            margin-left: auto;
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: none;
+            letter-spacing: normal;
+        }
+
+        h2::before {
+            content: '';
+            width: 6px;
+            height: 32px;
+            background: linear-gradient(180deg, var(--primary-color) 0%, var(--primary-hover) 100%);
+            border-radius: 4px;
+        }
+
+        h3 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-top: 32px;
+            margin-bottom: 16px;
+            color: var(--secondary-color);
+            page-break-after: avoid;
+            font-family: 'Inter', sans-serif;
+        }
+
+        h4 {
+            font-size: 17px;
+            font-weight: 700;
+            margin-top: 24px;
+            margin-bottom: 12px;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Tables */
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 24px 0 32px;
+            page-break-inside: avoid;
+        }
+
+        .table-title {
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 12px;
+            color: var(--text-main);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        table {
+            width: 100%;
+            max-width: 100%;
+            border-spacing: 0;
+            border-collapse: separate;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            font-size: 14px;
+        }
+
+        table th {
+            padding: 14px 16px;
+            background: linear-gradient(180deg, var(--secondary-color) 0%, var(--secondary-light) 100%);
+            color: #fff;
+            border: none;
+            text-align: left;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 12px;
+        }
+
+        table td {
+            padding: 14px 16px;
+            border-top: 1px solid var(--border-color);
+            vertical-align: middle;
+            transition: background-color 0.2s ease;
+        }
+
+        table tr:nth-of-type(even) td {
+            background-color: #F8FAFC;
+        }
+
+        table tr:hover td {
+            background-color: #F1F5F9;
+        }
+
+        /* Figures */
+        .figure {
+            margin: 36px 0;
+            text-align: center;
+            background: #FFFFFF;
+            padding: 20px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            page-break-inside: avoid;
+        }
+
+        .figure img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+
+        .caption {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 16px;
+            font-style: normal;
+            font-weight: 600;
+        }
+
+        /* Info Box */
+        .info-box {
+            padding: 24px;
+            margin-bottom: 28px;
+            border-left: 4px solid var(--primary-color);
+            background: linear-gradient(90deg, var(--primary-light) 0%, #FFFFFF 100%);
+            color: var(--text-main);
+            border-radius: var(--radius-md);
+        }
+
+        .tapestation-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            margin: 32px 0;
+        }
+        @media screen and (max-width: 768px) {
+            .tapestation-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .tapestation-card {
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            text-align: center;
+            background: #FFFFFF;
+            box-shadow: var(--card-shadow);
+            page-break-inside: avoid;
+            width: 100%;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        .tapestation-card:hover {
+            box-shadow: var(--card-shadow-hover);
+            transform: translateY(-2px);
+        }
+
+        .tapestation-card img {
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            max-height: 400px;
+            object-fit: contain;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 16px;
+            margin-bottom: 16px;
+            border-radius: 8px;
+        }
+
+        .tapestation-card span {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--secondary-color);
+            display: block;
+        }
+
+        /* Inline TOC */
+        .inline-toc {
+            page-break-after: always;
+            padding: 48px;
+            background: var(--bg-paper);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--card-shadow);
+        }
+
+        .toc-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 auto;
+            max-width: 700px;
+            font-family: 'Inter', sans-serif;
+            line-height: 2;
+        }
+
+        .toc-list li {
+            margin-bottom: 6px;
+        }
+
+        .toc-list li.level-1 {
+            font-weight: 700;
+            font-size: 16px;
+            margin-top: 12px;
+        }
+
+        .toc-list li.level-2 {
+            padding-left: 28px;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .toc-list li.level-3 {
+            padding-left: 56px;
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        .toc-list a {
+            display: flex;
+            align-items: flex-end;
+            text-decoration: none;
+            color: var(--text-main);
+            transition: color 0.2s ease;
+        }
+
+        .toc-list a:hover {
+            color: var(--primary-color);
+        }
+
+        .toc-list .title {
+            white-space: normal;
+        }
+
+        .toc-list .dots {
+            flex-grow: 1;
+            border-bottom: 2px dotted var(--border-color);
+            margin: 0 10px;
+            position: relative;
+            top: -4px;
+        }
+
+        .toc-list .page {
+            white-space: nowrap;
+            text-align: right;
+            min-width: 30px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .toc-list li.level-2 .page,
+        .toc-list li.level-3 .page {
+            font-weight: 500;
+        }
+
+        .mono {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+
+        /* Responsive Styles */
+        @media screen and (max-width: 1200px) {
+            body {
+                padding-left: 0;
+            }
+
+            #TOC {
+                transform: translateX(-100%);
+            }
+
+            #TOC.open {
+                transform: translateX(0);
+            }
+
+            #mobile-toc-toggle {
+                display: flex;
+            }
+
+            .main-container {
+                margin: 24px;
+                padding: 0;
+            }
+
+            .section, .inline-toc {
+                padding: 32px;
+            }
+        }
+
+        @media screen and (max-width: 768px) {
+            .main-container {
+                margin: 16px;
+            }
+
+            .cover-page {
+                padding: 40px 24px 60px;
+            }
+
+            .cover-title {
+                font-size: 30px;
+            }
+
+            .cover-subtitle {
+                font-size: 20px;
+            }
+
+            .section, .inline-toc {
+                padding: 24px;
+            }
+
+            h1.title {
+                font-size: 26px;
+            }
+
+            h2 {
+                font-size: 22px;
+            }
+
+            h3 {
+                font-size: 18px;
+            }
+        }
+
+        /* Print Formatting */
+        @media print {
+            @page {
+                size: A4;
+                margin: 20mm 20mm 20mm 20mm;
+            }
+
+            @page :first {
+                margin: 0;
+            }
+
+            body {
+                background-color: #fff !important;
+                font-size: 11pt;
+                line-height: 1.6;
+                margin: 0;
+                padding: 0 !important;
+                width: 100% !important;
+            }
+
+            #TOC, #mobile-toc-toggle {
+                display: none;
+            }
+
+            .main-container {
+                margin: 0 auto;
+                padding: 0;
+                width: 100%;
+                max-width: none;
+                background: transparent;
+                box-shadow: none;
+                border-radius: 0;
+                border: none;
+            }
+
+            .table-wrapper, table, .figure, .section, .inline-toc {
+                break-inside: avoid;
+            }
+
+            .section, .inline-toc {
+                box-shadow: none;
+                border: none;
+                padding: 0 0 32px;
+            }
+
+            .cover-page {
+                box-shadow: none;
+                border: none;
+                border-radius: 0;
+            }
+
+            thead {
+                display: table-header-group;
+            }
+
+            h2 {
+                page-break-after: avoid;
+                page-break-before: auto;
+                margin-top: 30px;
+            }
+
+            h3 {
+                page-break-after: avoid;
+                page-break-before: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="TOC">
+        <div class="toc-header">
+            <img src="<%= logo_path %>" alt="Unigenome Logo">
+            <div class="project-id">NGS ID: <%= project_id %></div>
+        </div>
+        <ul>
+            <li><a href="#section-1" class="active">1 Project Details</a></li>
+            <li><a href="#section-2">2 Sample Details</a></li>
+
+            <li class="has-children">
+                <div class="toc-row">
+                    <a href="#section-3">3 Methods</a>
+                    <span class="toc-toggle-btn"><i data-lucide="chevron-down" style="width: 16px; height: 16px;"></i></span>
+                </div>
+                <ul class="toc-submenu">
+                    <li><a href="#section-3" class="toc-level-2">3.1. Isolation and Quantitative analysis of RNA:</a></li>
+                    <li><a href="#section-3" class="toc-level-2">3.2. Preparation of Library</a></li>
+                    <li><a href="#section-3" class="toc-level-2">3.3. Quantity and quality check (QC) of library on Agilent Tape Station 4150</a></li>
+                    <li><a href="#section-3" class="toc-level-2">3.4. Cluster Generation and Sequencing</a></li>
+                    <li><a href="#section-3" class="toc-level-2">3.5. Results: RNA QC on agarose gel</a></li>
+                    <li><a href="#section-3" class="toc-level-2">3.6. Quantification using Qubit 4.0 Fluorometer</a></li>
+                </ul>
+            </li>
+
+            <li class="has-children">
+                <div class="toc-row">
+                    <a href="#section-4">4 Library QC</a>
+                    <span class="toc-toggle-btn"><i data-lucide="chevron-down" style="width: 16px; height: 16px;"></i></span>
+                </div>
+                <ul class="toc-submenu">
+                    <li><a href="#section-4" class="toc-level-2">4.1. TapeStation 4150 profiles of library loaded in Agilent High Sensitivity D1000ScreenTape&reg;:</a></li>
+                    <li><a href="#section-4" class="toc-level-2">4.2. Wet Lab Inferences</a></li>
+                </ul>
+            </li>
+
+            <li class="has-children">
+                <div class="toc-row">
+                    <a href="#section-5">5 Bioinformatics Analysis</a>
+                    <span class="toc-toggle-btn"><i data-lucide="chevron-down" style="width: 16px; height: 16px;"></i></span>
+                </div>
+                <ul class="toc-submenu">
+                    <li><a href="#section-5" class="toc-level-2">5.1. Bioinformatics Workflow</a></li>
+                    <li><a href="#section-5" class="toc-level-2">5.2. Detail of Software used for analysis</a></li>
+                    <li><a href="#section-6" class="toc-level-2">5.3. Data statistics</a></li>
+                    <li><a href="#section-7" class="toc-level-2">5.4. Reference genome information</a></li>
+                    <li><a href="#section-8" class="toc-level-2">5.5. Mapping to reference genome</a></li>
+
+                    <li class="has-children">
+                        <div class="toc-row">
+                            <a href="#section-9" class="toc-level-2">5.6. Transcript assembly</a>
+                            <span class="toc-toggle-btn"><i data-lucide="chevron-down" style="width: 16px; height: 16px;"></i></span>
+                        </div>
+                        <ul class="toc-submenu">
+                            <li><a href="#section-9" class="toc-level-3">5.7. Comparison of assembled transcripts with reference transcripts</a></li>
+                            <li><a href="#section-9" class="toc-level-3">5.7.1. Identification of novel isoform transcripts</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="has-children">
+                        <div class="toc-row">
+                            <a href="#section-10" class="toc-level-2">5.8. Differential expression analysis</a>
+                            <span class="toc-toggle-btn"><i data-lucide="chevron-down" style="width: 16px; height: 16px;"></i></span>
+                        </div>
+                        <ul class="toc-submenu">
+                            <li><a href="#section-10" class="toc-level-3">5.8.1. MA Plot for differentially expressed genes</a></li>
+                            <li><a href="#section-10" class="toc-level-3">5.8.2. Volcano plot for differentially expressed genes</a></li>
+                            <li><a href="#section-10" class="toc-level-3">5.8.3. Heatmap for significantly differential expressed genes</a></li>
+                            <li><a href="#section-11" class="toc-level-3">5.8.4. Gene Ontology (GO) analysis for significant DEG</a></li>
+                            <% if (typeof pathway_stats !== 'undefined' && pathway_stats && pathway_stats.length > 0) { %>
+                            <li><a href="#section-11" class="toc-level-3">5.8.5. Pathway analysis for significant DGE</a></li>
+                            <% } %>
+                            <li><a href="#section-11" class="toc-level-3">5.8.6. Over-representation (or enrichment) analysis</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </li>
+
+            <li><a href="#section-12">6 Deliverables</a></li>
+        </ul>
+    </div>
+
+    <button id="mobile-toc-toggle">
+        <i data-lucide="menu" style="width: 28px; height: 28px;"></i>
+    </button>
+
+    <div class="main-container">
+
+        <!-- Cover Page -->
+        <div class="cover-page">
+            <div>
+                <img src="<%= logo_path %>" alt="Unigenome Logo" class="cover-logo">
+            </div>
+
+            <div>
+                <div class="cover-title">Final Report</div>
+                <div class="cover-subtitle">Whole Transcriptome Sequencing &amp; Analysis<br><span style="font-size: 16px; font-weight: 500; font-family: inherit; color: inherit; display: block; margin-top: 10px; opacity: 0.85;">On Illumina Novaseq X Plus Platform</span></div>
+                <div class="cover-details" style="font-size: 20px; margin-top: 12px;">Project ID: <%= project_id %></div>
+            </div>
+
+            <div class="submitted-to">
+                <p style="margin-bottom: 8px; text-transform: uppercase; font-size: 13px; letter-spacing: 0.1em; color: var(--text-muted);">Submitted to:</p>
+                <span class="client-name"><%= typeof submitted_to !== 'undefined' && submitted_to ? submitted_to : client_name %></span>
+                <span class="client-org"><%= client_org %></span>
+
+                <div class="submitted-by">
+                    <div style="font-weight: 800; margin-top: 24px; font-size: 14px; color: var(--text-main); text-transform: uppercase; letter-spacing: 0.05em;">Submitted by:</div>
+                    <div style="font-weight: 700; color: var(--secondary-color); font-size: 18px; margin-top: 6px;">Unigenome</div>
+                    <div style="color: var(--text-muted); font-size: 13px;">A life sciences division of Unipath Specialty Laboratory Ltd.</div>
+                    <div style="color: var(--text-muted); font-size: 13px; margin-top: 12px;">3rd Floor, PASL House | Beside Sahjanand College | Panjara pol, Ambawadi,</div>
+                    <div style="color: var(--text-muted); font-size: 13px;">Ahmedabad – 380015 | Gujarat, India</div>
+                    <div style="color: var(--text-muted); font-size: 13px; margin-top: 8px;">Tel :- +91-79-66197701</div>
+                    <div style="color: var(--text-muted); font-size: 13px;">genomics@unipath.in | www.unigenome.in</div>
+                </div>
+            </div>
+
+            <div class="confidential-footer">
+                Unigenome | Confidential | <%= project_id %> | <%= report_date %>
+            </div>
+        </div>
+
+        <!-- Inline TOC -->
+        <div class="inline-toc">
+            <h2 style="text-align: center; color: var(--secondary-color); margin-bottom: 40px; font-size: 32px;">
+                Table of Contents
+            </h2>
+            <ul class="toc-list">
+                <li class="level-1">
+                    <a href="#section-1">
+                        <span class="title">1. Project Details</span>
+                        <span class="dots"></span>
+                        <span class="page">3</span>
+                    </a>
+                </li>
+                <li class="level-1">
+                    <a href="#section-2">
+                        <span class="title">2. Sample Details</span>
+                        <span class="dots"></span>
+                        <span class="page">3</span>
+                    </a>
+                </li>
+                <li class="level-1">
+                    <a href="#section-3">
+                        <span class="title">3. Methods</span>
+                        <span class="dots"></span>
+                        <span class="page">3</span>
+                    </a>
+                </li>
+                <li class="level-2">
+                    <a href="#section-3">
+                        <span class="title">3.1. Isolation and Quantitative analysis of RNA:</span>
+                        <span class="dots"></span>
+                        <span class="page">3</span>
+                    </a>
+                </li>
+                <li class="level-2">
+                    <a href="#section-3">
+                        <span class="title">3.2. Preparation of Library</span>
+                        <span class="dots"></span>
+                        <span class="page">3</span>
+                    </a>
+                </li>
+                <li class="level-2">
+                    <a href="#section-3">
+                        <span class="title">3.3. Quantity and quality check (QC) of library on Agilent Tape Station 4150</span>
+                        <span class="dots"></span>
+                        <span class="page">4</span>
+                    </a>
+                </li>
+                <li class="level-2">
+                    <a href="#section-3">
+                        <span class="title">3.4. Cluster Generation and Sequencing</span>
+                        <span class="dots"></span>
+                        <span class="page">4</span>
+                    </a>
+                </li>
+                <li class="level-2">
+                    <a href="#section-3">
+                        <span class="title">3.5. Results: RNA QC on agarose gel</span>
+                        <span class="dots"></span>
+                        <span class="page">5</span>
+                    </a>
+                </li>
+                <li class="level-2">
+                    <a href="#section-3">
+                        <span class="title">3.6. Quantification using Qubit 4.0 Fluorometer</span>
+                        <span class="dots"></span>
+                        <span class="page">5</span>
+                    </a>
+                </li>
+                <li class="level-1">
+                    <a href="#section-4">
+                        <span class="title">4. Quantity and quality check (QC) of library on Agilent Tape Station 4150</span>
+                        <span class="dots"></span>
+                        <span class="page">6</span>
+                    </a>
+                </li>
+                <li class="level-2">
+                    <a href="#section-4">
+                        <span class="title">4.1. TapeStation 4150 profiles of library loaded in Agilent High Sensitivity D1000ScreenTape&reg;:</span>
+                        <span class="dots"></span>
+                        <span class="page">6</span>
+                    </a>
+                </li>
+                <li class="level-2">
+                    <a href="#section-4">
+                        <span class="title">4.2. Wet Lab Inferences</span>
+                        <span class="dots"></span>
+                        <span class="page">9</span>
+                    </a>
+                </li>
+                <li class="level-1">
+                    <a href="#section-5">
+                        <span class="title">5. Bioinformatics Analysis</span>
+                        <span class="dots"></span>
+                        <span class="page">10</span>
+                    </a>
+                </li>
+                <li class="level-2">
+                    <a href="#section-5">
+                        <span class="title">5.1. Bioinformatics Workflow</span>
+                        <span class="dots"></span>
+                        <span class="page">10</span>
+                    </a>
+                </li>
+                <li class="level-2">
+                    <a href="#section-5">
+                        <span class="title">5.2. Detail of Software used for analysis</span>
+                        <span class="dots"></span>
+                        <span class="page">11</span>
+                    </a>
+                </li>
+                <li class="level-2">
+                    <a href="#section-6">
+                        <span class="title">5.3. Data statistics</span>
+                        <span class="dots"></span>
+                        <span class="page">12</span>
+                    </a>
+                </li>
+                <li class="level-2">
+                    <a href="#section-7">
+                        <span class="title">5.4. Reference genome information</span>
+                        <span class="dots"></span>
+                        <span class="page">13</span>
+                    </a>
+                </li>
+                <li class="level-2">
+                    <a href="#section-8">
+                        <span class="title">5.5. Mapping to reference genome</span>
+                        <span class="dots"></span>
+                        <span class="page">14</span>
+                    </a>
+                </li>
+                <li class="level-2">
+                    <a href="#section-9">
+                        <span class="title">5.6. Transcript assembly</span>
+                        <span class="dots"></span>
+                        <span class="page">15</span>
+                    </a>
+                </li>
+                <li class="level-2">
+                    <a href="#section-9">
+                        <span class="title">5.7. Comparison of assembled transcripts with reference transcripts</span>
+                        <span class="dots"></span>
+                        <span class="page">17</span>
+                    </a>
+                </li>
+                <li class="level-3">
+                    <a href="#section-9">
+                        <span class="title">5.7.1. Identification of novel isoform transcripts</span>
+                        <span class="dots"></span>
+                        <span class="page">18</span>
+                    </a>
+                </li>
+                <li class="level-2">
+                    <a href="#section-10">
+                        <span class="title">5.8. Differential expression analysis</span>
+                        <span class="dots"></span>
+                        <span class="page">19</span>
+                    </a>
+                </li>
+                <li class="level-3">
+                    <a href="#section-10">
+                        <span class="title">5.8.1. MA Plot for differentially expressed genes</span>
+                        <span class="dots"></span>
+                        <span class="page">22</span>
+                    </a>
+                </li>
+                <li class="level-3">
+                    <a href="#section-10">
+                        <span class="title">5.8.2. Volcano plot for differentially expressed genes</span>
+                        <span class="dots"></span>
+                        <span class="page">23</span>
+                    </a>
+                </li>
+                <li class="level-3">
+                    <a href="#section-10">
+                        <span class="title">5.8.3. Heatmap for significantly differential expressed genes</span>
+                        <span class="dots"></span>
+                        <span class="page">24</span>
+                    </a>
+                </li>
+                <li class="level-3">
+                    <a href="#section-11">
+                        <span class="title">5.8.4. Gene Ontology (GO) analysis for significant DEG</span>
+                        <span class="dots"></span>
+                        <span class="page">25</span>
+                    </a>
+                </li>
+                <li class="level-3">
+                    <a href="#section-11">
+                        <span class="title">5.8.5. Pathway analysis for significant DGE</span>
+                        <span class="dots"></span>
+                        <span class="page">26</span>
+                    </a>
+                </li>
+                <li class="level-3">
+                    <a href="#section-11">
+                        <span class="title">5.8.6. Over-representation (or enrichment) analysis</span>
+                        <span class="dots"></span>
+                        <span class="page">30</span>
+                    </a>
+                </li>
+                <li class="level-1">
+                    <a href="#section-12">
+                        <span class="title">6. Deliverables</span>
+                        <span class="dots"></span>
+                        <span class="page">34</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Section 1 -->
+        <% if (warnings && warnings.length > 0) { %>
+            <div id="section-warnings" class="section">
+                <h2>Input Validation Warnings</h2>
+                <div class="table-wrapper">
+                    <div class="table-title">Warnings detected while scanning the deliverables folder</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Warning</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% warnings.forEach(function(w) { %>
+                                <tr>
+                                    <td><%= w %></td>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        <% } %>
+
+        <div id="section-1" class="section">
+            <h2>1. Project Details <span class="header-date">Date: <%= report_date %></span></h2>
+            <p>This report outlines the status of RNA extraction, quality control, and library preparation for the project <%= project_id %>.</p>
+
+            <div class="table-wrapper">
+                <div class="table-title">Table 1.1: Project Specifications</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 40%;">Parameter</th>
+                            <th>Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Service Type</strong></td>
+                            <td><%= typeof service_type !== 'undefined' ? service_type : 'Transcriptome Sequencing' %></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Platform</strong></td>
+                            <td><%= typeof platform !== 'undefined' ? platform : 'Illumina Novaseq X Plus' %></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Read Length</strong></td>
+                            <td><%= typeof read_length !== 'undefined' ? read_length : '2 X 150 PE' %></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Data Throughput</strong></td>
+                            <td><%= typeof data_throughput !== 'undefined' ? data_throughput : '~06GB / Sample' %></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="section-2" class="section">
+            <h2>2. Sample Details <span class="header-date">Date: <%= report_date %></span></h2>
+            <div class="table-wrapper">
+                <div class="table-title">Table 2.1: Sample Specifications</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 40%;">Parameter</th>
+                            <th>Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Type of Sample</strong></td>
+                            <td><%= typeof sample_type !== 'undefined' ? sample_type : 'Leaf' %></td>
+                        </tr>
+                        <tr>
+                            <td><strong>No. of Samples</strong></td>
+                            <td><%= sample_count %></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Samples ID</strong></td>
+                            <td style="word-break: break-word;"><%= samples.join(', ') %></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Shipping Condition</strong></td>
+                            <td><%= typeof shipping_condition !== 'undefined' ? shipping_condition : 'NA' %></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="section-3" class="section">
+            <h2>3. Methods <span class="header-date">Date: <%= report_date %></span></h2>
+
+            <h3>3.1. Isolation and Quantitative analysis of RNA:</h3>
+            <p><%= static_snippets.wet_lab && static_snippets.wet_lab.rna_isolation_qc ? static_snippets.wet_lab.rna_isolation_qc : 'RNA was isolated from the samples using standard protocols.' %></p>
+
+            <h3>3.2. Preparation of Library</h3>
+            <p><%= static_snippets.wet_lab && static_snippets.wet_lab.library_preparation ? static_snippets.wet_lab.library_preparation : 'Library preparation was performed following standard NGS protocols.' %></p>
+
+            <h3>3.3. Quantity and quality check (QC) of library on Agilent Tape Station 4150</h3>
+            <p><%= static_snippets.wet_lab && static_snippets.wet_lab.library_qc ? static_snippets.wet_lab.library_qc : 'Library QC was performed using Agilent Tape Station 4150.' %></p>
+
+            <h3>3.4. Cluster Generation and Sequencing</h3>
+            <p><%= static_snippets.wet_lab && static_snippets.wet_lab.cluster_generation ? static_snippets.wet_lab.cluster_generation : 'Cluster generation and sequencing was performed on Illumina platform.' %></p>
+
+            <h3>3.5. Results: RNA QC on agarose gel</h3>
+            <% if (gel_image_src) { %>
+                <div class="figure">
+                    <img src="<%= gel_image_src %>" alt="RNA QC Gel">
+                    <div class="caption">Figure 3.1: RNA QC on agarose gel</div>
+                </div>
+            <% } %>
+
+            <h3>3.6. Quantification using Qubit 4.0 Fluorometer</h3>
+            <% if (qubit_data && qubit_data.length > 0) { %>
+                <div class="table-wrapper">
+                    <div class="table-title">Table 3.1: Qubit Quantification Data</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <% Object.keys(qubit_data[0]).forEach(function(key) { %>
+                                    <th><%= key %></th>
+                                <% }); %>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% qubit_data.forEach(function(q) { %>
+                                <tr>
+                                    <% Object.values(q).forEach(function(val) { %>
+                                        <td><%= val %></td>
+                                    <% }); %>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } %>
+
+            <% if (lane_mapping && lane_mapping.headers && lane_mapping.rows) { %>
+                <div class="table-wrapper">
+                    <div class="table-title">Table 3.2: Gel Lane Mapping</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <% lane_mapping.headers.forEach(function(header) { %>
+                                    <th><%= header %></th>
+                                <% }); %>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% lane_mapping.rows.forEach(function(row) { %>
+                                <tr>
+                                    <% row.forEach(function(cell) { %>
+                                        <td><%= cell %></td>
+                                    <% }); %>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } %>
+        </div>
+
+        <div id="section-4" class="section">
+            <h2>4. Library QC <span class="header-date">Date: <%= report_date %></span></h2>
+
+            <h3>4.1. TapeStation 4150 profiles of library loaded in Agilent High Sensitivity D1000ScreenTape&reg;:</h3>
+            <% if (tapestation_images && tapestation_images.length > 0) { %>
+                <div class="tapestation-grid">
+                    <% tapestation_images.forEach(function(img, idx) { %>
+                        <div class="tapestation-card">
+                            <img src="<%= img.src %>" alt="TapeStation Profile <%= img.sample_id %>">
+                            <span><%= img.sample_id %></span>
+                            <% if (library_sizes && library_sizes[idx]) { %>
+                                <span style="font-size: 13px; font-weight: 600; color: var(--text-muted); margin-top: 4px;">Peak Size: <%= library_sizes[idx] %> bp</span>
+                            <% } %>
+                        </div>
+                    <% }); %>
+                </div>
+            <% } %>
+
+            <h3>4.2. Wet Lab Inferences</h3>
+            <% if (conclusions && conclusions.length > 0) { %>
+                <div class="info-box">
+                    <% conclusions.forEach(function(conc) { %>
+                        <p><%= conc %></p>
+                    <% }); %>
+                </div>
+            <% } %>
+        </div>
+
+        <div id="section-5" class="section">
+            <h2>5. Bioinformatics Analysis <span class="header-date">Date: <%= report_date %></span></h2>
+
+            <h3>5.1. Bioinformatics Workflow</h3>
+            <% if (workflow_figure_src) { %>
+                <div class="figure">
+                    <img src="<%= workflow_figure_src %>" alt="Bioinformatics Workflow">
+                    <div class="caption">Figure 5.1: Bioinformatics Analysis Workflow</div>
+                </div>
+            <% } %>
+
+            <h3>5.2. Detail of Software used for analysis</h3>
+        </div>
+
+        <% if (sequencing_stats && sequencing_stats.length > 0) { %>
+            <div id="section-6" class="section">
+                <h2>5.3. Data statistics <span class="header-date">Date: <%= report_date %></span></h2>
+                <div class="table-wrapper">
+                    <div class="table-title">Table 5.2: Sequencing Statistics</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <% Object.keys(sequencing_stats[0]).forEach(function(key) { %>
+                                    <th><%= key %></th>
+                                <% }); %>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% sequencing_stats.forEach(function(stat) { %>
+                                <tr>
+                                    <% Object.values(stat).forEach(function(val) { %>
+                                        <td><%= val %></td>
+                                    <% }); %>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        <% } %>
+
+        <div id="section-7" class="section">
+            <h2>5.4. Reference genome information <span class="header-date">Date: <%= report_date %></span></h2>
+            <% if (ref_stats) { %>
+                <div class="table-wrapper">
+                    <div class="table-title">Table 5.3: Reference Genome Statistics</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Feature</th>
+                                <th>Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Organism</strong></td>
+                                <td><%= ref_stats.organism || reference_organism || 'Unknown' %></td>
+                            </tr>
+                            <% if (ref_stats.total_genes) { %>
+                                <tr>
+                                    <td><strong>Total Genes</strong></td>
+                                    <td><%= ref_stats.total_genes %></td>
+                                </tr>
+                            <% } %>
+                            <% if (ref_stats.total_scaffolds) { %>
+                                <tr>
+                                    <td><strong>Total Scaffolds</strong></td>
+                                    <td><%= ref_stats.total_scaffolds %></td>
+                                </tr>
+                            <% } %>
+                            <% if (ref_stats.genome_length) { %>
+                                <tr>
+                                    <td><strong>Genome Length</strong></td>
+                                    <td><%= ref_stats.genome_length %></td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } %>
+        </div>
+
+        <% if (mapping_stats && mapping_stats.length > 0) { %>
+            <div id="section-8" class="section">
+                <h2>5.5. Mapping to reference genome <span class="header-date">Date: <%= report_date %></span></h2>
+                <div class="table-wrapper">
+                    <div class="table-title">Table 5.4: Mapping Statistics</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <% Object.keys(mapping_stats[0]).forEach(function(key) { %>
+                                    <th><%= key %></th>
+                                <% }); %>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% mapping_stats.forEach(function(stat) { %>
+                                <tr>
+                                    <% Object.values(stat).forEach(function(val) { %>
+                                        <td><%= val %></td>
+                                    <% }); %>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        <% } %>
+
+        <div id="section-9" class="section">
+            <h2>5.6. Transcript assembly <span class="header-date">Date: <%= report_date %></span></h2>
+            <% if (assembly_stats && assembly_stats.length > 0) { %>
+                <div class="table-wrapper">
+                    <div class="table-title">Table 5.5: Transcript Assembly Statistics</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <% Object.keys(assembly_stats[0]).forEach(function(key) { %>
+                                    <th><%= key %></th>
+                                <% }); %>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% assembly_stats.forEach(function(stat) { %>
+                                <tr>
+                                    <% Object.values(stat).forEach(function(val) { %>
+                                        <td><%= val %></td>
+                                    <% }); %>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } %>
+
+            <h3>5.7. Comparison of assembled transcripts with reference transcripts</h3>
+            <% if (gffcompare_codes_src) { %>
+                <div class="figure">
+                    <img src="<%= gffcompare_codes_src %>" alt="GFFCompare Codes">
+                    <div class="caption">Figure 5.2: GFFCompare Classification Codes</div>
+                </div>
+            <% } %>
+
+            <h4>5.7.1. Identification of novel isoform transcripts</h4>
+            <% if (isoforms_figure_src) { %>
+                <div class="figure">
+                    <img src="<%= isoforms_figure_src %>" alt="Isoforms">
+                    <div class="caption">Figure 5.3: Novel Isoform Transcripts</div>
+                </div>
+            <% } %>
+        </div>
+
+        <div id="section-10" class="section">
+            <h2>5.8. Differential expression analysis <span class="header-date">Date: <%= report_date %></span></h2>
+
+            <% if (diff_expr_stats && diff_expr_stats.length > 0) { %>
+                <div class="table-wrapper">
+                    <div class="table-title">Table 5.6: Differential Expression Statistics</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <% Object.keys(diff_expr_stats[0]).forEach(function(key) { %>
+                                    <th><%= key %></th>
+                                <% }); %>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% diff_expr_stats.forEach(function(stat) { %>
+                                <tr>
+                                    <% Object.values(stat).forEach(function(val) { %>
+                                        <td><%= val %></td>
+                                    <% }); %>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } %>
+
+            <% if (dge_figures && dge_figures.length > 0) { %>
+                <% dge_figures.forEach(function(fig, figIdx) { %>
+                    <% var plotData = fig.plot_data_json ? JSON.parse(fig.plot_data_json) : null; %>
+
+                    <% if (fig.heatmap_png_src) { %>
+                        <h3>5.8.3. Heatmap for <%= fig.comparison %></h3>
+                        <div class="figure">
+                            <img src="<%= fig.heatmap_png_src %>" alt="Heatmap <%= fig.comparison %>">
+                            <div class="caption">Figure <%= 5.4 + figIdx * 0.1 %>. Heatmap for differentially expressed genes for <%= fig.comparison %></div>
+                        </div>
+                    <% } %>
+
+                    <% if (plotData && plotData.ma && (plotData.ma.up.length > 0 || plotData.ma.down.length > 0 || plotData.ma.ns.length > 0)) { %>
+                        <h3>5.8.1. MA Plot for <%= fig.comparison %></h3>
+                        <div class="figure">
+                            <canvas id="ma-chart-<%= figIdx %>" style="width: 100%; max-width: 800px; height: 500px;"></canvas>
+                            <div class="caption">Figure <%= 5.4 + figIdx * 0.1 + 0.1 %>. MA plot for <%= fig.comparison %></div>
+                        </div>
+                    <% } %>
+
+                    <% if (plotData && plotData.volcano && (plotData.volcano.up.length > 0 || plotData.volcano.down.length > 0 || plotData.volcano.ns.length > 0)) { %>
+                        <h3>5.8.2. Volcano plot for <%= fig.comparison %></h3>
+                        <div class="figure">
+                            <canvas id="volcano-chart-<%= figIdx %>" style="width: 100%; max-width: 800px; height: 500px;"></canvas>
+                            <div class="caption">Figure <%= 5.4 + figIdx * 0.1 + 0.2 %>. Volcano plot for <%= fig.comparison %></div>
+                        </div>
+                    <% } %>
+                <% }); %>
+            <% } %>
+        </div>
+
+        <div id="section-11" class="section">
+            <h2>5.8.4-6. Enrichment Analysis <span class="header-date">Date: <%= report_date %></span></h2>
+
+            <h3>5.8.4. Gene Ontology (GO) analysis for significant DEG</h3>
+            <% if (func_assets && func_assets.go_results_preview && func_assets.go_results_preview.length > 0) { %>
+                <div class="table-wrapper">
+                    <div class="table-title">Table 5.7: Top GO Terms</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <% func_assets.go_results_preview[0].forEach(function(col, colIdx) { %>
+                                    <th><%= col %></th>
+                                <% }); %>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% func_assets.go_results_preview.slice(1, 16).forEach(function(row) { %>
+                                <tr>
+                                    <% row.forEach(function(cell) { %>
+                                        <td><%= cell %></td>
+                                    <% }); %>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } %>
+
+            <% if (typeof pathway_stats !== 'undefined' && pathway_stats && pathway_stats.length > 0) { %>
+            <h3>5.8.5. Pathway analysis for significant DGE</h3>
+            <% if (pathway_stats && pathway_stats.length > 0) { %>
+                <div class="table-wrapper">
+                    <div class="table-title">Table 5.8: Top Enriched Pathways</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <% Object.keys(pathway_stats[0]).forEach(function(key) { %>
+                                    <th><%= key %></th>
+                                </th>
+                                <% }); %>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% pathway_stats.slice(0, 10).forEach(function(stat) { %>
+                                <tr>
+                                    <% Object.values(stat).forEach(function(val) { %>
+                                        <td><%= val %></td>
+                                    <% }); %>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } %>
+
+            <% if (func_assets && func_assets.kegg_pathway_image_src) { %>
+                <div class="figure">
+                    <img src="<%= func_assets.kegg_pathway_image_src %>" alt="KEGG Pathway">
+                    <div class="caption">Figure 5.4: Example Pathway Analysis</div>
+                </div>
+            <% } else if (pathway_ex_figure_src) { %>
+                <div class="figure">
+                    <img src="<%= pathway_ex_figure_src %>" alt="Pathway Example">
+                    <div class="caption">Figure 5.4: Example Pathway Analysis</div>
+                </div>
+            <% } %>
+            <% } %>
+
+            <h3>5.8.6. Over-representation (or enrichment) analysis</h3>
+            <% if (func_assets && func_assets.dotplot_image_src) { %>
+                <div class="figure">
+                    <img src="<%= func_assets.dotplot_image_src %>" alt="Dotplot">
+                    <div class="caption">Figure 5.5: Enrichment Dot Plot</div>
+                </div>
+            <% } %>
+            <% if (func_assets && func_assets.barplot_image_src) { %>
+                <div class="figure">
+                    <img src="<%= func_assets.barplot_image_src %>" alt="Barplot">
+                    <div class="caption">Figure 5.6: Enrichment Bar Plot</div>
+                </div>
+            <% } %>
+            <% if (func_assets && func_assets.enrichment_image_src) { %>
+                <div class="figure">
+                    <img src="<%= func_assets.enrichment_image_src %>" alt="Enrichment">
+                    <div class="caption">Figure 5.7: Enrichment Plot</div>
+                </div>
+            <% } %>
+        </div>
+
+        <div id="section-12" class="section">
+            <h2>6. Deliverables <span class="header-date">Date: <%= report_date %></span></h2>
+            <% if (deliverables_tree) { %>
+                <div class="info-box">
+                    <pre style="font-family: 'Courier New', monospace; font-size: 13px; margin: 0; white-space: pre-wrap; word-wrap: break-word;"><%= deliverables_tree %></pre>
+                </div>
+            <% } %>
+        </div>
+
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+
+        // Mobile TOC toggle
+        const mobileToggle = document.getElementById('mobile-toc-toggle');
+        const toc = document.getElementById('TOC');
+
+        if (mobileToggle && toc) {
+            mobileToggle.addEventListener('click', () => {
+                toc.classList.toggle('open');
+                const icon = mobileToggle.querySelector('[data-lucide]');
+                if (icon) {
+                    icon.setAttribute('data-lucide', toc.classList.contains('open') ? 'x' : 'menu');
+                    if (typeof lucide !== 'undefined') {
+                        lucide.createIcons();
+                    }
+                }
+            });
+        }
+
+        // TOC submenu toggling
+        document.querySelectorAll('.toc-toggle-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const submenu = this.closest('.has-children').querySelector('.toc-submenu');
+                const row = this.closest('.toc-row');
+                if (submenu) {
+                    submenu.classList.toggle('expanded');
+                    this.classList.toggle('rotated');
+                    if (row) {
+                        row.classList.toggle('active-row');
+                    }
+                }
+            });
+        });
+
+        // Active section highlighting
+        const sections = document.querySelectorAll('.section[id]');
+        const tocLinks = document.querySelectorAll('#TOC li a[href^="#"]');
+
+        const observerOptions = {
+            rootMargin: '-20% 0px -70% 0px',
+            threshold: 0
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    tocLinks.forEach(link => {
+                        link.classList.remove('active');
+                        const parentLi = link.closest('li');
+                        if (parentLi) {
+                            const row = parentLi.querySelector('.toc-row');
+                            if (row) {
+                                row.classList.remove('active-row');
+                            }
+                        }
+                    });
+                    const activeLink = document.querySelector(`#TOC li a[href="#${entry.target.id}"]`);
+                    if (activeLink) {
+                        activeLink.classList.add('active');
+                        const parentLi = activeLink.closest('li');
+                        if (parentLi) {
+                            const row = parentLi.querySelector('.toc-row');
+                            const parentSubmenu = parentLi.closest('.toc-submenu');
+                            if (row) {
+                                row.classList.add('active-row');
+                            }
+                            if (parentSubmenu) {
+                                parentSubmenu.classList.add('expanded');
+                                const parentToggle = parentSubmenu.closest('.has-children').querySelector('.toc-toggle-btn');
+                                if (parentToggle) {
+                                    parentToggle.classList.add('rotated');
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }, observerOptions;
+
+        sections.forEach(section => {
+            observer.observe(section);
+        });
+
+        <% if (dge_figures && dge_figures.length > 0) { %>
+            <% dge_figures.forEach(function(fig, figIdx) { %>
+                <% if (fig.plot_data_json) { %>
+                    const plotData_<%= figIdx %> = <%= fig.plot_data_json %>;
+
+                    // MA Plot
+                    if (plotData_<%= figIdx %>.ma && (plotData_<%= figIdx %>.ma.up.length > 0 || plotData_<%= figIdx %>.ma.down.length > 0 || plotData_<%= figIdx %>.ma.ns.length > 0)) {
+                        const maCtx_<%= figIdx %> = document.getElementById('ma-chart-<%= figIdx %>');
+                        if (maCtx_<%= figIdx %>) {
+                            const maChart_<%= figIdx %> = new Chart(maCtx_<%= figIdx %>.getContext('2d'), {
+                                type: 'scatter',
+                                data: {
+                                    datasets: [
+                                        {
+                                            label: 'Up-regulated',
+                                            data: plotData_<%= figIdx %>.ma.up.map(function(p) { return { x: p.x, y: p.y }; }),
+                                            backgroundColor: 'rgba(239, 68, 68, 0.6)',
+                                            pointRadius: 3,
+                                            pointHoverRadius: 6
+                                        },
+                                        {
+                                            label: 'Down-regulated',
+                                            data: plotData_<%= figIdx %>.ma.down.map(function(p) { return { x: p.x, y: p.y }; }),
+                                            backgroundColor: 'rgba(59, 130, 246, 0.6)',
+                                            pointRadius: 3,
+                                            pointHoverRadius: 6
+                                        },
+                                        {
+                                            label: 'Not significant',
+                                            data: plotData_<%= figIdx %>.ma.ns.map(function(p) { return { x: p.x, y: p.y }; }),
+                                            backgroundColor: 'rgba(156, 163, 175, 0.4)',
+                                            pointRadius: 2,
+                                            pointHoverRadius: 4
+                                        }
+                                    ]
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    plugins: {
+                                        legend: {
+                                            position: 'top',
+                                        },
+                                        title: {
+                                            display: true,
+                                            text: 'MA Plot - <%= fig.comparison %>'
+                                        },
+                                        tooltip: {
+                                            callbacks: {
+                                                label: function(context) {
+                                                    const point = plotData_<%= figIdx %>.ma[context.datasetIndex === 0 ? 'up' : context.datasetIndex === 1 ? 'down' : 'ns'][context.dataIndex];
+                                                    return point.label ? [
+                                                        `Gene: ${point.label}`,
+                                                        `x: ${context.parsed.x.toFixed(2)}, y: ${context.parsed.y.toFixed(2)}`
+                                                    ] : `x: ${context.parsed.x.toFixed(2)}, y: ${context.parsed.y.toFixed(2)}`;
+                                                }
+                                            }
+                                        }
+                                    },
+                                    scales: {
+                                        x: {
+                                            title: {
+                                                display: true,
+                                                text: 'Mean Expression (log scale)'
+                                            }
+                                        },
+                                        y: {
+                                            title: {
+                                                display: true,
+                                                text: 'log2 Fold Change'
+                                            }
+                                        }
+                                    }
+                                }
+                            });
+                        }
+                    }
+
+                    // Volcano Plot
+                    if (plotData_<%= figIdx %>.volcano && (plotData_<%= figIdx %>.volcano.up.length > 0 || plotData_<%= figIdx %>.volcano.down.length > 0 || plotData_<%= figIdx %>.volcano.ns.length > 0)) {
+                        const volcanoCtx_<%= figIdx %> = document.getElementById('volcano-chart-<%= figIdx %>');
+                        if (volcanoCtx_<%= figIdx %>) {
+                            const volcanoChart_<%= figIdx %> = new Chart(volcanoCtx_<%= figIdx %>.getContext('2d'), {
+                                type: 'scatter',
+                                data: {
+                                    datasets: [
+                                        {
+                                            label: 'Up-regulated',
+                                            data: plotData_<%= figIdx %>.volcano.up.map(function(p) { return { x: p.x, y: p.y }; }),
+                                            backgroundColor: 'rgba(239, 68, 68, 0.6)',
+                                            pointRadius: 3,
+                                            pointHoverRadius: 6
+                                        },
+                                        {
+                                            label: 'Down-regulated',
+                                            data: plotData_<%= figIdx %>.volcano.down.map(function(p) { return { x: p.x, y: p.y }; }),
+                                            backgroundColor: 'rgba(59, 130, 246, 0.6)',
+                                            pointRadius: 3,
+                                            pointHoverRadius: 6
+                                        },
+                                        {
+                                            label: 'Not significant',
+                                            data: plotData_<%= figIdx %>.volcano.ns.map(function(p) { return { x: p.x, y: p.y }; }),
+                                            backgroundColor: 'rgba(156, 163, 175, 0.4)',
+                                            pointRadius: 2,
+                                            pointHoverRadius: 4
+                                        }
+                                    ]
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    plugins: {
+                                        legend: {
+                                            position: 'top',
+                                        },
+                                        title: {
+                                            display: true,
+                                            text: 'Volcano Plot - <%= fig.comparison %>'
+                                        },
+                                        tooltip: {
+                                            callbacks: {
+                                                label: function(context) {
+                                                    const point = plotData_<%= figIdx %>.volcano[context.datasetIndex === 0 ? 'up' : context.datasetIndex === 1 ? 'down' : 'ns'][context.dataIndex];
+                                                    return point.label ? [
+                                                        `Gene: ${point.label}`,
+                                                        `log2FC: ${context.parsed.x.toFixed(2)}, -log10(pval): ${context.parsed.y.toFixed(2)}`
+                                                    ] : `log2FC: ${context.parsed.x.toFixed(2)}, -log10(pval): ${context.parsed.y.toFixed(2)}`;
+                                                }
+                                            }
+                                        }
+                                    },
+                                    scales: {
+                                        x: {
+                                            title: {
+                                                display: true,
+                                                text: 'log2 Fold Change'
+                                            }
+                                        },
+                                        y: {
+                                            title: {
+                                                display: true,
+                                                text: '-log10(P-value)'
+                                            }
+                                        }
+                                    }
+                                }
+                            });
+                        }
+                    }
+                <% } %>
+            <% }); %>
+        <% } %>
+    </script>
+</body>
+</html>

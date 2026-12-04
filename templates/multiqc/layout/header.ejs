@@ -1,0 +1,17 @@
+<header class="mqc-header" style="position:sticky;top:0;z-index:1030;background:var(--mqc-header-bg);border-bottom:1px solid var(--mqc-header-border);padding:0.5rem 2rem;display:flex;align-items:center;justify-content:space-between;">
+  <div style="display:flex;align-items:center;gap:0.75rem;">
+    <span style="font-weight:700;font-size:1.05rem;color:var(--mqc-header-fg);">
+      <i class="fa-solid fa-dna me-1" style="color:var(--mqc-accent);"></i>
+      <%= (typeof projectId !== 'undefined' ? projectId : '') || 'NGS Report' %>
+    </span>
+    <% if (typeof sampleCount !== 'undefined' && sampleCount) { %>
+      <span class="mqc-badge mqc-badge-pass" style="font-size:0.72rem;"><%= sampleCount %> samples</span>
+    <% } %>
+  </div>
+  <div style="display:flex;align-items:center;gap:0.5rem;">
+    <button id="mqc-theme-toggle" class="mqc-btn" title="Toggle light/dark mode">
+      <i class="fa-solid fa-circle-half-stroke"></i>
+      <span>Theme</span>
+    </button>
+  </div>
+</header>

@@ -1,0 +1,32 @@
+<%
+  function isPlaceholderSrc(src) {
+    if (!src) return true;
+    const lower = String(src).toLowerCase();
+    return lower.includes('workflow.png') || lower.includes('workflow.svg');
+  }
+%>
+<%- include('../../components/mqc-card', {
+  id: 'sec-rarefaction',
+  title: 'Rarefaction Plot',
+  icon: 'chart-line',
+  body: `
+    <p style="font-size:0.87rem;color:var(--mqc-muted);">
+      Rarefaction curves show the number of species as a function of samples, evaluating whether sequencing depth is sufficient for community description. Data Deliverables for the same are provided entitled &ldquo;09_Rarefaction_curve&rdquo;.
+    </p>
+
+    ${typeof metagenome_rarefaction_src !== 'undefined' && metagenome_rarefaction_src && !isPlaceholderSrc(metagenome_rarefaction_src) ?
+      '<div class="mqc-figure">' + include('../../components/mqc-image', {
+        src: metagenome_rarefaction_src, alt: 'Rarefaction plot', caption: 'Figure 6: Rarefaction plot'
+      }) + '</div>' :
+      (typeof metagenome_rarefaction_html_src !== 'undefined' && metagenome_rarefaction_html_src ?
+        '<div class="mqc-iframe-wrap"><iframe src="' + metagenome_rarefaction_html_src + '" style="height:700px;width:100%;border:none;"></iframe></div>' :
+        '<p class="mqc-empty">No rarefaction plot available.</p>')}
+
+    ${typeof metagenome_rarefaction_html_src !== 'undefined' && metagenome_rarefaction_html_src ?
+      '<div style="text-align:right;margin-top:0.5rem;">' +
+        '<a href="' + metagenome_rarefaction_html_src + '" target="_blank" class="mqc-btn" style="text-decoration:none;">' +
+          '<i class="fa-solid fa-arrow-up-right-from-square"></i> Open Interactive Rarefaction Plot (HTML)' +
+        '</a>' +
+      '</div>' : ''}
+  `
+}) %>

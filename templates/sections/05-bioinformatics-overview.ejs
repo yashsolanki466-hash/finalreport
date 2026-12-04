@@ -1,0 +1,377 @@
+                <div id="section-5" class="section">
+                    <h2>5. Bioinformatics Analysis <span class="header-date">Date: <%= report_date %></span></h2>
+                    <p><%= static_snippets.bioinformatics?.analysis_intro || ' Bioinformatics analysis includes read filtering, mapping, assembly, differential expression, and functional annotation.' %></p>
+
+                                <% if (workflow_figure_src) { %>
+                                    <div class="figure">
+                                        <div class="workflow-container" style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 30px; max-width: 800px; margin: 30px auto; text-align: left; box-shadow: 0 4px 20px rgba(0,0,0,0.03); overflow: visible;">
+                                            <svg viewBox="0 0 800 930" style="width: 100%; height: auto; font-family: 'Inter', system-ui, -apple-system, sans-serif; overflow: visible;">
+                                                <defs>
+                                                    <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                                        <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#cbd5e1" stroke="none" />
+                                                    </marker>
+                                                    
+                                                    <marker id="arrow-highlight" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                                        <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#3b82f6" stroke="none" />
+                                                    </marker>
+                                                    
+                                                    <filter id="node-shadow" x="-10%" y="-10%" width="120%" height="120%">
+                                                        <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.04" />
+                                                    </filter>
+                                                    
+                                                    <filter id="node-shadow-hover" x="-20%" y="-20%" width="140%" height="140%">
+                                                        <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0f172a" flood-opacity="0.08" />
+                                                    </filter>
+
+                                                    <style>
+                                                        .wf-node {
+                                                            cursor: pointer;
+                                                            transform-box: fill-box;
+                                                            transform-origin: center;
+                                                            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), filter 0.25s ease;
+                                                        }
+                                                        .wf-node:hover {
+                                                            transform: translateY(-3px);
+                                                            filter: url(#node-shadow-hover);
+                                                        }
+                                                        .wf-node rect.bg-rect {
+                                                            transition: fill 0.2s, stroke 0.2s, stroke-width 0.2s;
+                                                        }
+                                                        .wf-node:hover rect.bg-rect {
+                                                            stroke-width: 1.5px !important;
+                                                        }
+                                                        .wf-input:hover rect.bg-rect {
+                                                            stroke: #22c55e !important;
+                                                        }
+                                                        .wf-process:hover rect.bg-rect {
+                                                            stroke: #3b82f6 !important;
+                                                        }
+                                                        .wf-output:hover rect.bg-rect {
+                                                            stroke: #f97316 !important;
+                                                        }
+                                                        .conn-path {
+                                                            fill: none;
+                                                            stroke: #cbd5e1;
+                                                            stroke-width: 2px;
+                                                            transition: stroke 0.3s ease, stroke-width 0.3s ease;
+                                                        }
+                                                        .conn-path.highlighted {
+                                                            stroke: #3b82f6 !important;
+                                                            stroke-width: 3px !important;
+                                                            stroke-dasharray: 8 8;
+                                                            animation: flowAnimation 0.8s linear infinite;
+                                                            filter: drop-shadow(0 0 3px rgba(59, 130, 246, 0.4));
+                                                        }
+                                                        @keyframes flowAnimation {
+                                                            from { stroke-dashoffset: 16; }
+                                                            to { stroke-dashoffset: 0; }
+                                                        }
+                                                    </style>
+                                                </defs>
+
+                                                <!-- Connector Lines -->
+                                                <g fill="none" marker-end="url(#arrow)">
+                                                    <path d="M 130 65 L 130 75 L 350 75" class="conn-path" data-from="n-ref-genome" data-to="n-star" />
+                                                    <path d="M 570 65 L 570 75 L 350 75" class="conn-path" data-from="n-reads" data-to="n-star" />
+                                                    <path d="M 350 75 L 350 90" class="conn-path" data-from="n-ref-genome" data-to="n-star" />
+                                                    <path d="M 440 112.5 L 480 112.5" class="conn-path" data-from="n-star" data-to="n-align" />
+                                                    <path d="M 350 135 L 350 160" class="conn-path" data-from="n-star" data-to="n-stringtie-1" />
+                                                    <path d="M 220 182.5 L 260 182.5" class="conn-path" data-from="n-ref-annot" data-to="n-stringtie-1" />
+                                                    <path d="M 440 182.5 L 480 182.5" class="conn-path" data-from="n-stringtie-1" data-to="n-assm-trans" />
+                                                    <path d="M 350 205 L 350 230" class="conn-path" data-from="n-stringtie-1" data-to="n-merge" />
+                                                    <path d="M 130 205 L 130 252.5 L 260 252.5" class="conn-path" data-from="n-ref-annot" data-to="n-merge" />
+                                                    <path d="M 440 252.5 L 480 252.5" class="conn-path" data-from="n-merge" data-to="n-merged-trans" />
+                                                    <path d="M 570 275 L 570 292.5 L 350 292.5 L 350 310" class="conn-path" data-from="n-merge" data-to="n-gff" />
+                                                    <path d="M 570 292.5 L 570 310" class="conn-path" data-from="n-merge" data-to="n-stringtie-indiv" />
+                                                    <path d="M 260 332.5 L 220 332.5" class="conn-path" data-from="n-gff" data-to="n-trans-status" />
+                                                    <path d="M 570 355 L 570 380" class="conn-path" data-from="n-stringtie-indiv" data-to="n-indiv-assm" />
+                                                    <path d="M 570 425 L 570 450" class="conn-path" data-from="n-indiv-assm" data-to="n-prep" />
+                                                    <path d="M 570 495 L 570 520" class="conn-path" data-from="n-prep" data-to="n-edger" />
+                                                    <path d="M 570 565 L 570 590" class="conn-path" data-from="n-edger" data-to="n-degs" />
+                                                    
+                                                    <!-- DEGs split to Annotation Tools -->
+                                                    <path d="M 570 635 L 570 655 L 440 655 L 440 675" class="conn-path" data-from="n-degs" data-to="n-blast" />
+                                                    <path d="M 570 655 L 700 655 L 700 675" class="conn-path" data-from="n-degs" data-to="n-kegg" />
+                                                    
+                                                    <path d="M 440 720 L 440 745" class="conn-path" data-from="n-blast" data-to="n-go" />
+                                                    <path d="M 700 720 L 700 745" class="conn-path" data-from="n-kegg" data-to="n-kegg-path" />
+                                                </g>
+
+                                                <!-- Nodes -->
+                                                <!-- Green: Reference Inputs -->
+                                                <g stroke="none" fill="none">
+                                                    <!-- Reference Genome -->
+                                                    <g class="wf-node wf-input" filter="url(#node-shadow)" data-id="n-ref-genome">
+                                                        <rect x="40" y="20" width="180" height="45" rx="6" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1" class="bg-rect" />
+                                                        <path d="M 40 26 A 6 6 0 0 1 46 20 L 46 65 A 6 6 0 0 1 40 59 Z" fill="#22c55e" />
+                                                        <text x="133" y="42.5" fill="#15803d" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="600" stroke="none">Reference Genome</text>
+                                                    </g>
+
+                                                    <!-- All samples RNASeq clean reads -->
+                                                    <g class="wf-node wf-input" filter="url(#node-shadow)" data-id="n-reads">
+                                                        <rect x="480" y="20" width="180" height="45" rx="6" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1" class="bg-rect" />
+                                                        <path d="M 480 26 A 6 6 0 0 1 486 20 L 486 65 A 6 6 0 0 1 480 59 Z" fill="#22c55e" />
+                                                        <text x="573" y="36.5" fill="#15803d" text-anchor="middle" font-size="11.5" font-weight="600" stroke="none">
+                                                            <tspan x="573" dy="0">All samples</tspan>
+                                                            <tspan x="573" dy="13">RNASeq clean reads</tspan>
+                                                        </text>
+                                                    </g>
+
+                                                    <!-- Reference Genome Annotation -->
+                                                    <g class="wf-node wf-input" filter="url(#node-shadow)" data-id="n-ref-annot">
+                                                        <rect x="40" y="160" width="180" height="45" rx="6" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1" class="bg-rect" />
+                                                        <path d="M 40 166 A 6 6 0 0 1 46 160 L 46 205 A 6 6 0 0 1 40 199 Z" fill="#22c55e" />
+                                                        <text x="133" y="176.5" fill="#15803d" text-anchor="middle" font-size="11.5" font-weight="600" stroke="none">
+                                                            <tspan x="133" dy="0">Reference Genome</tspan>
+                                                            <tspan x="133" dy="13">Annotation</tspan>
+                                                        </text>
+                                                    </g>
+                                                </g>
+
+                                                <!-- Blue: Tools / Processes -->
+                                                <g stroke="none" fill="none">
+                                                    <!-- STAR -->
+                                                    <g class="wf-node wf-process" filter="url(#node-shadow)" data-id="n-star">
+                                                        <rect x="260" y="90" width="180" height="45" rx="6" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1" class="bg-rect" />
+                                                        <path d="M 260 96 A 6 6 0 0 1 266 90 L 266 135 A 6 6 0 0 1 260 129 Z" fill="#3b82f6" />
+                                                        <text x="353" y="112.5" fill="#1d4ed8" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700" stroke="none">STAR</text>
+                                                    </g>
+
+                                                    <!-- Stringtie -->
+                                                    <g class="wf-node wf-process" filter="url(#node-shadow)" data-id="n-stringtie-1">
+                                                        <rect x="260" y="160" width="180" height="45" rx="6" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1" class="bg-rect" />
+                                                        <path d="M 260 166 A 6 6 0 0 1 266 160 L 266 205 A 6 6 0 0 1 260 199 Z" fill="#3b82f6" />
+                                                        <text x="353" y="182.5" fill="#1d4ed8" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700" stroke="none">Stringtie</text>
+                                                    </g>
+
+                                                    <!-- Stringtie-Merge -->
+                                                    <g class="wf-node wf-process" filter="url(#node-shadow)" data-id="n-merge">
+                                                        <rect x="260" y="230" width="180" height="45" rx="6" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1" class="bg-rect" />
+                                                        <path d="M 260 236 A 6 6 0 0 1 266 230 L 266 275 A 6 6 0 0 1 260 269 Z" fill="#3b82f6" />
+                                                        <text x="353" y="252.5" fill="#1d4ed8" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700" stroke="none">Stringtie-Merge</text>
+                                                    </g>
+
+                                                    <!-- gff-compare -->
+                                                    <g class="wf-node wf-process" filter="url(#node-shadow)" data-id="n-gff">
+                                                        <rect x="260" y="310" width="180" height="45" rx="6" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1" class="bg-rect" />
+                                                        <path d="M 260 316 A 6 6 0 0 1 266 310 L 266 355 A 6 6 0 0 1 260 349 Z" fill="#3b82f6" />
+                                                        <text x="353" y="332.5" fill="#1d4ed8" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700" stroke="none">gff-compare</text>
+                                                    </g>
+
+                                                    <!-- Stringtie (Individual sample assembly) -->
+                                                    <g class="wf-node wf-process" filter="url(#node-shadow)" data-id="n-stringtie-indiv">
+                                                        <rect x="480" y="310" width="180" height="45" rx="6" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1" class="bg-rect" />
+                                                        <path d="M 480 316 A 6 6 0 0 1 486 310 L 486 355 A 6 6 0 0 1 480 349 Z" fill="#3b82f6" />
+                                                        <text x="573" y="326.5" fill="#1d4ed8" text-anchor="middle" font-size="11" font-weight="700" stroke="none">
+                                                            <tspan x="573" dy="0">Stringtie</tspan>
+                                                            <tspan x="573" dy="13" font-size="9.5" font-weight="500">(Individual sample assembly)</tspan>
+                                                        </text>
+                                                    </g>
+
+                                                    <!-- Individual sample assembly -->
+                                                    <g class="wf-node wf-process" filter="url(#node-shadow)" data-id="n-indiv-assm">
+                                                        <rect x="480" y="380" width="180" height="45" rx="6" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1" class="bg-rect" />
+                                                        <path d="M 480 386 A 6 6 0 0 1 486 380 L 486 425 A 6 6 0 0 1 480 419 Z" fill="#3b82f6" />
+                                                        <text x="573" y="396.5" fill="#1d4ed8" text-anchor="middle" font-size="11.5" font-weight="700" stroke="none">
+                                                            <tspan x="573" dy="0">Individual sample</tspan>
+                                                            <tspan x="573" dy="13">assembly</tspan>
+                                                        </text>
+                                                    </g>
+
+                                                    <!-- prepDE.py -->
+                                                    <g class="wf-node wf-process" filter="url(#node-shadow)" data-id="n-prep">
+                                                        <rect x="480" y="450" width="180" height="45" rx="6" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1" class="bg-rect" />
+                                                        <path d="M 480 456 A 6 6 0 0 1 486 450 L 486 495 A 6 6 0 0 1 480 489 Z" fill="#3b82f6" />
+                                                        <text x="573" y="472.5" fill="#1d4ed8" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700" stroke="none">prepDE.py</text>
+                                                    </g>
+
+                                                    <!-- DGE Method -->
+                                                    <g class="wf-node wf-process" filter="url(#node-shadow)" data-id="n-edger">
+                                                        <rect x="480" y="520" width="180" height="45" rx="6" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1" class="bg-rect" />
+                                                        <path d="M 480 526 A 6 6 0 0 1 486 520 L 486 565 A 6 6 0 0 1 480 559 Z" fill="#3b82f6" />
+                                                        <text x="573" y="542.5" fill="#1d4ed8" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700" stroke="none"><%= dgeMethod %></text>
+                                                    </g>
+
+                                                    <!-- Blast2GO -->
+                                                    <g class="wf-node wf-process" filter="url(#node-shadow)" data-id="n-blast">
+                                                        <rect x="350" y="675" width="180" height="45" rx="6" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1" class="bg-rect" />
+                                                        <path d="M 350 681 A 6 6 0 0 1 356 675 L 356 720 A 6 6 0 0 1 350 714 Z" fill="#3b82f6" />
+                                                        <text x="443" y="697.5" fill="#1d4ed8" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700" stroke="none">Blast2GO</text>
+                                                    </g>
+
+                                                    <!-- KEGG KAAS server -->
+                                                    <g class="wf-node wf-process" filter="url(#node-shadow)" data-id="n-kegg">
+                                                        <rect x="610" y="675" width="180" height="45" rx="6" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1" class="bg-rect" />
+                                                        <path d="M 610 681 A 6 6 0 0 1 616 675 L 616 720 A 6 6 0 0 1 610 714 Z" fill="#3b82f6" />
+                                                        <text x="703" y="697.5" fill="#1d4ed8" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700" stroke="none">KEGG KAAS server</text>
+                                                    </g>
+                                                </g>
+
+                                                <!-- Orange: Outputs / Results -->
+                                                <g stroke="none" fill="none">
+                                                    <!-- Reads Alignment -->
+                                                    <g class="wf-node wf-output" filter="url(#node-shadow)" data-id="n-align">
+                                                        <rect x="480" y="90" width="180" height="45" rx="6" fill="#fff7ed" stroke="#fed7aa" stroke-width="1" class="bg-rect" />
+                                                        <path d="M 480 96 A 6 6 0 0 1 486 90 L 486 135 A 6 6 0 0 1 480 129 Z" fill="#f97316" />
+                                                        <text x="573" y="112.5" fill="#c2410c" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="600" stroke="none">Reads Alignment</text>
+                                                    </g>
+
+                                                    <!-- Assembled Transcripts -->
+                                                    <g class="wf-node wf-output" filter="url(#node-shadow)" data-id="n-assm-trans">
+                                                        <rect x="480" y="160" width="180" height="45" rx="6" fill="#fff7ed" stroke="#fed7aa" stroke-width="1" class="bg-rect" />
+                                                        <path d="M 480 166 A 6 6 0 0 1 486 160 L 486 205 A 6 6 0 0 1 480 199 Z" fill="#f97316" />
+                                                        <text x="573" y="182.5" fill="#c2410c" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="600" stroke="none">Assembled Transcripts</text>
+                                                    </g>
+
+                                                    <!-- Merged Transcripts -->
+                                                    <g class="wf-node wf-output" filter="url(#node-shadow)" data-id="n-merged-trans">
+                                                        <rect x="480" y="230" width="180" height="45" rx="6" fill="#fff7ed" stroke="#fed7aa" stroke-width="1" class="bg-rect" />
+                                                        <path d="M 480 236 A 6 6 0 0 1 486 230 L 486 275 A 6 6 0 0 1 480 269 Z" fill="#f97316" />
+                                                        <text x="573" y="252.5" fill="#c2410c" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="600" stroke="none">Merged Transcripts</text>
+                                                    </g>
+
+                                                    <!-- Transcripts status compared to reference genome -->
+                                                    <g class="wf-node wf-output" filter="url(#node-shadow)" data-id="n-trans-status">
+                                                        <rect x="40" y="310" width="180" height="45" rx="6" fill="#fff7ed" stroke="#fed7aa" stroke-width="1" class="bg-rect" />
+                                                        <path d="M 40 316 A 6 6 0 0 1 46 310 L 46 355 A 6 6 0 0 1 40 349 Z" fill="#f97316" />
+                                                        <text x="133" y="323" fill="#c2410c" text-anchor="middle" font-size="11" font-weight="600" stroke="none">
+                                                            <tspan x="133" dy="0">Transcripts status</tspan>
+                                                            <tspan x="133" dy="12">compared to</tspan>
+                                                            <tspan x="133" dy="12">reference genome</tspan>
+                                                        </text>
+                                                    </g>
+
+                                                    <!-- Significant Differentially expressed genes -->
+                                                    <g class="wf-node wf-output" filter="url(#node-shadow)" data-id="n-degs">
+                                                        <rect x="480" y="590" width="180" height="45" rx="6" fill="#fff7ed" stroke="#fed7aa" stroke-width="1" class="bg-rect" />
+                                                        <path d="M 480 596 A 6 6 0 0 1 486 590 L 486 635 A 6 6 0 0 1 480 629 Z" fill="#f97316" />
+                                                        <text x="573" y="603" fill="#c2410c" text-anchor="middle" font-size="10.5" font-weight="600" stroke="none">
+                                                            <tspan x="573" dy="0">Significant</tspan>
+                                                            <tspan x="573" dy="12">Differentially</tspan>
+                                                            <tspan x="573" dy="12">expressed genes</tspan>
+                                                        </text>
+                                                    </g>
+
+                                                    <!-- GO analysis -->
+                                                    <g class="wf-node wf-output" filter="url(#node-shadow)" data-id="n-blast">
+                                                        <rect x="350" y="745" width="180" height="45" rx="6" fill="#fff7ed" stroke="#fed7aa" stroke-width="1" class="bg-rect" />
+                                                        <path d="M 350 751 A 6 6 0 0 1 356 745 L 356 790 A 6 6 0 0 1 350 784 Z" fill="#f97316" />
+                                                        <text x="443" y="767.5" fill="#c2410c" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="600" stroke="none">GO analysis</text>
+                                                    </g>
+
+                                                    <!-- KEGG pathways -->
+                                                    <g class="wf-node wf-output" filter="url(#node-shadow)" data-id="n-kegg">
+                                                        <rect x="610" y="745" width="180" height="45" rx="6" fill="#fff7ed" stroke="#fed7aa" stroke-width="1" class="bg-rect" />
+                                                        <path d="M 610 751 A 6 6 0 0 1 616 745 L 616 790 A 6 6 0 0 1 610 784 Z" fill="#f97316" />
+                                                        <text x="703" y="767.5" fill="#c2410c" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="600" stroke="none">KEGG pathways</text>
+                                                    </g>
+                                                </g>
+                                            </svg>
+                                        </div>
+                                        <p class="caption">Figure 5.1: Bioinformatics Analysis Workflow</p>
+                                    </div>
+                                    
+                                    <script>
+                                        document.addEventListener("DOMContentLoaded", () => {
+                                            const nodes = document.querySelectorAll('.wf-node');
+                                            const paths = document.querySelectorAll('.conn-path');
+                                            nodes.forEach(node => {
+                                                node.addEventListener('mouseenter', () => {
+                                                    const nodeId = node.getAttribute('data-id');
+                                                    paths.forEach(path => {
+                                                        if (path.getAttribute('data-from') === nodeId || path.getAttribute('data-to') === nodeId) {
+                                                            path.classList.add('highlighted');
+                                                            path.setAttribute("marker-end", "url(#arrow-highlight)");
+                                                        }
+                                                    });
+                                                });
+                                                node.addEventListener('mouseleave', () => {
+                                                    paths.forEach(path => {
+                                                        path.classList.remove('highlighted');
+                                                        path.setAttribute("marker-end", "url(#arrow)");
+                                                    });
+                                                });
+                                            });
+                                        });
+                                    </script>
+                                    <% } %>
+
+                    <h3 id="section-5-1">5.1. Bioinformatics Workflow</h3>
+                                        <p>
+                                            <%= static_snippets.bioinformatics?.workflow_narrative
+                                                || 'Workflow overview: Raw data was filtered to remove adapters and low-quality bases. Clean reads thus produced were used for analysis.'
+                                                %>
+                                        </p>
+
+                                        <h3 id="section-5-2">5.2. Detail of Software used for analysis</h3>
+                                        <div class="table-wrapper">
+                                            <div class="table-title">Table 5.2.1: Software Stack</div>
+                                            <table>
+                                                <thead>
+                                                    <tr>
+                                                        <th>Software</th>
+                                                        <th>Version</th>
+                                                        <th>Application</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <% const wfRows=static_snippets.workflow?.software_table?.rows ||
+                                                        []; %>
+                                                        <% if (wfRows && wfRows.length> 0) { %>
+                                                            <% wfRows.forEach(function(r) { %>
+                                                                <tr>
+                                                                    <td>
+                                                                        <%= r[0] %>
+                                                                    </td>
+                                                                    <td>
+                                                                        <%= r[1] %>
+                                                                    </td>
+                                                                    <td>
+                                                                        <%= r[2] %>
+                                                                    </td>
+                                                                </tr>
+                                                                <% }); %>
+                                                                    <% } else { %>
+                                                                        <tr>
+                                                                            <td>Trim Galore</td>
+                                                                            <td>0.6.4</td>
+                                                                            <td>Adapter and low-quality data removal
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td>STAR</td>
+                                                                            <td>2.7.10</td>
+                                                                            <td>Mapping of reads to reference genome
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td>Stringtie</td>
+                                                                            <td>2.2.1</td>
+                                                                            <td>Reference based assembly</td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td>gffcompare</td>
+                                                                            <td>0.12.6</td>
+                                                                            <td>Comparing reference genome gff with
+                                                                                merged gff file generated from stringtie
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td>Blastx</td>
+                                                                            <td>2.30.0+</td>
+                                                                            <td>Similarity search against NCBI NR
+                                                                                database</td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><%= dgeMethod %></td>
+                                                                            <td><%= dgeMethod === 'edgeR' ? '3.6.2' : '1.34.0' %></td>
+                                                                            <td>Differential expression analysis and its
+                                                                                visualization</td>
+                                                                        </tr>
+                                                                        <% } %>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                </div>
+
+                <!-- Section 6 -->

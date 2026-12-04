@@ -1,0 +1,40 @@
+<% if (typeof src !== 'undefined' && src) { %>
+<div class="mqc-plot-wrapper">
+  <%- include('../components/mqc-image', { src: src, alt: 'Heatmap', caption: caption || 'Expression Heatmap', width: 700 }) %>
+</div>
+<% } else if (typeof matrix !== 'undefined' && matrix && matrix.rows && matrix.rows.length > 0) { %>
+<div class="mqc-plot-wrapper">
+  <canvas id="heatmap-<%= chartId %>" height="300"></canvas>
+</div>
+<script>
+(function() {
+  var matrix = <%= JSON.stringify(matrix) %>;
+  var ctx = document.getElementById('heatmap-<%= chartId %>');
+  if (!ctx) return;
+  // Use a horizontal bar chart as heatmap approximation
+  var labels = matrix.rows.map(function(r) { return r[0] || ''; });
+  var values = matrix.rows.map(function(r) { return parseFloat(r[1]) || 0; });
+  var colors = values.map(function(v) {
+    var max = Math.max.apply(null, values);
+    var intensity = max > 0 ? v / max : 0;
+    return 'rgba(13,110,253,' + (0.2 + intensity * 0.8) + ')';
+  });
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{ label: 'Abundance', data: values, backgroundColor: colors }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { x: { title: { display: true, text: 'Relative Abundance (%)' } } }
+    }
+  });
+})();
+</script>
+<% } else { %>
+  <p class="mqc-empty">No heatmap data available.</p>
+<% } %>

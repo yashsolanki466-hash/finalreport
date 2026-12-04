@@ -1,0 +1,76 @@
+<%
+  /**
+   * REFACTORED WGS Report Template
+   */
+
+  locals.is_wgs = true;
+
+  // Safe global context exposure
+  let figCounter = 1; 
+  let tableCounter = 1;
+  locals.figCounter = figCounter;
+  locals.tableCounter = tableCounter;
+
+  if (typeof samples !== 'undefined' && Array.isArray(samples)) {
+    samples = samples.map(s => (typeof s === 'string') ? { id: s, name: s } : s);
+    locals.samples = samples;
+  }
+%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Unigenome <%= typeof project_id !== 'undefined' ? project_id : '' %></title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        <%- include('files/styles/_variables.css') %>
+        <%- include('files/styles/_base.css') %>
+        <%- include('files/styles/_layout.css') %>
+        <%- include('files/styles/_components.css') %>
+        <%- include('files/styles/_utilities.css') %>
+        <%- include('files/styles/_responsive.css') %>
+        <%- include('files/styles/_print.css') %>
+        <%- include('files/styles/_toc-navigation.css') %>
+    </style>
+</head>
+<body>
+    <%- include('files/layout/wgs-sidebar-toc.ejs') %>
+
+    <!-- Main Content Container -->
+    <div class="main-container">
+        <!-- Cover Page -->
+        <%- include('files/layout/cover.ejs') %>
+
+        <!-- Inline Table of Contents -->
+        <%- include('files/layout/wgs-inline-toc.ejs') %>
+
+        <!-- Sections 1-6 -->
+        <%- include('files/sections/01-06-wgs-basics.ejs') %>
+        
+        <!-- Section 7 -->
+        <%- include('files/sections/07-wgs-bioinformatics.ejs') %>
+    </div>
+    
+    <!-- Scripts -->
+    <script>
+        <%- include('files/js/dom-utils.js') %>
+        <%- include('files/js/toc-navigation.js') %>
+        <%- include('files/js/scroll-utils.js') %>
+        
+        // Initialize all interactive features
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof initTOC === 'function') initTOC();
+            if (typeof initScrollSpy === 'function') initScrollSpy();
+            if (typeof initScrollProgress === 'function') initScrollProgress();
+        });
+    </script>
+</body>
+</html>

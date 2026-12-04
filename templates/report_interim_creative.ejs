@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interim Report - NGS-<%= typeof project_id !== 'undefined' ? project_id : (typeof ngsId !== 'undefined' ? ngsId : '') %></title>
+    <style>
+        :root {
+            --brand-orange: #E06D1B;
+            --brand-navy: #1B365D;
+            --brand-blue: #2B579A;
+            --border-blue: #2B579A;
+            --text-dark: #1F2937;
+            --text-muted: #64748B;
+            --fail-red: #DC2626;
+            --pass-green: #15803D;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        body {
+            font-family: 'Calibri', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: var(--text-dark);
+            background-color: #F1F5F9;
+            margin: 0;
+            padding: 24px 0;
+            line-height: 1.45;
+            font-size: 11pt;
+        }
+
+        .page {
+            width: 210mm;
+            min-height: 297mm;
+            max-height: 297mm;
+            margin: 0 auto 24px auto;
+            padding: 13mm 18mm 12mm 18mm;
+            background: #FFFFFF;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            page-break-after: always;
+            page-break-inside: avoid;
+            overflow: hidden;
+        }
+
+        .page:last-child {
+            page-break-after: auto;
+        }
+
+        /* Top-left orange vertical brand accent matching reference PDFs */
+        .left-orange-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 22px;
+            height: 104px;
+            background-color: var(--brand-orange);
+        }
+
+        /* Header Layout */
+        .header-container {
+            width: 100%;
+            margin-bottom: 8px;
+            padding-bottom: 4px;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .header-logo {
+            max-height: 38px;
+            max-width: 210px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .header-address {
+            text-align: center;
+            font-size: 8.5pt;
+            color: #2D3748;
+            line-height: 1.35;
+            border-bottom: 1.5px solid #CBD5E1;
+            padding-bottom: 5px;
+        }
+
+        .header-address strong {
+            color: #111111;
+        }
+
+        /* Titles */
+        .report-title {
+            text-align: center;
+            font-size: 15.5pt;
+            font-weight: bold;
+            color: var(--brand-navy);
+            text-decoration: underline;
+            margin: 10px 0 8px 0;
+            text-underline-offset: 4px;
+            letter-spacing: -0.01em;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 13pt;
+            font-weight: bold;
+            color: var(--brand-navy);
+            text-decoration: underline;
+            margin: 10px 0 6px 0;
+            text-underline-offset: 3px;
+        }
+
+        .section-heading-left {
+            font-size: 11pt;
+            font-weight: bold;
+            color: var(--brand-navy);
+            margin: 8px 0 4px 0;
+        }
+
+        /* Tables */
+        table.qc-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1.5px solid var(--border-blue);
+            font-size: 10pt;
+            margin: 5px 0 10px 0;
+        }
+
+        table.qc-table th {
+            background-color: var(--brand-navy);
+            color: #FFFFFF;
+            padding: 6px 9px;
+            text-align: left;
+            font-weight: 700;
+            border: 1.5px solid var(--border-blue);
+        }
+
+        table.qc-table th.center {
+            text-align: center;
+        }
+
+        table.qc-table td {
+            border: 1.5px solid var(--border-blue);
+            padding: 5px 9px;
+            color: #111111;
+            vertical-align: middle;
+        }
+
+        table.qc-table td.center {
+            text-align: center;
+        }
+
+        table.qc-table td.bold {
+            font-weight: bold;
+        }
+
+        table.qc-table td.fail-row,
+        table.qc-table tr.fail-row td {
+            color: var(--fail-red) !important;
+            font-weight: bold;
+        }
+
+        table.qc-table td.pass-row {
+            color: var(--pass-green);
+            font-weight: bold;
+        }
+
+        /* Callout Boxes (Methods & Conclusions) */
+        .qc-box {
+            border: 1.5px solid var(--border-blue);
+            padding: 8px 14px;
+            margin-bottom: 8px;
+            background: #FFFFFF;
+            font-size: 10.5pt;
+            line-height: 1.45;
+        }
+
+        .qc-box p {
+            margin: 0;
+            color: #1F2937;
+        }
+
+        .qc-box ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .qc-box ul li {
+            margin: 3px 0;
+            color: #1F2937;
+        }
+
+        /* Gel and Lanes Container */
+        .gel-results-container {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            margin: 6px 0 10px 0;
+        }
+
+        .gel-image-col {
+            flex: 0 0 46%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .gel-image-col img {
+            max-height: 220px;
+            max-width: 100%;
+            border: 1px solid #CBD5E1;
+            object-fit: contain;
+            background: #000000;
+        }
+
+        .gel-caption {
+            font-size: 9.5pt;
+            text-align: center;
+            margin-top: 6px;
+            color: #333333;
+            font-weight: 500;
+            font-style: italic;
+        }
+
+        .gel-lane-col {
+            flex: 1;
+        }
+
+        /* TapeStation container */
+        .tapestation-container {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            align-items: center;
+            margin: 6px 0 10px 0;
+        }
+
+        .tapestation-card {
+            flex: 1;
+            max-width: 48%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 1px solid #CBD5E1;
+            padding: 6px;
+            background: #FAFAFA;
+        }
+
+        .tapestation-card img {
+            max-height: 200px;
+            max-width: 100%;
+            object-fit: contain;
+        }
+
+        /* General Note */
+        .general-note {
+            font-size: 9.5pt;
+            line-height: 1.4;
+            color: #1F2937;
+            margin-top: 10px;
+        }
+
+        .end-report-banner {
+            text-align: center;
+            font-weight: bold;
+            font-size: 10.5pt;
+            color: #333333;
+            margin: 12px 0 8px 0;
+            letter-spacing: 1.5px;
+        }
+
+        /* Footer */
+        .page-footer {
+            margin-top: auto;
+            border-top: 1px solid #CBD5E1;
+            padding-top: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 10pt;
+        }
+
+        .footer-confidential {
+            flex: 1;
+            text-align: center;
+            font-weight: bold;
+            color: var(--brand-navy);
+        }
+
+        .footer-page-num {
+            color: #64748B;
+            font-weight: 500;
+        }
+
+        /* Floating action button for interactive web browser */
+        .fab-actions {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 9999;
+        }
+
+        .fab-btn {
+            padding: 10px 18px;
+            border-radius: 30px;
+            background: var(--brand-navy);
+            color: #FFFFFF;
+            font-weight: bold;
+            font-size: 12px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .fab-btn:hover {
+            background: var(--brand-orange);
+            transform: translateY(-2px);
+        }
+
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+            body {
+                background: transparent !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .page {
+                width: 210mm !important;
+                height: 297mm !important;
+                min-height: 297mm !important;
+                max-height: 297mm !important;
+                margin: 0 !important;
+                padding: 13mm 18mm 12mm 18mm !important;
+                box-shadow: none !important;
+                page-break-after: always !important;
+                page-break-inside: avoid !important;
+                overflow: hidden !important;
+            }
+            .page:last-child {
+                page-break-after: auto !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Floating Actions for interactive browser preview -->
+    <div class="fab-actions no-print">
+        <button class="fab-btn" onclick="window.print()">
+            🖨️ Print / Save as PDF
+        </button>
+    </div>
+
+    <%
+      // Detect DNA vs RNA analyte context
+      const isWgs = !!(typeof service_type !== 'undefined' && service_type && (
+        service_type.toLowerCase().includes('wgs') || 
+        service_type.toLowerCase().includes('whole genome')
+      ));
+      const isWes = !!(typeof service_type !== 'undefined' && service_type && (
+        service_type.toLowerCase().includes('wes') ||
+        service_type.toLowerCase().includes('whole exome') ||
+        service_type.toLowerCase().includes('exome')
+      ));
+      const isIts = !!(typeof service_type !== 'undefined' && service_type && service_type.toLowerCase().includes('its'));
+      const isDna = isWgs || isWes || isIts || !!(typeof service_type !== 'undefined' && service_type && (
+        service_type.toLowerCase().includes('16s') || 
+        service_type.toLowerCase().includes('dna') || 
+        service_type.toLowerCase().includes('metagenome') ||
+        service_type.toLowerCase().includes('genome')
+      )) || (typeof analyte !== 'undefined' && analyte === 'DNA');
+      const sampleLabel = isDna ? "DNA" : "RNA";
+
+      // Logo resolution fallback
+      function toWebImgSrc(val) {
+        if (!val || typeof val !== 'string') return '';
+        if (val.startsWith('data:') || val.startsWith('http://') || val.startsWith('https://') || val.startsWith('file://')) return val;
+        return 'file:///' + val.replace(/\\/g, '/');
+      }
+
+      const rawWl = (typeof raw_wet_lab_data !== 'undefined' && raw_wet_lab_data) ? raw_wet_lab_data : {};
+      let resolvedLogo = (typeof logo_path !== 'undefined' && logo_path) ? logo_path : ((typeof logo_src !== 'undefined' && logo_src) ? logo_src : '');
+      if (!resolvedLogo && typeof logo !== 'undefined' && logo) resolvedLogo = logo;
+      if (!resolvedLogo && typeof unipath_logo_path !== 'undefined' && unipath_logo_path) resolvedLogo = unipath_logo_path;
+
+      let gelSrc = (typeof gel_image_src !== 'undefined' && gel_image_src)
+        ? gel_image_src
+        : ((typeof gelImage !== 'undefined' && gelImage)
+          ? gelImage
+          : ((typeof gel_image !== 'undefined' && gel_image)
+            ? gel_image
+            : (rawWl.gel_image_src || rawWl.gel_image || rawWl.gelImage || '')));
+
+      if (!gelSrc && typeof gel !== 'undefined' && gel && Array.isArray(gel.images) && gel.images.length > 0) {
+        gelSrc = gel.images[0].file || gel.images[0].src || '';
+      }
+
+      let gelSrc2 = (typeof gel_image_src2 !== 'undefined' && gel_image_src2) ? gel_image_src2 : (rawWl.gel_image_src2 || '');
+      if (!gelSrc2 && typeof gel !== 'undefined' && gel && Array.isArray(gel.images) && gel.images.length > 1) {
+        gelSrc2 = gel.images[1].file || gel.images[1].src || '';
+      }
+
+      // Sample rows normalization
+      const sampleRows = (typeof qubit_data !== 'undefined' && qubit_data && qubit_data.rows) ? qubit_data.rows : ((typeof samples !== 'undefined' && Array.isArray(samples)) ? samples : []);
+      const totalSampleCount = (typeof sample_count !== 'undefined' && sample_count) ? sample_count : ((typeof no_of_samples !== 'undefined' && no_of_samples) ? no_of_samples : sampleRows.length);
+
+      // Lane rows normalization
+      const laneRows = (typeof lane_mapping !== 'undefined' && lane_mapping && lane_mapping.rows) ? lane_mapping.rows : [];
+
+      // Snippets normalization
+      const wetLabSnippets = (typeof static_snippets !== 'undefined' && static_snippets && static_snippets.wet_lab) ? static_snippets.wet_lab : {};
+    %>
+
+    <!-- ==================== PAGE 1: PROJECT DETAILS & METHODS ==================== -->
+    <div class="page">
+        <div class="left-orange-bar"></div>
+
+        <!-- Header -->
+        <div class="header-container">
+            <div class="header-top">
+                <% if (resolvedLogo) { %>
+                <img src="<%= toWebImgSrc(resolvedLogo) %>" alt="Unigenome Logo" class="header-logo">
+                <% } %>
+            </div>
+            <div class="header-address">
+                <strong>Lab Facility:</strong> 2A,3A,3B PASL -House, Beside Sahjanand college, Opposite Kamdenu Complex, Panjarapole, Ambawadi, Ahmedabad-380015, Gujarat<br>
+                Ph: +91-79-49006800 | WhatsApp: 6356005900 | Email: info@unigenome.in | Website: www.unigenome.in
+            </div>
+        </div>
+
+        <!-- Title -->
+        <div class="report-title">Interim QC &amp; Library Analysis Report</div>
+
+        <!-- Section 1: Project General Information -->
+        <div class="section-title">Project General Information</div>
+        <table class="qc-table">
+            <tr>
+                <th style="width: 15%;">NGS ID</th>
+                <td class="bold" style="width: 25%;"><%= typeof project_id !== 'undefined' ? project_id : (typeof ngsId !== 'undefined' ? ngsId : 'N/A') %></td>
+                <th style="width: 16%;">Report Date</th>
+                <td style="width: 20%;"><%= typeof report_date !== 'undefined' ? report_date : (typeof date !== 'undefined' ? date : '') %></td>
+                <th style="width: 14%;">Total Samples</th>
+                <td class="center bold" style="width: 10%;"><%= totalSampleCount %></td>
+            </tr>
+            <tr>
+                <th>PI Name</th>
+                <td><%= typeof client_name !== 'undefined' ? client_name : (typeof pi_name !== 'undefined' ? pi_name : (typeof submitted_to !== 'undefined' ? submitted_to : 'N/A')) %></td>
+                <th>Samples Type</th>
+                <td><%= typeof sample_type !== 'undefined' && sample_type ? sample_type : (isDna ? 'DNA / Tissue / Cell' : 'Total RNA') %></td>
+                <th>Reference</th>
+                <td><%= typeof reference_organism !== 'undefined' && reference_organism ? reference_organism : (typeof genome !== 'undefined' && genome ? genome : 'Standard Reference') %></td>
+            </tr>
+            <tr>
+                <th>Project Title</th>
+                <td colspan="5"><%= typeof service_type !== 'undefined' && service_type ? service_type : (typeof application !== 'undefined' ? application : 'Sequencing & Analysis on Illumina NovaSeq Platform') %></td>
+            </tr>
+        </table>
+
+        <!-- Section 2: QC Methods -->
+        <div class="section-title">QC Methods &amp; Workflow Specifications</div>
+
+        <div class="section-heading-left">
+            2.1 <%= wetLabSnippets.rna_isolation_qc_header || (isDna ? 'Extraction & Quantitative Analysis of DNA:' : 'Extraction & Quantitative Analysis of RNA:') %>
+        </div>
+        <div class="qc-box">
+            <p><%= wetLabSnippets.rna_isolation_qc || (typeof rna_isolation_qc !== 'undefined' && rna_isolation_qc) || (isDna ? 'DNA was extracted from samples using standard validated methods. DNA quantity was measured using Qubit® 4.0 fluorometer and quality analyzed on agarose gel electrophoresis.' : 'RNA was extracted from samples using standard validated methods. RNA quantity was measured using Qubit® 4.0 fluorometer and quality analyzed on 1% agarose gel.') %></p>
+        </div>
+
+        <div class="section-heading-left">
+            2.2 <%= wetLabSnippets.library_preparation_header || 'Preparation of Sequencing Library:' %>
+        </div>
+        <div class="qc-box">
+            <p><%= wetLabSnippets.library_preparation || (typeof library_preparation !== 'undefined' && library_preparation) || 'The paired-end sequencing library was prepared using high-fidelity Illumina-compatible library preparation kit. Targeted fragments were enriched, repaired, adapter-ligated, and amplified with index barcoding.' %></p>
+        </div>
+
+        <div class="section-heading-left">
+            2.3 <%= wetLabSnippets.library_qc_header || 'Quantity and Quality Check (QC) of Library on Agilent TapeStation 4150:' %>
+        </div>
+        <div class="qc-box">
+            <p><%= wetLabSnippets.library_qc || (typeof library_qc !== 'undefined' && library_qc) || 'The amplified libraries were analyzed on TapeStation 4150 (Agilent Technologies) using High Sensitivity D1000 ScreenTape® as per manufacturer’s instructions.' %></p>
+        </div>
+
+        <% if (wetLabSnippets.cluster_generation || (typeof cluster_generation !== 'undefined' && cluster_generation)) { %>
+        <div class="section-heading-left">
+            2.4 <%= wetLabSnippets.cluster_generation_header || 'Cluster Generation and Sequencing:' %>
+        </div>
+        <div class="qc-box">
+            <p><%= wetLabSnippets.cluster_generation || cluster_generation %></p>
+        </div>
+        <% } %>
+
+        <!-- Page 1 Footer -->
+        <div class="page-footer">
+            <div></div>
+            <div class="footer-confidential">Confidential Restricted use only.</div>
+            <div class="footer-page-num">1 | Page</div>
+        </div>
+    </div>
+
+    <!-- ==================== PAGE 2: QC RESULTS (GEL & QUBIT TABLE) ==================== -->
+    <div class="page">
+        <div class="left-orange-bar"></div>
+
+        <!-- Header -->
+        <div class="header-container">
+            <div class="header-top">
+                <% if (resolvedLogo) { %>
+                <img src="<%= toWebImgSrc(resolvedLogo) %>" alt="Unigenome Logo" class="header-logo">
+                <% } %>
+            </div>
+            <div class="header-address">
+                <strong>Lab Facility:</strong> 2A,3A,3B PASL -House, Beside Sahjanand college, Opposite Kamdenu Complex, Panjarapole, Ambawadi, Ahmedabad-380015, Gujarat<br>
+                Ph: +91-79-49006800 | WhatsApp: 6356005900 | Email: info@unigenome.in | Website: www.unigenome.in
+            </div>
+        </div>
+
+        <!-- Title -->
+        <div class="report-title">QC Results</div>
+
+        <!-- Section 3.1: Agarose Gel Electrophoresis Result -->
+        <div class="section-heading-left">3.1 <%= isDna ? 'DNA QC using Agarose Gel' : 'RNA QC using Agarose Gel' %></div>
+        <div class="qc-box" style="margin-bottom: 6px;">
+            <p><%= isDna ? 'DNA quality was validated using Agarose Gel electrophoresis to ensure intact genomic DNA/amplicon bands.' : 'RNA quality was validated using 1% Agarose Gel electrophoresis to ensure intact ribosomal RNA bands (28S and 18S).' %></p>
+        </div>
+
+        <div class="gel-results-container">
+            <!-- Left: Gel Image -->
+            <div class="gel-image-col">
+                <% if (gelSrc) { %>
+                <img src="<%= toWebImgSrc(gelSrc) %>" alt="QC Agarose Gel">
+                <div class="gel-caption"><%= typeof gelCaption !== 'undefined' && gelCaption ? gelCaption : `Image 01: ${isDna ? 'DNA QC on agarose gel' : 'RNA QC on 1% agarose gel'}` %></div>
+                <% } else { %>
+                <div style="width: 100%; height: 160px; border: 1.5px dashed #CBD5E1; display: flex; align-items: center; justify-content: center; color: #94A3B8; font-size: 10pt;">
+                    [Gel Electrophoresis Image]
+                </div>
+                <% } %>
+                <% if (gelSrc2) { %>
+                <div style="margin-top: 10px;">
+                    <img src="<%= toWebImgSrc(gelSrc2) %>" alt="QC Agarose Gel 2">
+                    <div class="gel-caption">Image 02: <%= isDna ? 'DNA QC on agarose gel (continued)' : 'RNA QC on 1% agarose gel (continued)' %></div>
+                </div>
+                <% } %>
+            </div>
+
+            <!-- Right: Lane Mapping Table -->
+            <div class="gel-lane-col">
+                <table class="qc-table" style="margin: 0;">
+                    <thead>
+                        <tr>
+                            <th class="center" style="width: 32%;">Lane ID</th>
+                            <th>Sample Identity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (laneRows.length > 0) { %>
+                            <% laneRows.slice(0, 8).forEach(function(r) { %>
+                            <tr>
+                                <td class="center bold"><%= Array.isArray(r) ? r[0] : (r.lane_id || r.laneId) %></td>
+                                <td><%= Array.isArray(r) ? r[1] : (r.sample_name || r.sampleName || r.sampleId) %></td>
+                            </tr>
+                            <% }); %>
+                        <% } else if (sampleRows.length > 0) { %>
+                            <% sampleRows.slice(0, 8).forEach(function(s, idx) { %>
+                            <tr>
+                                <td class="center bold"><%= idx + 1 %></td>
+                                <td><%= Array.isArray(s) ? s[1] : (s.sample_id || s.sampleId || `Sample_${idx+1}`) %></td>
+                            </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr><td colspan="2" class="center text-muted">No lane mapping recorded</td></tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Section 3.2: Qubit Fluorometer Quantification Data -->
+        <div class="section-title" style="margin-top: 8px;">QC Results Summary</div>
+        <table class="qc-table">
+            <thead>
+                <tr>
+                    <th class="center" style="width: 8%;">Sr no.</th>
+                    <th>Sample ID</th>
+                    <th class="center" style="width: 22%;">Concentration (ng/µl)</th>
+                    <th class="center" style="width: 15%;">Volume (µl)</th>
+                    <th class="center" style="width: 15%;">Yield (µg)</th>
+                    <th class="center" style="width: 18%;">Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (sampleRows.length > 0) { %>
+                    <% sampleRows.slice(0, 10).forEach(function(row, idx) { 
+                        const isArr = Array.isArray(row);
+                        const sn = isArr ? row[0] : (row.sn || idx + 1);
+                        const sid = isArr ? row[1] : (row.sample_id || row.sampleId || `Sample_${sn}`);
+                        const conc = isArr ? row[2] : (row.concentration ?? row.conc);
+                        const vol = isArr ? row[3] : (row.volume ?? row.vol);
+                        const yld = isArr ? row[4] : (row.yieldUg ?? row.yield);
+                        const rem = isArr ? row[5] : (row.remarks || row.verdict || 'QC PASS');
+                        const isFail = rem && rem.toString().toUpperCase().includes('FAIL');
+                    %>
+                    <tr class="<%= isFail ? 'fail-row' : '' %>">
+                        <td class="center"><%= sn %></td>
+                        <td class="bold"><%= sid %></td>
+                        <td class="center"><%= conc !== null && typeof conc !== 'undefined' ? conc : 'Too Low' %></td>
+                        <td class="center"><%= vol %></td>
+                        <td class="center"><%= yld %></td>
+                        <td class="center <%= isFail ? 'fail-row' : 'pass-row' %>"><%= rem %></td>
+                    </tr>
+                    <% }); %>
+                <% } else { %>
+                    <tr><td colspan="6" class="center text-muted">No Qubit quantification rows recorded</td></tr>
+                <% } %>
+            </tbody>
+        </table>
+
+        <!-- Page 2 Footer -->
+        <div class="page-footer">
+            <div></div>
+            <div class="footer-confidential">Confidential Restricted use only.</div>
+            <div class="footer-page-num">2 | Page</div>
+        </div>
+    </div>
+
+    <!-- ==================== PAGE 3: TAPESTATION 4150 & CONCLUSIONS ==================== -->
+    <div class="page">
+        <div class="left-orange-bar"></div>
+
+        <!-- Header -->
+        <div class="header-container">
+            <div class="header-top">
+                <% if (resolvedLogo) { %>
+                <img src="<%= toWebImgSrc(resolvedLogo) %>" alt="Unigenome Logo" class="header-logo">
+                <% } %>
+            </div>
+            <div class="header-address">
+                <strong>Lab Facility:</strong> 2A,3A,3B PASL -House, Beside Sahjanand college, Opposite Kamdenu Complex, Panjarapole, Ambawadi, Ahmedabad-380015, Gujarat<br>
+                Ph: +91-79-49006800 | WhatsApp: 6356005900 | Email: info@unigenome.in | Website: www.unigenome.in
+            </div>
+        </div>
+
+        <!-- Title -->
+        <div class="report-title">Library Quality Check &amp; Conclusions</div>
+
+        <!-- Section 4: Agilent TapeStation 4150 Profiles -->
+        <div class="section-heading-left">4.1 Quantity and Quality Check (QC) of Library on Agilent TapeStation 4150</div>
+        <div class="qc-box" style="margin-bottom: 8px;">
+            <p>The amplified libraries were analyzed on Agilent TapeStation 4150 using High Sensitivity D1000 ScreenTape® to confirm narrow fragment size distributions and verify the absence of adapter-dimer artefacts.</p>
+        </div>
+
+        <% 
+           let tsImages = (typeof tapestation_images !== 'undefined' && Array.isArray(tapestation_images)) 
+             ? tapestation_images 
+             : ((rawWl.tapestation_images && Array.isArray(rawWl.tapestation_images)) ? rawWl.tapestation_images : []);
+        %>
+        <% if (tsImages.length > 0) { %>
+        <div class="tapestation-container">
+            <% tsImages.slice(0, 2).forEach(function(ts, idx) { 
+                const tsSrc = ts.src || ts.file || ts.path || ts.url || '';
+                const tsSid = ts.sample_id || ts.sampleId || ts.sample || `Sample_${idx + 1}`;
+            %>
+            <div class="tapestation-card">
+                <% if (tsSrc) { %>
+                <img src="<%= toWebImgSrc(tsSrc) %>" alt="TapeStation <%= tsSid %>">
+                <% } else { %>
+                <div style="height: 120px; display: flex; align-items: center; justify-content: center; color: #94A3B8;">[TapeStation Profile]</div>
+                <% } %>
+                <div class="gel-caption">Figure 2.<%= idx + 1 %>: TapeStation profile (<%= tsSid %>)</div>
+            </div>
+            <% }); %>
+        </div>
+        <% } %>
+
+        <!-- Section 5: Conclusions -->
+        <div class="section-title" style="margin-top: 10px;">Conclusion of QC Results</div>
+        <div class="qc-box">
+            <ul>
+                <% 
+                   const conclusionList = (typeof conclusions !== 'undefined' && Array.isArray(conclusions) && conclusions.length > 0) 
+                     ? conclusions 
+                     : [
+                         `The ${sampleLabel} samples PASSED the comprehensive laboratory QC criteria.`,
+                         `High-fidelity paired-end libraries were constructed and validated on Agilent TapeStation 4150.`,
+                         `Fragment size distributions align with expected sequencing insert requirements without primer-dimer contamination.`,
+                         `Validated libraries are approved to proceed for cluster generation and high-throughput sequencing on Illumina NovaSeq platform.`
+                       ];
+                %>
+                <% conclusionList.forEach(function(item) { %>
+                <li><%= item %></li>
+                <% }); %>
+            </ul>
+        </div>
+
+        <!-- General Note -->
+        <div class="general-note">
+            <strong>General Note:</strong> “Please verify all sample IDs and inform us of any discrepancies before we proceed further. Any corrections or mismatches in the sample IDs may be addressed up to this stage. Once the samples have progressed beyond this stage, no changes will be accepted”
+        </div>
+
+        <div class="end-report-banner">
+            -------------------END OF REPORT-------------------
+        </div>
+
+        <!-- Page 3 Footer -->
+        <div class="page-footer">
+            <div></div>
+            <div class="footer-confidential">Confidential Restricted use only.</div>
+            <div class="footer-page-num">3 | Page</div>
+        </div>
+    </div>
+
+</body>
+</html>

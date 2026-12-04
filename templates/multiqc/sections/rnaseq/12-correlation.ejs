@@ -1,0 +1,19 @@
+<%- include('../../components/mqc-card', {
+  id: 'sec-correlation',
+  title: 'Sample Correlation',
+  icon: 'braille',
+  body: `
+    <p style="font-size:0.87rem;color:var(--bs-secondary-color);">
+      Correlation heatmaps showing the pairwise correlation between samples.
+    </p>
+    ${correlation_plots && correlation_plots.length > 0 ?
+      '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1rem;">' +
+      correlation_plots.map(function(fig, idx) {
+        return '<div>' + include('../../components/mqc-image', {
+          src: fig.src, alt: 'Correlation ' + (fig.title || idx),
+          caption: (fig.title || ('Correlation plot ' + (idx + 1)))
+        }) + '</div>';
+      }).join('') + '</div>' :
+      '<p class="mqc-empty">No correlation plots available.</p>'}
+  `
+}) %>

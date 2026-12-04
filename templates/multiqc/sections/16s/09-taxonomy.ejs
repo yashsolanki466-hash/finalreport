@@ -1,0 +1,63 @@
+<%
+  function mqcIsPlaceholder16s(src) {
+    if (!src) return true;
+    const lower = String(src).toLowerCase();
+    return lower.includes('workflow.png') || lower.includes('workflow.svg');
+  }
+%>
+<%- include('../../components/mqc-card', {
+  id: 'sec-taxonomy',
+  title: 'Taxonomy Analysis',
+  icon: 'chart-pie',
+  body: `
+    <h6 style="font-size:0.85rem;">Feature Summary</h6>
+    ${typeof metagenome_feature_summary !== 'undefined' && metagenome_feature_summary && metagenome_feature_summary.length > 0 ?
+      include('../../components/mqc-table', {
+        headers: ['Sample ID', 'PE seq', 'Joined filtered reads', 'Denoised reads (OTUs)', 'Filtered sequences*', 'Filtered feature count/OTUs*'],
+        rows: metagenome_feature_summary.map(function(row) {
+          return [String(row.sample_id || ''), String(row.pe_seq || ''), String(row.joined_filtered || 0), String(row.denoised || 0), String(row.filtered_seq || 0), String(row.filtered_features || 0)];
+        })
+      }) :
+      '<p class="mqc-empty">No feature summary data available.</p>'}
+
+    <div class="mqc-info-box" style="margin-top:0.75rem;">
+      <strong>Further detail of above stats obtained can be found in data deliverables folders:</strong><br>
+      <code class="mqc-mono">01_Cutadapt_trimmed</code>, <code class="mqc-mono">02_PE_Joined_and_filtered</code>, <code class="mqc-mono">03_Deblur_denoised_feature</code>, <code class="mqc-mono">04_deblur_filter_contam</code>
+    </div>
+
+    ${typeof metagenome_taxonomy_distribution !== 'undefined' && metagenome_taxonomy_distribution && metagenome_taxonomy_distribution.rows && metagenome_taxonomy_distribution.rows.length > 0 ?
+      '<h6 style="font-size:0.85rem;margin-top:1rem;">Taxonomy Distribution at Phylum Level</h6>' +
+      '<p style="font-size:0.8rem;color:var(--mqc-muted);">Complete taxonomy distribution at Phylum, Class, Order, Family, Genus, and Species has been provided in data deliverables folder <strong>05_Taxonomy_barplot</strong>.</p>' +
+      include('../../components/mqc-table', {
+        headers: metagenome_taxonomy_distribution.headers || [], 
+        rows: metagenome_taxonomy_distribution.rows.map(function(row) {
+          return row.map(function(cell, i) {
+            if (i > 0 && !isNaN(cell) && String(cell).trim() !== '') return Math.round(Number(cell));
+            return cell;
+          });
+        })
+      }) : ''}
+
+    ${typeof metagenome_relative_abundance !== 'undefined' && metagenome_relative_abundance && metagenome_relative_abundance.rows && metagenome_relative_abundance.rows.length > 0 ?
+      '<h6 style="font-size:0.85rem;margin-top:1rem;">Relative Abundance at Phylum Level</h6>' +
+      include('../../components/mqc-table', {
+        headers: metagenome_relative_abundance.headers || [], 
+        rows: metagenome_relative_abundance.rows
+      }) : ''}
+
+    ${typeof metagenome_phylum_chart_src !== 'undefined' && metagenome_phylum_chart_src && !mqcIsPlaceholder16s(metagenome_phylum_chart_src) ?
+      '<h6 style="font-size:0.85rem;margin-top:1.25rem;">Comparative Taxonomy at Phylum Level</h6>' +
+      '<div class="mqc-figure">' + include('../../components/mqc-image', {
+        src: metagenome_phylum_chart_src, alt: 'Comparative taxonomy at phylum level', caption: 'Figure 3: Comparative taxonomy at phylum level'
+      }) + '</div>' :
+      (typeof metagenome_phylum_html_src !== 'undefined' && metagenome_phylum_html_src ?
+        '<div class="mqc-iframe-wrap"><iframe src="' + metagenome_phylum_html_src + '" style="height:700px;width:100%;border:none;"></iframe></div>' : '')}
+
+    ${typeof metagenome_phylum_html_src !== 'undefined' && metagenome_phylum_html_src ?
+      '<div style="text-align:right;margin-top:0.5rem;">' +
+        '<a href="' + metagenome_phylum_html_src + '" target="_blank" class="mqc-btn" style="text-decoration:none;">' +
+          '<i class="fa-solid fa-arrow-up-right-from-square"></i> Open Interactive Taxonomy Barplot (HTML)' +
+        '</a>' +
+      '</div>' : ''}
+  `
+}) %>

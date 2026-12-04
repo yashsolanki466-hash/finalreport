@@ -1,0 +1,32 @@
+<%
+  var scaffoldRows = [];
+  if (ref_stats && ref_stats.total_scaffolds) {
+    scaffoldRows.push(['Total Chromosomes/Scaffolds', String(ref_stats.total_scaffolds)]);
+    scaffoldRows.push(['Total Genome Length (bp)', String(ref_stats.genome_length || 'N/A')]);
+    scaffoldRows.push(['Mean Scaffold Size', String(ref_stats.mean_scaffold_size || 'N/A')]);
+    scaffoldRows.push(['Max Scaffold Size (bp)', String(ref_stats.max_scaffold_size || 'N/A')]);
+  }
+  scaffoldRows.push(['Total Genes Annotated', String(total_genes || 'N/A')]);
+
+  var featureRows = [];
+  if (ref_stats && ref_stats.features && typeof ref_stats.features === 'object') {
+    featureRows = Object.keys(ref_stats.features).sort().map(function(k) {
+      return [k, Number(ref_stats.features[k]).toLocaleString()];
+    });
+  }
+%>
+<%- include('../../components/mqc-card', {
+  id: 'sec-refgenome',
+  title: 'Reference Genome Information',
+  icon: 'dna',
+  body: `
+    <p style="font-size:0.87rem;">${reference_organism ? 'The reference genome of ' + reference_organism + ' was used for alignment and annotation.' : 'Reference genome information.'}</p>
+
+    <h6 style="font-size:0.85rem;margin-top:0.5rem;">Table 5.4.1: Reference Genome Statistics</h6>
+    ${include('../../components/mqc-table', { headers: ['Description', 'Stats'], rows: scaffoldRows })}
+
+    ${featureRows.length > 0 ?
+      '<h6 style="font-size:0.85rem;margin-top:1rem;">Table 5.4.2: GFF Feature Details</h6>' +
+      include('../../components/mqc-table', { headers: ['Genome elements', '# Sequences'], rows: featureRows }) : ''}
+  `
+}) %>

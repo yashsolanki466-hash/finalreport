@@ -1,0 +1,71 @@
+            <% if (warnings && warnings.length > 0) { %>
+            <div id="section-warnings" class="section">
+                <h2>Input Validation Warnings</h2>
+                <div class="table-wrapper">
+                    <div class="table-title">Warnings detected while scanning the deliverables folder</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Warning</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% warnings.forEach(function(w) { %>
+                                <tr>
+                                    <td>
+                                        <%= w %>
+                                    </td>
+                                </tr>
+                                <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <% } %>
+
+                <div id="section-1" class="section">
+                    <h2>1. Project Details <span class="header-date">Date: <%= report_date %></span></h2>
+                    <p>This report outlines the status of RNA extraction, quality control, and library preparation for
+                        the project <%= project_id %>.</p>
+
+                    <div class="table-wrapper">
+                        <div class="table-title">Table 1.1: Project Specifications</div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width: 40%;">Parameter</th>
+                                    <th>Value</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Service Type</strong></td>
+                                    <td>
+                                        <%= typeof service_type !=='undefined' ? service_type
+                                            : 'Transcriptome Sequencing' %>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Platform</strong></td>
+                                    <td>
+                                        <%= typeof platform !=='undefined' ? platform : 'Illumina Novaseq X Plus' %>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Read Length</strong></td>
+                                    <td>
+                                        <%= typeof read_length !=='undefined' ? read_length : '2 X 150 PE' %>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Data Throughput</strong></td>
+                                    <td>
+                                        <%= typeof data_throughput !=='undefined' ? data_throughput : '~06GB / Sample'
+                                            %>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+

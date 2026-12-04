@@ -1,0 +1,130 @@
+/* ============================================================================
+ * PRINT / PUPPETEER PDF RULES
+ * ============================================================================ */
+
+@page {
+    size: A4;
+    margin: 16mm 14mm 18mm;
+}
+
+@media print {
+    html {
+        scroll-behavior: auto;
+    }
+
+    body {
+        padding: 0;
+        background: #FFFFFF !important;
+        color: #111111;
+        font-size: 10.5pt;
+    }
+
+    #TOC,
+    #mobile-toc-toggle {
+        display: none !important;
+    }
+
+    .main-container {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .cover-page {
+        min-height: 0;
+        height: 245mm;
+        margin: 0;
+        padding: 26mm 18mm 12mm;
+        border-top: 3px solid var(--color-secondary);
+        border-bottom: 1px solid #999999;
+        background: #FFFFFF !important;
+        box-shadow: none !important;
+        page-break-after: always;
+    }
+
+    .inline-toc {
+        margin: 0;
+        padding: 14mm 12mm;
+        border-top: 3px solid var(--color-secondary);
+        border-bottom: 1px solid #999999;
+        background: #FFFFFF !important;
+        box-shadow: none !important;
+        page-break-after: always;
+    }
+
+    .section {
+        margin-bottom: 18mm;
+        padding: 0 0 8mm;
+        border-top: 1.5px solid var(--color-secondary);
+        border-bottom: 1px solid #999999;
+        border-radius: 0;
+        background: #FFFFFF !important;
+        box-shadow: none !important;
+        page-break-inside: auto;
+    }
+
+    .section h2,
+    h3,
+    h4 {
+        page-break-after: avoid;
+    }
+
+    p {
+        max-width: none;
+        margin-right: 0;
+        margin-left: 0;
+        color: #111111;
+        text-align: justify;
+    }
+
+    a {
+        color: inherit !important;
+        text-decoration: none !important;
+    }
+
+    .figure,
+    .chart-container,
+    .table-wrapper,
+    .terminal-window,
+    .tapestation-card {
+        page-break-inside: avoid;
+        box-shadow: none !important;
+    }
+
+    table {
+        border-top: 1.5px solid #111111;
+        border-bottom: 1.5px solid #111111;
+        box-shadow: none !important;
+    }
+
+    table thead {
+        display: table-header-group;
+    }
+
+    table tr {
+        page-break-inside: avoid;
+    }
+
+    .tab-content {
+        animation: none !important;
+    }
+
+    .card,
+    .figure,
+    .chart-container,
+    .tapestation-card {
+        border-radius: 0 !important;
+        background: #FFFFFF !important;
+    }
+
+    .terminal-window {
+        background: #0F1620 !important;
+        color: #FFFFFF;
+    }
+
+    .terminal-window pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+}

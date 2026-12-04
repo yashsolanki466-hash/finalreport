@@ -1,0 +1,577 @@
+                    <div id="section-10" class="section">
+                        <% if (typeof isLncRNA !== 'undefined' && isLncRNA) { %>
+                            <h3>5.<%= dgeSecNum %>. Differential Expression Analysis of lncRNA Transcripts</h3>
+                        <% } else { %>
+                            <h3>5.<%= dgeSecNum %>. Differential expression analysis</h3>
+                        <% } %>
+                        <% if (typeof isLncRNA !== 'undefined' && isLncRNA) { %>
+                            <p>
+                                Transcript abundances were estimated using StringTie against the merged transcript assembly. Read counts were extracted from the StringTie outputs using prepDE.py. The resulting transcript count matrix was filtered to retain lncRNA transcripts, and this lncRNA count matrix was used for differential expression analysis. Comparisons followed the grouping information provided by the client, with three independent biological replicates per group.
+                            </p>
+                        <% } else { %>
+                            <p>
+                                <%= static_snippets.dge?.intro || '' %>
+                            </p>
+                        <% } %>
+
+                        <h3>Comparison information</h3>
+                        <div class="table-wrapper">
+                            <div class="table-title">Table 5.<%= dgeSecNum %>.1: Comparison information</div>
+                            <% const dgeCmp=dge_comparison_table || static_snippets.dge?.comparison_info_table; %>
+                                <% const dgeCmpRows=dgeCmp?.rows || []; %>
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <% (dgeCmp?.headers || []).forEach(function(h) { %>
+                                                    <th>
+                                                        <%= h %>
+                                                    </th>
+                                                    <% }); %>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% if (dgeCmpRows && dgeCmpRows.length> 0) { %>
+                                                <% dgeCmpRows.forEach(function(r) { %>
+                                                    <tr>
+                                                        <td>
+                                                            <%= r[0] %>
+                                                        </td>
+                                                        <td>
+                                                            <%= r[1] %>
+                                                        </td>
+                                                    </tr>
+                                                    <% }); %>
+                                                        <% } else { %>
+                                                            <tr>
+                                                                <td colspan="2">Comparison table unavailable</td>
+                                                            </tr>
+                                                            <% } %>
+                                        </tbody>
+                                    </table>
+                        </div>
+
+                        
+                        <% if (typeof dgeMethod !== 'undefined' && dgeMethod && dgeMethod.toLowerCase().includes('edger')) { %>
+                        <p style="margin: 16px 0; font-size: 13px; line-height: 1.6; font-weight: 600; color: var(--text-main, #1f2937);">
+                            <strong>Note:</strong> We recommend a minimum of triplicates per group in RNA-Seq experiments to obtain statistically significant results in differential expression analysis. However, as there are no replicates in this study, we performed DEG analysis using edgeR, which is capable of producing reasonable results in single-sample comparisons.
+                        </p>
+                        <% } %>
+
+                        <h3>Group wise sample information</h3>
+                        <div class="table-wrapper">
+                            <div class="table-title">Table 5.<%= dgeSecNum %>.2: Sample description</div>
+                            <% const dgeGrp=dge_group_table || static_snippets.dge?.group_sample_table; %>
+                                <% const dgeGrpRows=dgeGrp?.rows || []; %>
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <% (dgeGrp?.headers || []).forEach(function(h) { %>
+                                                    <th>
+                                                        <%= h %>
+                                                    </th>
+                                                    <% }); %>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% if (dgeGrpRows && dgeGrpRows.length> 0) { %>
+                                                <% dgeGrpRows.forEach(function(r) { %>
+                                                    <tr>
+                                                        <td>
+                                                            <%= r[0] %>
+                                                        </td>
+                                                        <td>
+                                                            <%= r[1] %>
+                                                        </td>
+                                                    </tr>
+                                                    <% }); %>
+                                                        <% } else { %>
+                                                            <tr>
+                                                                <td colspan="2">Group table unavailable</td>
+                                                            </tr>
+                                                            <% } %>
+                                        </tbody>
+                                    </table>
+                        </div>
+
+                        <p>
+                            <%= static_snippets.dge?.deseq2_intro || '' %>
+                        </p>
+                        <div class="table-wrapper">
+                            <div class="table-title">Table 5.<%= dgeSecNum %>.3: Column description of <%= dgeMethod %> output</div>
+                            <% const dgeCols=static_snippets.dge?.deseq2_columns_table; %>
+                                <% const dgeColsRows=dgeCols?.rows || []; %>
+                                    <% if (dgeColsRows && dgeColsRows.length> 0) { %>
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <% (dgeCols?.headers || []).forEach(function(h) { %>
+                                                        <th>
+                                                            <%= h %>
+                                                        </th>
+                                                        <% }); %>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <% dgeColsRows.forEach(function(r) { %>
+                                                    <tr>
+                                                        <td>
+                                                            <%= r[0] %>
+                                                        </td>
+                                                        <td>
+                                                            <%= r[1] %>
+                                                        </td>
+                                                    </tr>
+                                                    <% }); %>
+                                            </tbody>
+                                        </table>
+                                        <% } %>
+                        </div>
+
+                        <p>
+                            <%= static_snippets.dge?.criteria_intro || '' %>
+                        </p>
+                        <div class="table-wrapper">
+                            <div class="table-title">Table 5.<%= dgeSecNum %>.4: Criteria used to identify upregulated and downregulated genes</div>
+                            <% const dgeCrit=static_snippets.dge?.criteria_table; %>
+                                <% const dgeCritRows=dgeCrit?.rows || []; %>
+                                    <% if (dgeCritRows && dgeCritRows.length> 0) { %>
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <% (dgeCrit?.headers || []).forEach(function(h) { %>
+                                                        <th>
+                                                            <%= h %>
+                                                        </th>
+                                                        <% }); %>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <% dgeCritRows.forEach(function(r) { %>
+                                                    <tr>
+                                                        <td>
+                                                            <%= r[0] %>
+                                                        </td>
+                                                        <td>
+                                                            <%= r[1] %>
+                                                        </td>
+                                                    </tr>
+                                                    <% }); %>
+                                            </tbody>
+                                        </table>
+                                        <% } %>
+                        </div>
+
+                        <p>
+                            <%- static_snippets.dge?.stats_note || '' %>
+                        </p>
+                        <div class="table-wrapper">
+                            <div class="table-title">Table 5.<%= dgeSecNum %>.5: Differential expression analysis statistics</div>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Comparison</th>
+                                        <th>Total Genes</th>
+                                        <th>Downregulated</th>
+                                        <th>Upregulated</th>
+                                        <th>Significantly Downregulated</th>
+                                        <th>Significantly Upregulated</th>
+                                        <th>Total Significant</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% diff_expr_stats.forEach(function(d) { %>
+                                        <tr>
+                                            <td>
+                                                <%= d.comparison %>
+                                            </td>
+                                            <td>
+                                                <%= d.total_genes %>
+                                            </td>
+                                            <td>
+                                                <%= d.raw_down ?? 0 %>
+                                            </td>
+                                            <td>
+                                                <%= d.raw_up ?? 0 %>
+                                            </td>
+                                            <td>
+                                                <%= d.sig_down %>
+                                            </td>
+                                            <td>
+                                                <%= d.sig_up %>
+                                            </td>
+                                            <td class="font-bold">
+                                                <%= d.total_sig %>
+                                            </td>
+                                        </tr>
+                                        <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <p>
+                            <%- static_snippets.dge?.annotation_note || '' %>
+                        </p>
+
+                        <% if (dge_figures && dge_figures.length > 0) { 
+    const fig = dge_figures[0];
+%>
+    <!-- MA Plot Section -->
+    <h4 id="section-5-8-1">5.<%= dgeSecNum %>.1. MA Plot for differentially expressed genes</h4>
+    <p><%= static_snippets.dge?.ma_plot_text || '' %></p>
+    
+
+    <div id="ma-container" style="margin: 30px auto; border: 1px solid #e8ecf2; border-radius: 6px; overflow: hidden; background: #fff; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); width: 100%; max-width: 700px;">
+        <div style="padding: 10px 16px; background: #f8f9fa; border-bottom: 1px solid #e8ecf2; font-weight: 600; font-size: 13px; color: #334155; display: flex; justify-content: space-between; align-items: center;">
+            <span>MA Plot - <%= fig.comparison %></span>
+        </div>
+        <div id="ma-wrapper" style="padding: 20px; position: relative; background: #fff; flex-grow: 1;">
+            <canvas id="comp1-ma" style="width: 100%; height: 550px;"></canvas>
+        </div>
+    </div>
+    <div class="note-block">
+        <strong>Note:</strong> MA plot for only one comparison has been shown above, however interactive plots for all other combinations have been provided in the standalone DGE explorer (<strong>interactive_dge.html</strong>) as a part of data deliverables.
+    </div>
+
+    <!-- Volcano Plot Section -->
+    <h4 id="section-5-8-2">5.<%= dgeSecNum %>.2. Volcano plot for differentially expressed genes</h4>
+    <p><%= static_snippets.dge?.volcano_plot_text || '' %></p>
+    
+    <div id="volcano-container" style="margin: 30px auto; border: 1px solid #e8ecf2; border-radius: 6px; overflow: hidden; background: #fff; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); width: 100%; max-width: 700px;">
+        <div style="padding: 10px 16px; background: #f8f9fa; border-bottom: 1px solid #e8ecf2; font-weight: 600; font-size: 13px; color: #334155; display: flex; justify-content: space-between; align-items: center;">
+            <span>Volcano Plot - <%= fig.comparison %></span>
+        </div>
+        <div id="volcano-wrapper" style="padding: 20px; position: relative; background: #fff; flex-grow: 1;">
+            <canvas id="comp1-volcano" style="width: 100%; height: 550px;"></canvas>
+        </div>
+    </div>
+    <div class="note-block">
+        <strong>Note:</strong> Volcano plot for only one comparison has been shown above, however interactive plots for all other combinations have been provided in the standalone DGE explorer (<strong>interactive_dge.html</strong>) as a part of data deliverables.
+    </div>
+
+    <!-- Heatmap Section -->
+    <h4 id="section-5-8-3">5.<%= dgeSecNum %>.3. Expression Heatmap for differentially expressed genes</h4>
+    <p>The expression heatmap visualizes the normalized expression levels of significant differentially expressed genes across samples.</p>
+    
+    <% if (fig.heatmap_png_src) { %>
+        <div id="heatmap-container" style="margin: 30px auto; border: 1px solid #e8ecf2; border-radius: 6px; overflow: hidden; background: #fff; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); width: 100%; max-width: 700px;">
+            <div style="padding: 10px 16px; background: #f8f9fa; border-bottom: 1px solid #e8ecf2; font-weight: 600; font-size: 13px; color: #334155; display: flex; justify-content: space-between; align-items: center;">
+                <span>Expression Heatmap - <%= fig.comparison %></span>
+            </div>
+            <div id="heatmap-wrapper" style="padding: 20px; text-align: center; background: #fff; flex-grow: 1;">
+                <img src="<%= fig.heatmap_png_src %>" alt="Heatmap" style="max-width: 100%; height: auto; max-height: 85vh; object-fit: contain;" />
+            </div>
+        </div>
+        <div class="note-block">
+            <strong>Note:</strong> Heatmap plot for only one comparison has been shown above, however plots for all other combinations have been provided in the data deliverables folder <strong>&ldquo;05_differential_expression_analysis&rdquo;</strong>.
+        </div>
+    <% } %>
+
+    <% if (fig.plot_data_json) { %>
+    <script type="application/json" id="plotdata-comp1"><%- fig.plot_data_json %></script>
+    <% } else { %>
+    <script type="application/json" id="plotdata-comp1">{}</script>
+    <% } %>
+    
+    <script>
+    (function() {
+        if (typeof Chart === 'undefined') {
+            console.error("Chart.js is not loaded.");
+            return;
+        }
+        try {
+            var rawData = document.getElementById('plotdata-comp1').textContent;
+            var data = JSON.parse(rawData);
+            
+            // Assuming data has .ma and .volcano properties
+            var mUp = data.ma?.up || [];
+            var mDown = data.ma?.down || [];
+            var mNs = data.ma?.ns || [];
+            
+            var vUp = data.volcano?.up || [];
+            var vDown = data.volcano?.down || [];
+            var vNs = data.volcano?.ns || [];
+            
+            var opts = function(xType, xLabel, yLabel) {
+                return {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(ctx) {
+                                    var lbl = ctx.raw.label || ctx.raw.gene || ctx.raw.gene_id || '';
+                                    if (lbl === 'undefined') lbl = '';
+                                    return (lbl ? lbl + ' ' : '') + '(' + ctx.parsed.x.toFixed(2) + ', ' + ctx.parsed.y.toFixed(2) + ')';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { type: xType, title: { display: true, text: xLabel, font:{weight:'bold'} } },
+                        y: { title: { display: true, text: yLabel, font:{weight:'bold'} } }
+                    },
+                    elements: {
+                        point: { radius: 2.5, hoverRadius: 5 }
+                    }
+                };
+            };
+
+            new Chart(document.getElementById('comp1-ma').getContext('2d'), {
+                type: 'scatter',
+                data: { datasets: [
+                    { label:'Up', data:mUp, backgroundColor:'#e07862'},
+                    { label:'Down', data:mDown, backgroundColor:'#6fa0dd'},
+                    { label:'NS', data:mNs, backgroundColor:'#aab0b8'}
+                ]},
+                options: opts('logarithmic', 'Mean Expression (baseMean)', 'log2(Fold Change)')
+            });
+            
+            new Chart(document.getElementById('comp1-volcano').getContext('2d'), {
+                type: 'scatter',
+                data: { datasets: [
+                    { label:'Up', data:vUp, backgroundColor:'#e07862'},
+                    { label:'Down', data:vDown, backgroundColor:'#6fa0dd'},
+                    { label:'NS', data:vNs, backgroundColor:'#aab0b8'}
+                ]},
+                options: opts('linear', 'log2(Fold Change)', '-log10(p-value)')
+            });
+            
+        } catch (e) {
+            console.error("Error rendering comparison 1 charts", e);
+        }
+    })();
+    </script>
+
+    <div style="margin-top: 16px; padding: 16px 20px; border: 1px solid #e2e8f0; border-radius: 6px; background: #f8fafc; font-size: 13.5px; color: #475569; display: flex; align-items: center; justify-content: space-between;">
+        <div>
+            <strong>Interactive DGE Explorer:</strong> Explore the full dataset across all comparisons with zoomable, dynamic plots.
+        </div>
+        <a href="05_differential_expression_analysis/interactive_dge.html" target="_blank" style="display: inline-block; padding: 8px 16px; background: var(--color-primary); color: #fff; text-decoration: none; border-radius: 4px; font-weight: 600;">Open Explorer</a>
+    </div>
+<!-- Tab switching script -->
+                            <script>
+                            function dgeShowTab(comp) {
+                                document.querySelectorAll('[id^="dge-panel-"]').forEach(function(el) { el.style.display = 'none'; });
+                                document.querySelectorAll('[id^="dge-tab-btn-"]').forEach(function(el) {
+                                    el.style.borderBottomColor = 'transparent';
+                                    el.style.color = '#586A7F';
+                                    el.style.background = 'none';
+                                });
+                                var panel = document.getElementById('dge-panel-' + comp);
+                                var btn = document.getElementById('dge-tab-btn-' + comp);
+                                if (panel) panel.style.display = 'block';
+                                if (btn) {
+                                    btn.style.borderBottomColor = 'var(--color-primary)';
+                                    btn.style.color = 'var(--color-secondary)';
+                                    btn.style.background = 'rgba(224,109,27,0.06)';
+                                }
+                            }
+                            // Activate first tab on load
+                            document.addEventListener('DOMContentLoaded', function() {
+                                var firstBtn = document.querySelector('[id^="dge-tab-btn-"]');
+                                if (firstBtn) {
+                                    var firstComp = firstBtn.id.replace('dge-tab-btn-', '');
+                                    dgeShowTab(firstComp);
+                                }
+                            });
+
+                            function downloadChart(canvasId, filename) {
+                                var canvas = document.getElementById(canvasId);
+                                if (!canvas) return;
+
+                                var chart = null;
+                                for (var key in Chart.instances) {
+                                    if (Chart.instances[key] && Chart.instances[key].canvas && Chart.instances[key].canvas.id === canvasId) {
+                                        chart = Chart.instances[key];
+                                        break;
+                                    }
+                                }
+                                if (!chart) {
+                                    console.error('Chart instance not found for', canvasId);
+                                    return;
+                                }
+
+                                // Enable labels
+                                chart._isExporting = true;
+
+                                // Temporarily force high devicePixelRatio for HD rendering
+                                var origPixelRatio = chart.options.devicePixelRatio || window.devicePixelRatio || 1;
+                                chart.options.devicePixelRatio = 3;
+                                chart.resize();
+                                chart.update('none'); // Update synchronously without animation
+
+                                
+                                    var tempCanvas = document.createElement('canvas');
+                                    tempCanvas.width = canvas.width;
+                                    tempCanvas.height = canvas.height;
+                                    var tempCtx = tempCanvas.getContext('2d');
+                                    tempCtx.fillStyle = '#ffffff';
+                                    tempCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+                                    tempCtx.drawImage(canvas, 0, 0);
+
+                                    var link = document.createElement('a');
+                                    link.download = filename;
+                                    link.href = tempCanvas.toDataURL('image/png', 1.0);
+                                    link.click();
+
+                                    // Revert
+                                    chart._isExporting = false;
+                                    chart.options.devicePixelRatio = origPixelRatio;
+                                    chart.resize();
+                                    chart.update('none');
+                                
+                            }
+                            </script>
+                        <% } %>
+                    </div>
+
+
+                    <!-- Section 11 -->
+                    <div id="section-11" class="section">
+                        <% let bodySubSec = 4; %>
+                        <% if (typeof isLncRNA !== 'undefined' && isLncRNA) { %>
+                            <h4 id="section-5-8-4">5.<%= dgeSecNum %>.<%= bodySubSec++ %>. Gene Ontology (GO) analysis for significant differentially expressed lncRNA</h4>
+                        <% } else { %>
+                            <h4 id="section-5-8-4">5.<%= dgeSecNum %>.<%= bodySubSec++ %>. Gene Ontology (GO) analysis for significant DEG</h4>
+                        <% } %>
+                        <p>
+                            The Gene Ontology project provides controlled vocabularies of defined terms representing
+                            gene product
+                            properties. These cover three domains: Cellular Component, the parts of a cell or its
+                            extracellular
+                            environment; Molecular Function, the elemental activities of a gene product at the molecular
+                            level, such
+                            as binding or catalysis; and Biological Process, operations or sets of molecular events with
+                            a defined
+                            beginning and end, pertinent to the functioning of integrated living units: cells, tissues,
+                            organs, and
+                            organisms. GO was assigned to significant differentially expressed transcripts using
+                            Blast2go cli.
+                            Single gene can be assigned with multiple GO categories and hence multiple GO terms. The GO
+                            domain
+                            distribution is shown in table below:
+                        </p>
+
+                        <div class="table-wrapper">
+                            <div class="table-title">Table 5.<%= dgeSecNum %>.6: GO Distribution of Significantly Differential
+                                expression transcripts</div>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Sample Name</th>
+                                        <th>Significant DGE</th>
+                                        <th># Seq with GO</th>
+                                        <th>Biological Process</th>
+                                        <th>Cellular Component</th>
+                                        <th>Molecular Function</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% go_distribution.forEach(function(g) { %>
+                                        <tr>
+                                            <td>
+                                                <%= g.combination %>
+                                            </td>
+                                            <td>
+                                                <%= g.sig_dge %>
+                                            </td>
+                                            <td>
+                                                <%= g.sq_go %>
+                                            </td>
+                                            <td>
+                                                <%= g.bp %>
+                                            </td>
+                                            <td>
+                                                <%= g.cc %>
+                                            </td>
+                                            <td>
+                                                <%= g.mf %>
+                                            </td>
+                                        </tr>
+                                        <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <p>
+                            <%- static_snippets.go?.deliverables_note || '' %>
+                        </p>
+
+                        <% if (func_assets && (func_assets.kegg_results_xlsx || func_assets.kegg_pathway_image_src)) { %>
+                            <h4 id="section-5-8-5">5.<%= dgeSecNum %>.<%= bodySubSec++ %>. Pathway analysis for significant DGE</h4>
+                            <p>
+                                <%- static_snippets.pathway?.intro
+                                    || 'Ortholog assignment and mapping of Significant differentially expressed transcripts to the biological pathways were performed using KEGG automatic annotation server (KAAS).'
+                                    %>
+                            </p>
+
+                            <% if (func_assets && func_assets.kegg_results_preview &&
+                                func_assets.kegg_results_preview.length > 0) { %>
+                                <div class="table-wrapper">
+                                    <div class="table-title">Table 5.<%= dgeSecNum %>.7: KEGG pathway statistics for Significant
+                                        differentially expressed transcripts for
+                                        Comparison-1 </div>
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <% if (func_assets.kegg_results_preview[0]) { %>
+                                                    <% func_assets.kegg_results_preview[0].forEach(function(col) { %>
+                                                        <th>
+                                                            <%= col %>
+                                                        </th>
+                                                        <% }); %>
+                                                            <% } %>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% func_assets.kegg_results_preview.slice(1).forEach(function(row) { %>
+                                                <tr>
+                                                    <% row.forEach(function(cell) { %>
+                                                        <td>
+                                                            <%= cell %>
+                                                        </td>
+                                                        <% }); %>
+                                                </tr>
+                                                <% }); %>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="note-block">
+                                    <strong>Note:</strong><br>
+                                    (a) Non-specific organism pathway hits are obtained in pathway results due to lenient threshold (bit score: 60) applied in KAAS webserver.<br>
+                                    (b) Pathway stats for only one comparison has been shown above, however stats and images for all other combinations has been provided as a part of data deliverables <strong>&ldquo;07_Significant_DGE_pathways&rdquo;</strong>.
+                                </div>
+                                <% } %>
+
+                                    <% if (func_assets && func_assets.kegg_pathway_image_src) { %>
+                                        <div class="figure">
+                                            <img src="<%= func_assets.kegg_pathway_image_src %>" alt="KEGG pathway" />
+                                            <p class="caption">Figure 5.<%= dgeSecNum %>.5: Example of Comparison-1 KEGG pathway image:
+                                                Purple color entry
+                                                has been assigned to at
+                                                least one gene entry whereas a pink color entry corresponds to an ortholog
+                                                table
+                                                entry, which
+                                                corresponds to a gene that is a part of a functional unit on the pathway</p>
+                                        </div>
+                                        <% } %>
+
+                                            <% if (pathway_ex_figure_src && (!func_assets ||
+                                                !func_assets.kegg_pathway_image_src)) { %>
+                                                <div class="figure">
+                                                    <img src="<%= pathway_ex_figure_src %>" alt="KEGG pathway example" />
+                                                    <p class="caption">Figure 5.<%= dgeSecNum %>.5: Example of kegg pathway ko image for
+                                                        Comparison-1 DGE: Purple color entry has been assigned to at
+                                                        least one gene entry whereas a pink color entry corresponds to an
+                                                        ortholog table entry, which
+                                                        corresponds to a gene that is a part of a functional unit on the
+                                                        pathway. </p>
+                                                </div>
+                                                <% } %>
+                        <% } %>
+                    </div>
+
+

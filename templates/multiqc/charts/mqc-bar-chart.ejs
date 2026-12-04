@@ -1,0 +1,39 @@
+<% if (typeof data !== 'undefined' && data && data.length > 0) { %>
+<div class="mqc-plot-wrapper">
+  <canvas id="chart-<%= chartId %>" height="<%= typeof height !== 'undefined' ? height : 280 %>"></canvas>
+</div>
+<script>
+(function() {
+  var raw = <%= JSON.stringify(data) %>;
+  var labels = raw.map(function(r) { return r.sample_name || r.sample || ''; });
+  var totalReads = raw.map(function(r) { return r.total_reads || 0; });
+  var mappedReads = raw.map(function(r) { return r.mapped_reads || 0; });
+  var uniqueReads = raw.map(function(r) { return r.unique_reads || 0; });
+
+  var ctx = document.getElementById('chart-<%= chartId %>');
+  if (!ctx) return;
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [
+        { label: 'Uniquely Mapped', data: uniqueReads, backgroundColor: '#0d6efd' },
+        { label: 'Multi-mapped', data: mappedReads.map(function(m, i) { return m - uniqueReads[i]; }), backgroundColor: '#ffc107' },
+        { label: 'Unmapped', data: totalReads.map(function(t, i) { return t - mappedReads[i]; }), backgroundColor: '#dc3545' }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { font: { size: 11 } } } },
+      scales: {
+        x: { stacked: true, ticks: { font: { size: 10 }, maxRotation: 45 } },
+        y: { stacked: true, title: { display: true, text: 'Number of Reads', font: { size: 11 } } }
+      }
+    }
+  });
+})();
+</script>
+<% } else { %>
+  <p class="mqc-empty">No mapping statistics available.</p>
+<% } %>

@@ -1,0 +1,25 @@
+<% var sortable = (typeof sortable !== 'undefined') ? sortable : true; %>
+<table class="mqc-table" data-sortable="<%= sortable %>">
+  <thead>
+    <tr>
+      <% headers.forEach(function(h) { %>
+        <th><%= h %></th>
+      <% }); %>
+    </tr>
+  </thead>
+  <tbody>
+    <% if (rows && rows.length > 0) { %>
+      <% rows.forEach(function(row) { %>
+        <tr>
+          <% row.forEach(function(cell) { %>
+            <td><%- cell %></td>
+          <% }); %>
+        </tr>
+      <% }); %>
+    <% } else { %>
+      <tr>
+        <td colspan="<%= headers.length %>" class="mqc-empty">No data available</td>
+      </tr>
+    <% } %>
+  </tbody>
+</table>

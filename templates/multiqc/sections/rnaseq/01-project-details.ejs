@@ -1,0 +1,24 @@
+<%- include('../../components/mqc-card', {
+  id: 'sec-project',
+  title: 'Project Details',
+  icon: 'folder-open',
+  body: `
+    <p style="color:var(--bs-secondary-color);margin-bottom:1rem;">
+      Overview of the project specifications for <strong>${project_id || 'N/A'}</strong>.
+    </p>
+    ${include('../../components/mqc-table', {
+      headers: ['Parameter', 'Value'],
+      rows: [
+        ['Project ID', project_id || 'N/A'],
+        ['Report Date', report_date || date || 'N/A'],
+        ['Service Type', service_type || 'Transcriptome Sequencing'],
+        ['Platform', platform || 'Illumina Novaseq X Plus'],
+        ['Read Length', read_length || '2 × 150 PE'],
+        ['Data Throughput', data_throughput || '~06 GB / Sample'],
+        ['Project PI', project_pi || pi_name || 'N/A'],
+        ['Client', (client_name || '') + (client_org ? ' (' + client_org + ')' : '') || 'N/A']
+      ]
+    })}
+    ${warnings && warnings.length > 0 ? '<div style="margin-top:1rem;padding:0.75rem;background:var(--bs-warning-bg-subtle);border-left:4px solid var(--bs-warning);border-radius:0.25rem;"><strong>Warnings:</strong><ul style="margin:0.25rem 0 0 1rem;">' + warnings.map(function(w){return '<li style="font-size:0.85rem;">'+w+'</li>';}).join('') + '</ul></div>' : ''}
+  `
+}) %>

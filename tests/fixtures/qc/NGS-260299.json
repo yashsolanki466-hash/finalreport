@@ -1,0 +1,65 @@
+{
+  "ngsId": "260299",
+  "revision": 0,
+  "reportDate": "02/09/2026",
+  "pi": {
+    "title": "Dr.",
+    "name": "Gulshan Kumar"
+  },
+  "sampleType": "Mice Cell Line",
+  "totalSamples": 3,
+  "projectTitle": "Whole Genome Sequencing on Illumina NovaSeq X Plus Platform",
+  "analyte": "DNA",
+  "extraction": {
+    "mode": "extracted",
+    "method": "CTAB DNA isolation method"
+  },
+  "quant": {
+    "instrument": "Qubit\u00ae 4.0 Fluorometer",
+    "nanodropIncluded": false
+  },
+  "gel": {
+    "agarosePercent": 1.0,
+    "ladder": "Hind III DNA Ladder",
+    "images": [
+      {
+        "id": "gel1",
+        "file": "gel1.png",
+        "caption": "Figure 01. QC on 1.0 % agarose gel (L- Hind III DNA Ladder)"
+      }
+    ]
+  },
+  "showRemarksColumn": true,
+  "samples": [
+    {
+      "sn": 1,
+      "laneId": "1",
+      "sampleId": "C2C12 WT P17",
+      "concentration": 82.6,
+      "volume": 50,
+      "verdict": "PASS",
+      "remarks": "QC PASS"
+    },
+    {
+      "sn": 2,
+      "laneId": "2",
+      "sampleId": "C2C12 CRISPR-1 P23",
+      "concentration": 64.2,
+      "volume": 50,
+      "verdict": "PASS",
+      "remarks": "QC PASS"
+    },
+    {
+      "sn": 3,
+      "laneId": "3",
+      "sampleId": "C2C12 CRISPR-2 P25",
+      "concentration": 71.0,
+      "volume": 50,
+      "verdict": "PASS",
+      "remarks": "QC PASS"
+    }
+  ],
+  "extras": {
+    "customNote": "N/A"
+  }
+}

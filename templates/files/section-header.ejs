@@ -1,0 +1,23 @@
+<%
+  /**
+   * Section Header Component
+   * 
+   * Renders a section heading with number, title, and optional ID.
+   * Standardizes heading formatting across all report sections.
+   * 
+   * Parameters:
+   *   - number (string|number): Section number (e.g., '1', '5.1', '5.3.2')
+   *   - title (string): Section title text [REQUIRED]
+   *   - id (string): Optional HTML id attribute for linking
+   *   - level (number): Heading level (1-4). Default: 2
+   */
+  
+  const headingLevel = level || 2;
+  const Tag = `h${headingLevel}`;
+  const full_title = number ? `${number}. ${title}` : title;
+%>
+
+<<%= Tag %> <% if (id) { %>id="<%= id %>"<% } %>>
+  <span class="section-number"><%= number %></span>
+  <span class="section-title"><%= title %></span>
+</<%= Tag %>>

@@ -1,0 +1,58 @@
+<%
+  // ─── RNA-seq Section Order ───
+  var sectionOrder = [
+    { id: 'sec-project',    title: 'Project Details',            icon: 'folder-open' },
+    { id: 'sec-samples',    title: 'Sample Details',             icon: 'vials' },
+    { id: 'sec-methods',    title: 'Wet-lab Methods',            icon: 'flask' },
+    { id: 'sec-qc',         title: 'Library QC',                 icon: 'chart-bar' },
+    { id: 'sec-bioinfo',    title: 'Bioinformatics Overview',    icon: 'diagram-project' },
+    { id: 'sec-datastats',  title: 'Data Statistics',            icon: 'table' },
+    { id: 'sec-refgenome',  title: 'Reference Genome',           icon: 'dna' },
+    { id: 'sec-mapping',    title: 'Mapping',                    icon: 'arrows-left-right' },
+    { id: 'sec-assembly',   title: 'Transcript Assembly',        icon: 'puzzle-piece' },
+    { id: 'sec-novel',      title: 'Novel Isoforms',             icon: 'star' },
+    { id: 'sec-dge',        title: 'Differential Expression',    icon: 'chart-line' },
+    { id: 'sec-correlation',title: 'Correlation',                icon: 'braille' },
+    { id: 'sec-pca',        title: 'PCA',                        icon: 'circle-nodes' },
+    { id: 'sec-enrichment', title: 'Enrichment Analysis',        icon: 'chart-pie' },
+    { id: 'sec-deliver',    title: 'Deliverables',               icon: 'box-open' }
+  ];
+
+  // Build section body
+  var sections = [
+    { file: '01-project-details.ejs' },
+    { file: '02-sample-details.ejs' },
+    { file: '03-methods.ejs' },
+    { file: '04-library-qc.ejs' },
+    { file: '05-bioinformatics-overview.ejs' },
+    { file: '06-data-statistics.ejs' },
+    { file: '07-reference-genome.ejs' },
+    { file: '08-mapping.ejs' },
+    { file: '09-assembly.ejs' },
+    { file: '10-novel-isoforms.ejs' },
+    { file: '11-dge.ejs' },
+    { file: '12-correlation.ejs' },
+    { file: '13-pca.ejs' },
+    { file: '14-enrichment.ejs' },
+    { file: '15-deliverables.ejs' }
+  ];
+
+  // Assemble body by concatenating all section includes
+  var bodyContent = '';
+  sections.forEach(function(s) {
+    try {
+      bodyContent += include('../sections/rnaseq/' + s.file);
+    } catch(e) {
+      bodyContent += '<div class="mqc-empty">Section not available: ' + s.file + '</div>';
+    }
+  });
+%>
+<%- include('../base', {
+  theme: (typeof theme !== 'undefined' ? theme : 'dark'),
+  project_id: project_id,
+  sample_count: sample_count,
+  mqc_compressed_plotdata: (typeof mqc_compressed_plotdata !== 'undefined' ? mqc_compressed_plotdata : ''),
+  mqc_config: (typeof mqc_config !== 'undefined' ? mqc_config : {}),
+  sectionOrder: sectionOrder,
+  body: bodyContent
+}) %>

@@ -1,0 +1,19 @@
+<%- include('../../components/mqc-card', {
+  id: 'sec-project',
+  title: 'Project Details',
+  icon: 'folder-open',
+  body: `
+    <p style="font-size:0.87rem;color:var(--bs-secondary-color);">
+      16S metagenome amplicon sequencing and downstream analysis service overview.
+    </p>
+    ${include('../../components/mqc-table', {
+      headers: ['Parameter', 'Value'],
+      rows: [
+        ['Service Type', service_type || '16S Sequencing & Analysis on Illumina Platforms'],
+        ['Platform', platform || 'Illumina Miseq platform'],
+        ['Read Length', read_length || '2 X 300 PE'],
+        ['Data Throughput', data_throughput || '~1,00,000 reads/sample']
+      ]
+    })}
+  `
+}) %>

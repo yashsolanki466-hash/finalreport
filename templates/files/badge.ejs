@@ -1,0 +1,27 @@
+<%
+  /**
+   * Status Badge Component
+   * 
+   * Renders a small status indicator badge.
+   * Replaces repeated badge markup patterns.
+   * 
+   * Parameters:
+   *   - status (string): 'pass', 'warn', 'fail', 'info' (default: 'info')
+   *   - label (string): Badge label text [REQUIRED]
+   *   - small (boolean): Smaller badge variant (default: false)
+   */
+  
+  const status_map = {
+    'pass': 'status-pass',
+    'warn': 'status-warn',
+    'fail': 'status-fail',
+    'info': 'status-info'
+  };
+  
+  const badge_class = status_map[status || 'info'] || 'status-pass';
+  const badge_size = small ? 'status-badge-small' : 'status-badge';
+%>
+
+<span class="<%= badge_class %> <%= badge_size %>">
+  <%= label %>
+</span>

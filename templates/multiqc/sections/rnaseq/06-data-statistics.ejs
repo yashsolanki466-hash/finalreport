@@ -1,0 +1,17 @@
+<%- include('../../components/mqc-card', {
+  id: 'sec-datastats',
+  title: 'Data Statistics',
+  icon: 'table',
+  body: `
+    <p style="font-size:0.87rem;color:var(--bs-secondary-color);margin-bottom:1rem;">
+      Next-generation sequencing statistics generated on the Novaseq platform.
+    </p>
+    ${include('../../components/mqc-table', {
+      headers: ['Sample', 'Total Reads R1', 'Total Reads R2', 'Total Reads (R1+R2)', 'Total Bases', 'Data (GB)'],
+      rows: sequencing_stats && sequencing_stats.length > 0 ?
+        sequencing_stats.map(function(r) {
+          return [String(r.sample || ''), String(r.total_reads_r1 || 'N/A'), String(r.total_reads_r2 || 'N/A'), String(r.total_reads || 'N/A'), String(r.total_bases || 'N/A'), String(r.data_gb || 'N/A')];
+        }) : []
+    })}
+  `
+}) %>

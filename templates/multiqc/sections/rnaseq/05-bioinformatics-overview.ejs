@@ -1,0 +1,32 @@
+<%
+  var bioinfoSnippets = (static_snippets || {}).bioinformatics || {};
+  var workflowSnippets = (static_snippets || {}).workflow || {};
+  var softwareRows = (workflowSnippets.software_table && workflowSnippets.software_table.rows) || [
+    ['Trim Galore', '0.6.4', 'Adapter and low-quality data removal'],
+    ['STAR', '2.7.10', 'Mapping of reads to reference genome'],
+    ['Stringtie', '2.2.1', 'Reference based assembly'],
+    ['gffcompare', '0.12.6', 'Comparing reference genome GFF with merged GFF'],
+    ['Blastx', '2.30.0+', 'Similarity search against NCBI NR database'],
+    [dgeMethod || 'DESeq2', '', 'Differential expression analysis']
+  ];
+%>
+<%- include('../../components/mqc-card', {
+  id: 'sec-bioinfo',
+  title: 'Bioinformatics Analysis Overview',
+  icon: 'diagram-project',
+  body: `
+    <p style="font-size:0.87rem;">${bioinfoSnippets.analysis_intro || 'Bioinformatics analysis includes read filtering, mapping, assembly, differential expression, and functional annotation.'}</p>
+
+    ${workflow_figure_src ?
+      '<div style="margin:1rem 0;">' + include('../../components/mqc-image', { src: workflow_figure_src, alt: 'Workflow', caption: 'Figure 5.1: Bioinformatics Analysis Workflow' }) + '</div>' : ''}
+
+    <h6 style="font-size:0.85rem;margin-top:1rem;">5.1 Bioinformatics Workflow</h6>
+    <p style="font-size:0.87rem;">${bioinfoSnippets.workflow_narrative || 'Workflow overview: Raw data was filtered to remove adapters and low-quality bases. Clean reads were used for downstream analysis.'}</p>
+
+    <h6 style="font-size:0.85rem;margin-top:1rem;">5.2 Software Stack</h6>
+    ${include('../../components/mqc-table', {
+      headers: ['Software', 'Version', 'Application'],
+      rows: softwareRows
+    })}
+  `
+}) %>

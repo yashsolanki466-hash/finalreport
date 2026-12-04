@@ -1,0 +1,19 @@
+<%- include('../../components/mqc-card', {
+  id: 'sec-qc',
+  title: 'Library QC (TapeStation)',
+  icon: 'chart-bar',
+  body: `
+    <p style="font-size:0.87rem;color:var(--bs-secondary-color);">
+      Agilent High Sensitivity D1000 ScreenTape&reg; profiles for prepared libraries.
+    </p>
+    ${tapestation_images && tapestation_images.length > 0 ?
+      '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1rem;">' +
+      tapestation_images.map(function(img, idx) {
+        return '<div>' + include('../../components/mqc-image', {
+          src: img.src, alt: 'TapeStation Profile ' + (img.sample_id || ''), 
+          caption: ('Profile ' + (idx + 1) + ': ' + (img.sample_id || ''))
+        }) + '</div>';
+      }).join('') + '</div>' :
+      '<p class="mqc-empty">TapeStation profile images not supplied.</p>'}
+  `
+}) %>

@@ -1,0 +1,87 @@
+                <div id="section-9" class="section">
+                    <h3>5.6. Transcript assembly</h3>
+                    <p>
+                            <%= static_snippets.assembly?.stringtie_methodology
+                                || 'StringTie assembles transcripts from RNA-seq reads that have been aligned to the genome.'
+                                %>
+                        </p>
+                        <p>
+                            <%= static_snippets.assembly?.stringtie_merge || `After assembling each sample, the full set
+                                of assemblies is passed to StringTie's merge function.` %>
+                        </p>
+
+                        <% if (stringtie_merge_figure_src) { %>
+                            <div class="figure">
+                                <img src="<%= stringtie_merge_figure_src %>" alt="StringTie merge illustration" />
+                                <p class="caption">Figure 5.6.1: Explanation of merging transcript assemblies using
+                                    StringTie’s merge function. In this
+                                    example, four partial assemblies from four different samples are merged into two
+                                    transcripts A and
+                                    B. Samples 1 and 2 are both consistent with the reference annotation, which is used
+                                    here
+                                    to merge
+                                    and extend them to create transcript A. Samples 3 and 4 are consistent with each
+                                    other
+                                    but not with
+                                    the annotation, and these are merged to create transcript B. Please note that the 4
+                                    samples shown
+                                    here are for example purpose only (Ref: Micheal P et al., 2016)..</p>
+                            </div>
+                            <% } %>
+                                <p>The statistics of merged transcripts and individual transcript assembly is provided
+                                    in
+                                    the table below:
+                                </p>
+                                <div class="table-wrapper">
+                                    <div class="table-title">Table 5.6.1: Assembly Statistics</div>
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Sample Name</th>
+                                                <th># Assembled Transcripts</th>
+                                                <th>Total (bp)</th>
+                                                <th>Mean Size (bp)</th>
+                                                <th>Max Size (bp)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% if (!assembly_stats || assembly_stats.length===0) { %>
+                                                <tr>
+                                                    <td colspan="5">No assembly statistics found. Add assembly Excel or
+                                                        per-sample FASTA under <strong>04_transcript_sequences_fasta</strong>.</td>
+                                                </tr>
+                                                <% } else { assembly_stats.forEach(function(a) { %>
+                                                    <tr>
+                                                        <td>
+                                                            <%= a.sample %>
+                                                        </td>
+                                                        <td class="mono">
+                                                            <%= a.num_transcripts %>
+                                                        </td>
+                                                        <td class="mono">
+                                                            <%= a.total_bp || 'N/A' %>
+                                                        </td>
+                                                        <td>
+                                                            <%= a.mean_size %>
+                                                        </td>
+                                                        <td>
+                                                            <%= a.max_size || 'N/A' %>
+                                                        </td>
+                                                    </tr>
+                                                    <% }); } %>
+                                        </tbody>
+                                    </table>
+                                    <p> The output consists of assembled gene/transcript GTF file for all samples and
+                                        another GTF file resulting
+                                        from the merge step as described above. These files have been provided along
+                                        with
+                                        the deliverables in
+                                        the folder named <strong>"03_transcript_assembly_gtf"</strong>. In addition, the transcript
+                                        sequences
+                                        derived from
+                                        these individual assembly is provided in folder <strong>"04_transcript_sequences_fasta"</strong>.
+                                    </p>
+                                    <p style="margin-top: 12px; font-size: 12.5px; color: #333; font-style: italic; padding: 8px 12px; background: #f8fafc; border-left: 3px solid var(--secondary-color); border-radius: 2px; line-height: 1.6;">
+                                        <strong>Note:</strong> <strong>&ldquo;MSTRG&rdquo;</strong> in output files generated from StringTie stands for &ldquo;Merged StringTie Transcripts,&rdquo; followed by a unique number. This identifier is created by the StringTie merge step to label transcript isoforms that were not previously annotated in the reference genome used.
+                                    </p>
+                                </div>

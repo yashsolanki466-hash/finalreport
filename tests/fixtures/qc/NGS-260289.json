@@ -1,0 +1,73 @@
+{
+  "ngsId": "260289",
+  "revision": 0,
+  "reportDate": "01/09/2026",
+  "pi": {
+    "title": "Mr.",
+    "name": "Lokesh"
+  },
+  "sampleType": "Frozen Tissue",
+  "totalSamples": 4,
+  "projectTitle": "RNA Sequencing On Illumina NovaSeq X Plus Platform",
+  "analyte": "RNA",
+  "extraction": {
+    "mode": "extracted",
+    "method": "TRIzol extraction method"
+  },
+  "quant": {
+    "instrument": "Qubit\u00ae 4.0 Fluorometer",
+    "nanodropIncluded": false
+  },
+  "gel": {
+    "agarosePercent": 1.0,
+    "images": [
+      {
+        "id": "gel1",
+        "file": "gel1.png",
+        "caption": "Figure 01. QC on 1.0 % agarose gel"
+      }
+    ]
+  },
+  "showRemarksColumn": true,
+  "samples": [
+    {
+      "sn": 1,
+      "laneId": "1",
+      "sampleId": "FT-1",
+      "concentration": 142.0,
+      "volume": 50,
+      "verdict": "PASS",
+      "remarks": "QC PASS"
+    },
+    {
+      "sn": 2,
+      "laneId": "2",
+      "sampleId": "FT-2",
+      "concentration": 198.0,
+      "volume": 50,
+      "verdict": "PASS",
+      "remarks": "QC PASS"
+    },
+    {
+      "sn": 3,
+      "laneId": "3",
+      "sampleId": "FT-3",
+      "concentration": 230.0,
+      "volume": 50,
+      "verdict": "PASS",
+      "remarks": "QC PASS"
+    },
+    {
+      "sn": 4,
+      "laneId": "4",
+      "sampleId": "FT-4",
+      "concentration": 185.0,
+      "volume": 50,
+      "verdict": "PASS",
+      "remarks": "QC PASS"
+    }
+  ],
+  "extras": {
+    "customNote": "N/A"
+  }
+}

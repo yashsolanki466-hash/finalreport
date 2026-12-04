@@ -1,0 +1,146 @@
+{
+  "ngsId": "260395",
+  "revision": 0,
+  "reportDate": "20/11/2026",
+  "pi": {
+    "title": "Dr.",
+    "name": "Sudharson Narayanan"
+  },
+  "sampleType": "Fish Tissue",
+  "totalSamples": 12,
+  "projectTitle": "RNA Sequencing on Illumina Platform",
+  "analyte": "RNA",
+  "extraction": {
+    "mode": "extracted",
+    "method": "TRIzol isolation method"
+  },
+  "quant": {
+    "instrument": "Qubit\u00ae 4.0 Fluorometer",
+    "nanodropIncluded": true
+  },
+  "gel": {
+    "agarosePercent": 1.0,
+    "images": [
+      {
+        "id": "gel1",
+        "file": "gel1.png",
+        "caption": "Figure 01. QC on 1.0 % agarose gel"
+      }
+    ]
+  },
+  "showRemarksColumn": true,
+  "samples": [
+    {
+      "sn": 1,
+      "laneId": "1",
+      "sampleId": "C1",
+      "concentration": 12.0,
+      "volume": 50,
+      "verdict": "FAIL",
+      "remarks": "QC FAIL"
+    },
+    {
+      "sn": 2,
+      "laneId": "2",
+      "sampleId": "C3",
+      "concentration": 14.0,
+      "volume": 50,
+      "verdict": "FAIL",
+      "remarks": "QC FAIL"
+    },
+    {
+      "sn": 3,
+      "laneId": "3",
+      "sampleId": "C5",
+      "concentration": 11.5,
+      "volume": 50,
+      "verdict": "FAIL",
+      "remarks": "QC FAIL"
+    },
+    {
+      "sn": 4,
+      "laneId": "4",
+      "sampleId": "T114",
+      "concentration": 65.0,
+      "volume": 50,
+      "verdict": "PASS",
+      "remarks": "QC PASS"
+    },
+    {
+      "sn": 5,
+      "laneId": "5",
+      "sampleId": "T2-7",
+      "concentration": 10.6,
+      "volume": 50,
+      "verdict": "FAIL",
+      "remarks": "QC FAIL"
+    },
+    {
+      "sn": 6,
+      "laneId": "6",
+      "sampleId": "T2-14",
+      "concentration": 12.4,
+      "volume": 50,
+      "verdict": "FAIL",
+      "remarks": "QC FAIL"
+    },
+    {
+      "sn": 7,
+      "laneId": "7",
+      "sampleId": "T2-15",
+      "concentration": 15.6,
+      "volume": 50,
+      "verdict": "FAIL",
+      "remarks": "QC FAIL"
+    },
+    {
+      "sn": 8,
+      "laneId": "8",
+      "sampleId": "T115",
+      "concentration": 15.2,
+      "volume": 50,
+      "verdict": "FAIL",
+      "remarks": "QC FAIL"
+    },
+    {
+      "sn": 9,
+      "laneId": "9",
+      "sampleId": "T37",
+      "concentration": 17.2,
+      "volume": 50,
+      "verdict": "FAIL",
+      "remarks": "QC FAIL"
+    },
+    {
+      "sn": 10,
+      "laneId": "10",
+      "sampleId": "T19",
+      "concentration": 13.0,
+      "volume": 50,
+      "verdict": "FAIL",
+      "remarks": "QC FAIL"
+    },
+    {
+      "sn": 11,
+      "laneId": "11",
+      "sampleId": "T316",
+      "concentration": 12.0,
+      "volume": 50,
+      "verdict": "FAIL",
+      "remarks": "QC FAIL"
+    },
+    {
+      "sn": 12,
+      "laneId": "12",
+      "sampleId": "T318",
+      "concentration": null,
+      "concentrationFlag": "TOO_LOW",
+      "volume": 50,
+      "verdict": "FAIL",
+      "remarks": "QC FAIL"
+    }
+  ],
+  "extras": {
+    "customNote": "Resampling is required for the QC failed Samples."
+  }
+}

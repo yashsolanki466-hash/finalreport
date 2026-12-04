@@ -1,0 +1,52 @@
+<%- include('../../components/mqc-card', {
+  id: 'sec-qiime',
+  title: 'QIIME2 Overview',
+  icon: 'diagram-project',
+  body: `
+    <p style="font-size:0.87rem;color:var(--bs-secondary-color);">
+      Data was subjected to analysis by QIIME 2, an open-source microbiome data science platform.
+    </p>
+
+    <h6 style="font-size:0.85rem;margin-top:0.5rem;">QIIME2 Plugins Used for Analysis</h6>
+    ${include('../../components/mqc-table', {
+      headers: ['Plugin', 'Function'],
+      rows: [
+        ['demux', 'Plugin for demultiplexing & viewing sequence quality'],
+        ['cutadapt', 'Plugin for removing adapter sequences, primers, and other unwanted sequence from sequence data'],
+        ['vsearch', 'Plugin for joining paired-end clustering and dereplicating with vsearch'],
+        ['quality-filter', 'Plugin for PHRED-based filtering and trimming'],
+        ['deblur', 'Plugin for sequence quality control with Deblur'],
+        ['feature-table', 'Plugin for working with sample by feature tables'],
+        ['feature-classifier', 'Plugin for taxonomic classification'],
+        ['taxa', 'Plugin providing functionality for working with and visualizing taxonomic annotations of features'],
+        ['fragment-insertion', 'Plugin for extending phylogenies'],
+        ['diversity', 'Plugin for exploring community diversity'],
+        ['Q2-krona', 'Plugin for plotting krona graph']
+      ]
+    })}
+
+    <h6 style="font-size:0.85rem;margin-top:1rem;">Steps Executed During Analysis through QIIME</h6>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0.75rem;">
+      ${[
+        ['01', 'Data Import', 'Importing of demultiplexed paired-end fastq data as QIIME 2 artifacts.'],
+        ['02', 'Paired-End Joining', 'Joining of forward and reverse reads into a single sequence.'],
+        ['03', 'Quality Filtering', 'Filtering of joined reads based on quality to remove low-quality reads.'],
+        ['04', 'Denoising (ASVs)', 'Denoising reads with Deblur. 16S reference (88% OTUs from Greengenes 138) used as positive filter via local SortMeRNA alignment; not for characterization.'],
+        ['05', 'Taxonomy Assignment', 'Assigning taxonomy against V3-V4 region of SILVA 138 database using pre-fitted classify-sklearn taxonomy classifier.'],
+        ['06', 'Feature Filtration', 'Filtering feature table to remove rare variants, mitochondrial contaminants, and unclassified ASVs post-assignment.'],
+        ['07', 'Taxa Abundances', 'Generating interactive stacked barchart profiles of relative taxa abundances across samples.'],
+        ['08', 'OTU Heatmap', 'Generating OTU heatmaps at the genus level to display feature clustering and sample distribution.'],
+        ['09', 'Phylogenetic Tree', 'Building phylogenetic placement tree using SEPP method to locate short sequences in reference tree.'],
+        ['10', 'Rarefaction Curves', 'Plotting rarefaction curves to evaluate if sequencing depth is sufficient for community description.'],
+        ['11', 'Diversity Metrics', 'Calculating alpha-diversity and beta-diversity indices (Chao1, Shannon, Observed, Bray-Curtis matrix).'],
+        ['12', 'Krona Graph', 'Plotting Krona interactive graphs using combined feature table values and taxonomy info.']
+      ].map(function(step) {
+        return '<div style="border:1px solid var(--bs-border-color);border-radius:0.5rem;padding:0.75rem 1rem;">' +
+          '<div style="font-size:0.7rem;color:var(--bs-secondary-color);font-weight:700;text-transform:uppercase;letter-spacing:0.02em;">Step ' + step[0] + '</div>' +
+          '<div style="font-size:0.85rem;font-weight:700;margin-bottom:0.25rem;">' + step[1] + '</div>' +
+          '<div style="font-size:0.8rem;color:var(--bs-secondary-color);line-height:1.5;">' + step[2] + '</div>' +
+        '</div>';
+      }).join('')}
+    </div>
+  `
+}) %>

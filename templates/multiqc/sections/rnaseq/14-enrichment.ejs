@@ -1,0 +1,22 @@
+<%
+  var enrichmentPlots = (func_assets || {}).enrichment_plots || [];
+%>
+<%- include('../../components/mqc-card', {
+  id: 'sec-enrichment',
+  title: 'Enrichment Analysis (GO / KEGG)',
+  icon: 'chart-pie',
+  body: `
+    <p style="font-size:0.87rem;color:var(--bs-secondary-color);">
+      Functional enrichment analysis for significantly differentially expressed genes.
+    </p>
+    ${enrichmentPlots.length > 0 ?
+      '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1rem;">' +
+      enrichmentPlots.map(function(fig, idx) {
+        return '<div>' + include('../../components/mqc-image', {
+          src: fig.src, alt: 'Enrichment ' + (fig.comparison || ''),
+          caption: ((fig.comparison || '') + ' — ' + (fig.plotType || '') + ' (' + (fig.type || '') + ')').trim() || ('Enrichment plot ' + (idx + 1))
+        }) + '</div>';
+      }).join('') + '</div>' :
+      '<p class="mqc-empty">No enrichment plots available.</p>'}
+  `
+}) %>

@@ -1,0 +1,7 @@
+<figure class="mqc-figure">
+  <img src="<%= src %>" alt="<%= (typeof alt !== 'undefined' ? alt : '') %>" loading="lazy"
+    <% if (typeof width !== 'undefined' && width) { %> style="max-width:<%= width %>px;" <% } %>>
+  <% if (typeof caption !== 'undefined' && caption) { %>
+    <figcaption><%= caption %></figcaption>
+  <% } %>
+</figure>

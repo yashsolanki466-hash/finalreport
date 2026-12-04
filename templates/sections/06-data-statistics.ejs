@@ -1,0 +1,60 @@
+                <div id="section-6" class="section">
+                    <h3>5.3. Data statistics</h3>
+                    <p>
+                        <%= static_snippets.data_stats?.illumina_intro
+                            || 'Next-generation sequencing statistics for raw data generated on the Novaseq platform are provided in the table below.'
+                            %>
+                    </p>
+                    <div class="table-wrapper">
+                        <div class="table-title">Table 5.3.1: Sequencing Data Statistics</div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Sample</th>
+                                    <th>Total Reads in R1</th>
+                                    <th>Total Reads in R2</th>
+                                    <th>Total Reads (R1+R2)</th>
+                                    <th>Total Bases</th>
+                                    <th>Data (GB)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (!sequencing_stats || sequencing_stats.length===0) { %>
+                                    <tr>
+                                        <td colspan="6">No raw sequencing statistics found. Add Raw_stats.xlsx under
+                                            <strong>01_Raw_Data</strong>.</td>
+                                    </tr>
+                                    <% } else { sequencing_stats.forEach(function(s) { %>
+                                        <tr>
+                                            <td>
+                                                <%= s.sample %>
+                                            </td>
+                                            <td class="mono">
+                                                <%= s.total_reads_r1 || 'N/A' %>
+                                            </td>
+                                            <td class="mono">
+                                                <%= s.total_reads_r2 || 'N/A' %>
+                                            </td>
+                                            <td class="mono">
+                                                <%= s.total_reads || 'N/A' %>
+                                            </td>
+                                            <td class="mono">
+                                                <%= s.total_bases || 'N/A' %>
+                                            </td>
+                                            <td class="font-bold">
+                                                <%= s.data_gb || 'N/A' %>
+                                            </td>
+                                        </tr>
+                                        <% }); } %>
+                            </tbody>
+                        </table>
+                        <p>
+                            The raw data has been provided in data deliverables folder entitled <strong>“01_Raw_Data”</strong>. These
+                            reads were
+                            subjected to adapter filtration and low quality bases filtration before analysis to generate
+                            clean/high
+                            quality (HQ) reads.
+                    </div>
+                </div>
+
+                <!-- Section 7 -->

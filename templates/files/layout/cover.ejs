@@ -1,0 +1,48 @@
+        <div class="cover-page" style="display: flex; flex-direction: column; justify-content: space-between; min-height: 250mm; align-items: center; padding: 40px; position: relative; z-index: 1;">
+            
+            <!-- Header Logos -->
+            <header style="width: 100%; display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; border: none !important;">
+                <img src="<%= logo_path %>" alt="Unigenome Logo" class="cover-logo" style="height: 60px; object-fit: contain; border: none !important; margin: 0;">
+                <% if (typeof unipath_logo_path !== 'undefined' && unipath_logo_path) { %>
+                    <img src="<%= unipath_logo_path %>" alt="Unipath Logo" class="cover-logo" style="height: 60px; object-fit: contain; border: none !important; margin: 0;">
+                <% } %>
+            </header>
+
+            <!-- Main Title Section -->
+            <section style="display: flex; flex-direction: column; justify-content: center; margin: 40px 0; width: 100%; text-align: center !important; border: none !important;">
+                <div style="font-size: 34px; font-weight: bold; margin-bottom: 20px; text-align: center !important; color: black !important; font-family: var(--font-serif), Georgia, serif; line-height: 1.2;">Final Report of</div>
+                <div style="font-size: 30px; font-weight: bold; line-height: 1.6; text-align: center !important; color: black !important; font-family: var(--font-serif), Georgia, serif; margin-left: auto; margin-right: auto; max-width: 100%;">
+                    <%= typeof is_wgs !== 'undefined' && is_wgs ? 'Whole Genome Sequencing' : 'Whole Transcriptome Sequencing' %><br>
+                    &amp; Analysis on<br>
+                    Illumina Novaseq X Plus Platform
+                </div>
+                <div style="font-size: 20px; font-weight: bold; margin-top: 20px; text-align: center !important; color: black !important; font-family: var(--font-serif), Georgia, serif;">
+                    NGS ID: <%= typeof project_id !== 'undefined' ? project_id : '' %>
+                </div>
+            </section>
+
+            <!-- Submitted To Section -->
+            <section style="text-align: center !important; margin-bottom: 40px; width: 100%; border: none !important; padding: 0 !important;">
+                <p style="margin-bottom: 10px; font-size: 22px; color: #D67B27 !important; font-weight: bold !important; text-align: center !important; text-transform: none !important;">Submitted to:</p>
+                <p style="font-size: 22px; color: #D67B27 !important; font-weight: bold !important; margin: 0; text-align: center !important;">
+                    <%= typeof submitted_to !=='undefined' && submitted_to ? submitted_to : client_name %>
+                </p>
+                <p style="font-size: 22px; color: #D67B27 !important; font-weight: bold !important; margin: 4px 0 0 0; text-align: center !important;">
+                    <%= client_org %>
+                </p>
+                <p style="font-size: 22px; color: #D67B27 !important; font-weight: bold !important; margin: 4px 0 0 0; text-align: center !important;">
+                    India
+                </p>
+            </section>
+
+            <!-- Submitted By Section -->
+            <section style="text-align: center !important; color: #4A4A8A !important; font-size: 16px; margin-bottom: 20px; width: 100%; border: none !important; padding: 0 !important;">
+                <p style="margin-bottom: 4px; font-weight: 700; text-align: center !important;">Submitted by:</p>
+                <p style="font-weight: bold; font-size: 20px; margin-bottom: 4px; color: #2B2B68 !important; text-align: center !important;">Unigenome</p>
+                <p style="margin-bottom: 6px; text-align: center !important;">A life sciences division of Unipath Specialty Laboratory Ltd.</p>
+                <p style="margin: 0; text-align: center !important;">3rd Floor, PASL House | Beside Sahjanand College | Panjara pol, Ambawadi,</p>
+                <p style="margin: 0; text-align: center !important;">Ahmedabad – 380015 | Gujarat, India</p>
+                <p style="margin: 0; text-align: center !important;">Tel :- +91-79-66197701</p>
+                <p style="margin-top: 4px; text-align: center !important;"><span style="text-decoration: underline;">genomics@unipath.in</span> | <span style="text-decoration: underline;">www.unigenome.in</span></p>
+            </section>
+        </div>

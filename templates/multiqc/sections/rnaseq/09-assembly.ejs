@@ -1,0 +1,24 @@
+<%- include('../../components/mqc-card', {
+  id: 'sec-assembly',
+  title: 'Transcript Assembly',
+  icon: 'puzzle-piece',
+  body: `
+    <p style="font-size:0.87rem;color:var(--bs-secondary-color);margin-bottom:0.5rem;">
+      StringTie assembles transcripts from RNA-seq reads aligned to the genome.
+    </p>
+
+    ${stringtie_merge_figure_src ?
+      '<div style="margin:0.75rem 0;">' + include('../../components/mqc-image', {
+        src: stringtie_merge_figure_src, alt: 'StringTie merge', caption: 'Figure 5.6.1: Merging transcript assemblies using StringTie'
+      }) + '</div>' : ''}
+
+    <h6 style="font-size:0.85rem;margin-top:0.5rem;">Table 5.6.1: Assembly Statistics</h6>
+    ${include('../../components/mqc-table', {
+      headers: ['Sample Name', '# Assembled Transcripts', 'Total (bp)', 'Mean Size (bp)', 'Max Size (bp)'],
+      rows: assembly_stats && assembly_stats.length > 0 ?
+        assembly_stats.map(function(r) {
+          return [String(r.sample || ''), String(r.num_transcripts || ''), String(r.total_bp || 'N/A'), String(r.mean_size || ''), String(r.max_size || 'N/A')];
+        }) : []
+    })}
+  `
+}) %>

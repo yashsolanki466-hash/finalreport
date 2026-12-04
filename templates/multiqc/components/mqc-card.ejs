@@ -1,0 +1,24 @@
+<section id="<%= id %>" class="mqc-section-card">
+  <div class="mqc-section-header">
+    <div class="mqc-section-title-wrap">
+      <% if (typeof icon !== 'undefined' && icon) { %>
+        <i class="fa-solid fa-<%= icon %> mqc-section-icon"></i>
+      <% } %>
+      <h2 class="mqc-section-title"><%= title %></h2>
+      <% if (typeof badge !== 'undefined' && badge) { %>
+        <span class="mqc-badge mqc-badge-<%= badgeType || 'pass' %>"><%= badge %></span>
+      <% } %>
+    </div>
+    <div class="mqc-section-actions">
+      <button type="button" class="mqc-btn" onclick="this.closest('.mqc-section-card').classList.toggle('mqc-collapsed')" title="Collapse / Expand section">
+        <i class="fa-solid fa-compress"></i> Toggle
+      </button>
+      <button type="button" class="mqc-btn" title="Section help & details">
+        <i class="fa-solid fa-circle-question"></i> Help
+      </button>
+    </div>
+  </div>
+  <div class="mqc-section-body">
+    <%- body %>
+  </div>
+</section>

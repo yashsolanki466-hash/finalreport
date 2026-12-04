@@ -1,0 +1,42 @@
+<div class="inline-toc">
+    <h2>Table of Contents</h2>
+    <ul class="toc-list">
+        <% if (typeof toc !== 'undefined' && Array.isArray(toc)) { %>
+            <% toc.forEach(function(item) { %>
+                <li class="level-1">
+                    <a href="#<%= item.id %>">
+                        <span class="title"><%= item.label %></span>
+                        <span class="dots"></span>
+                        <span class="page">...</span>
+                    </a>
+                </li>
+                <% if (item.children && item.children.length > 0) { %>
+                    <% item.children.forEach(function(child) { %>
+                        <li class="level-2">
+                            <a href="#<%= child.id %>">
+                                <span class="title"><%= child.label %></span>
+                                <span class="dots"></span>
+                                <span class="page">...</span>
+                            </a>
+                        </li>
+                    <% }) %>
+                <% } %>
+            <% }) %>
+        <% } else { %>
+            <li class="level-1">
+                <a href="#section-1">
+                    <span class="title">1. Project Details</span>
+                    <span class="dots"></span>
+                    <span class="page">...</span>
+                </a>
+            </li>
+            <li class="level-1">
+                <a href="#section-7">
+                    <span class="title">7. Bioinformatics Analysis</span>
+                    <span class="dots"></span>
+                    <span class="page">...</span>
+                </a>
+            </li>
+        <% } %>
+    </ul>
+</div>

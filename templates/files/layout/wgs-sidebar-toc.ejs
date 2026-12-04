@@ -1,0 +1,36 @@
+<div id="TOC">
+    <div class="toc-header">
+        <img src="<%= typeof logo_path !== 'undefined' ? logo_path : '' %>" alt="Unigenome Logo">
+        <div class="toc-tag">NGS Report</div>
+        <div class="toc-project-id">NGS ID: <%= typeof project_id !== 'undefined' ? project_id : '' %></div>
+    </div>
+    <ul>
+        <% if (typeof toc !== 'undefined' && Array.isArray(toc)) { %>
+            <% toc.forEach(function(item, idx) { %>
+                <% if (item.children && item.children.length > 0) { %>
+                    <li class="has-children">
+                        <div class="toc-row">
+                            <a href="#<%= item.id %>" <%= idx === 0 ? 'class="active"' : '' %>><%= item.label %></a>
+                            <span class="toc-toggle-btn"><i data-lucide="chevron-down" style="width: 16px; height: 16px;"></i></span>
+                        </div>
+                        <ul class="toc-submenu">
+                            <% item.children.forEach(function(child) { %>
+                                <li><a href="#<%= child.id %>" class="toc-level-2"><%= child.label %></a></li>
+                            <% }) %>
+                        </ul>
+                    </li>
+                <% } else { %>
+                    <li>
+                        <div class="toc-row">
+                            <a href="#<%= item.id %>" <%= idx === 0 ? 'class="active"' : '' %>><%= item.label %></a>
+                        </div>
+                    </li>
+                <% } %>
+            <% }) %>
+        <% } else { %>
+            <li><a href="#section-1" class="active">1 Project Details</a></li>
+            <li><a href="#section-2">2 Sample Details</a></li>
+            <li><a href="#section-7">7 Bioinformatics Analysis</a></li>
+        <% } %>
+    </ul>
+</div>

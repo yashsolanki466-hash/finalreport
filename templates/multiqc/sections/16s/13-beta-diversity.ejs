@@ -1,0 +1,39 @@
+<%
+  function isPlaceholderSrc(src) {
+    if (!src) return true;
+    const lower = String(src).toLowerCase();
+    return lower.includes('workflow.png') || lower.includes('workflow.svg');
+  }
+%>
+<%- include('../../components/mqc-card', {
+  id: 'sec-beta',
+  title: 'Beta Diversity',
+  icon: 'share-nodes',
+  body: `
+    <p style="font-size:0.87rem;color:var(--mqc-muted);">
+      Beta diversity measures the differences between microbial communities. Dissimilarity matrix and coordinate results obtained for Bray-Curtis are shown below.
+    </p>
+
+    ${typeof metagenome_beta_matrix !== 'undefined' && metagenome_beta_matrix && metagenome_beta_matrix.rows && metagenome_beta_matrix.rows.length > 0 ?
+      '<h6 style="font-size:0.85rem;text-transform:uppercase;letter-spacing:0.04em;">Bray-Curtis Distance Matrix</h6>' +
+      include('../../components/mqc-table', {
+        headers: metagenome_beta_matrix.headers || [], rows: metagenome_beta_matrix.rows
+      }) : ''}
+
+    ${typeof metagenome_pcoa_src !== 'undefined' && metagenome_pcoa_src && !isPlaceholderSrc(metagenome_pcoa_src) ?
+      '<div class="mqc-figure" style="margin-top:1.25rem;">' + include('../../components/mqc-image', {
+        src: metagenome_pcoa_src, alt: 'Principal Coordinates Plot', caption: 'Figure 7: Principal Coordinates plot based on Bray-Curtis distance'
+      }) + '</div>' :
+      (typeof metagenome_pcoa_html_src !== 'undefined' && metagenome_pcoa_html_src ?
+        '<div class="mqc-iframe-wrap"><iframe src="' + metagenome_pcoa_html_src + '" style="height:700px;width:100%;border:none;"></iframe></div>' : '')}
+
+    ${typeof metagenome_pcoa_html_src !== 'undefined' && metagenome_pcoa_html_src ?
+      '<div style="text-align:right;margin-top:0.5rem;">' +
+        '<a href="' + metagenome_pcoa_html_src + '" target="_blank" class="mqc-btn" style="text-decoration:none;">' +
+          '<i class="fa-solid fa-arrow-up-right-from-square"></i> Open Interactive PCoA Emperor Plot (HTML)' +
+        '</a>' +
+      '</div>' : ''}
+
+    ${(typeof metagenome_beta_matrix !== 'undefined' && metagenome_beta_matrix) || (typeof metagenome_pcoa_src !== 'undefined' && metagenome_pcoa_src && !isPlaceholderSrc(metagenome_pcoa_src)) || (typeof metagenome_pcoa_html_src !== 'undefined' && metagenome_pcoa_html_src) ? '' : '<p class="mqc-empty">No beta diversity data available.</p>'}
+  `
+}) %>

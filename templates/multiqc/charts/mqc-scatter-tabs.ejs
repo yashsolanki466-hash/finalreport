@@ -1,0 +1,100 @@
+<% if (typeof dgeFigures !== 'undefined' && dgeFigures && dgeFigures.length > 0) { %>
+<ul class="nav nav-tabs" role="tablist" style="margin-bottom:0.75rem;">
+  <% dgeFigures.forEach(function(fig, idx) { %>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link<%= idx === 0 ? ' active' : '' %>" data-bs-toggle="tab"
+        data-bs-target="#scatter-<%= chartId %>-<%= idx %>" type="button" role="tab"
+        style="font-size:0.82rem;">
+        <%= fig.comparison || ('Comparison ' + (idx + 1)) %>
+      </button>
+    </li>
+  <% }); %>
+</ul>
+<div class="tab-content">
+  <% dgeFigures.forEach(function(fig, idx) { %>
+    <div class="tab-pane fade<%= idx === 0 ? ' show active' : '' %>" id="scatter-<%= chartId %>-<%= idx %>" role="tabpanel">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <!-- MA Plot -->
+        <div class="mqc-plot-wrapper">
+          <h6 style="text-align:center;margin:0.25rem 0;font-size:0.82rem;">MA Plot</h6>
+          <canvas id="ma-<%= chartId %>-<%= idx %>" height="220"></canvas>
+        </div>
+        <!-- Volcano Plot -->
+        <div class="mqc-plot-wrapper">
+          <h6 style="text-align:center;margin:0.25rem 0;font-size:0.82rem;">Volcano Plot</h6>
+          <canvas id="vol-<%= chartId %>-<%= idx %>" height="220"></canvas>
+        </div>
+      </div>
+    </div>
+  <% }); %>
+</div>
+
+<script>
+(function() {
+  var figs = <%= JSON.stringify(dgeFigures.map(function(f) {
+    return {
+      comparison: f.comparison || '',
+      maData: f.plot_data_json ? (typeof f.plot_data_json === 'string' ? JSON.parse(f.plot_data_json) : f.plot_data_json) : null,
+      volcanoData: f.plot_data_json ? (typeof f.plot_data_json === 'string' ? JSON.parse(f.plot_data_json) : f.plot_data_json) : null
+    };
+  })) %>;
+
+  var sigColors = { up: 'rgba(220,53,69,0.6)', down: 'rgba(13,110,253,0.6)', ns: 'rgba(108,117,125,0.25)' };
+
+  figs.forEach(function(fig, i) {
+    // MA Plot
+    if (fig.maData && fig.maData.ma) {
+      var ma = fig.maData.ma;
+      var maCtx = document.getElementById('ma-<%= chartId %>-' + i);
+      if (maCtx) {
+        new Chart(maCtx, {
+          type: 'scatter',
+          data: {
+            datasets: [
+              { label: 'Up', data: (ma.up || []).map(function(p) { return {x: p[0], y: p[1]}; }), backgroundColor: sigColors.up, pointRadius: 1.5 },
+              { label: 'Down', data: (ma.down || []).map(function(p) { return {x: p[0], y: p[1]}; }), backgroundColor: sigColors.down, pointRadius: 1.5 },
+              { label: 'NS', data: (ma.ns || []).map(function(p) { return {x: p[0], y: p[1]}; }), backgroundColor: sigColors.ns, pointRadius: 1 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: true, labels: { font: { size: 9 } } }, title: { display: false } },
+            scales: {
+              x: { title: { display: true, text: 'Mean Expression (log2)', font: { size: 10 } }, ticks: { font: { size: 9 } } },
+              y: { title: { display: true, text: 'log2 Fold Change', font: { size: 10 } }, ticks: { font: { size: 9 } } }
+            }
+          }
+        });
+      }
+    }
+    // Volcano Plot
+    if (fig.volcanoData && fig.volcanoData.volcano) {
+      var vol = fig.volcanoData.volcano;
+      var volCtx = document.getElementById('vol-<%= chartId %>-' + i);
+      if (volCtx) {
+        new Chart(volCtx, {
+          type: 'scatter',
+          data: {
+            datasets: [
+              { label: 'Up', data: (vol.up || []).map(function(p) { return {x: p[0], y: p[1]}; }), backgroundColor: sigColors.up, pointRadius: 1.5 },
+              { label: 'Down', data: (vol.down || []).map(function(p) { return {x: p[0], y: p[1]}; }), backgroundColor: sigColors.down, pointRadius: 1.5 },
+              { label: 'NS', data: (vol.ns || []).map(function(p) { return {x: p[0], y: p[1]}; }), backgroundColor: sigColors.ns, pointRadius: 1 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: true, labels: { font: { size: 9 } } }, title: { display: false } },
+            scales: {
+              x: { title: { display: true, text: 'log2 Fold Change', font: { size: 10 } }, ticks: { font: { size: 9 } } },
+              y: { title: { display: true, text: '-log10(p-value)', font: { size: 10 } }, ticks: { font: { size: 9 } } }
+            }
+          }
+        });
+      }
+    }
+  });
+})();
+</script>
+<% } else { %>
+  <p class="mqc-empty">No DGE figure data available.</p>
+<% } %>

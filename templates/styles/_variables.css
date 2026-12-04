@@ -1,0 +1,135 @@
+/* ============================================================================
+ * DESIGN TOKENS - Single Source of Truth
+ * 
+ * This file contains all CSS custom properties for the RNA-Seq report template.
+ * Change values here to update appearance throughout the entire report.
+ * ============================================================================ */
+
+:root {
+    /* ========== COLOR PALETTE ========== */
+    /* Primary Brand Color */
+    --color-primary: #E06D1B;
+    --color-primary-hover: #C25A0F;
+    --color-primary-soft: #FDF1E7;
+    
+    /* Secondary Brand Color */
+    --color-secondary: #0F2547;
+    --color-secondary-soft: #EEF2F8;
+    
+    /* Accent Color */
+    --color-accent: #2B6CB0;
+    --color-accent-soft: #E8F1FB;
+    
+    /* Text Colors */
+    --color-text-main: #1C2430;
+    --color-text-muted: #5B6B7F;
+    --color-text-faint: #8A97A8;
+    
+    /* Background Colors */
+    --color-bg-body: #F3F4F7;
+    --color-bg-sidebar: rgba(255, 255, 255, 0.88);
+    --color-bg-paper: #FFFFFF;
+    
+    /* Borders */
+    --color-border: #E3E7ED;
+    --color-border-soft: #EDF0F4;
+    
+    /* Status Colors */
+    --color-success: #15803D;
+    --color-success-soft: #E9F7EF;
+    --color-warning: #B7791F;
+    --color-warning-soft: #FCF3DE;
+    --color-error: #B42318;
+    --color-error-soft: #FCEAE8;
+
+    /* ========== TYPOGRAPHY ========== */
+    --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --font-ui: 'Outfit', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+    
+    /* Font Sizes (scale) */
+    --font-size-xs: 10.5px;
+    --font-size-sm: 11px;
+    --font-size-base: 12.5px;
+    --font-size-md: 13px;
+    --font-size-lg: 14px;
+    --font-size-xl: 15px;
+    --font-size-2xl: 16px;
+    --font-size-3xl: 18px;
+    --font-size-4xl: 20px;
+    --font-size-5xl: 21px;
+    --font-size-6xl: 22px;
+    --font-size-7xl: 24px;
+    --font-size-8xl: 28px;
+    --font-size-9xl: 34px;
+    
+    /* Font Weights */
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    
+    /* Line Heights */
+    --line-height-tight: 1.4;
+    --line-height-normal: 1.55;
+    --line-height-relaxed: 1.7;
+
+    /* ========== SPACING SCALE ========== */
+    --space-0: 0;
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 14px;
+    --space-5: 16px;
+    --space-6: 18px;
+    --space-7: 22px;
+    --space-8: 24px;
+    --space-9: 28px;
+    --space-10: 30px;
+    --space-11: 32px;
+    --space-12: 34px;
+    --space-13: 40px;
+    --space-14: 48px;
+    --space-15: 56px;
+
+    /* ========== SHADOWS ========== */
+    --shadow-card: 0 1px 2px rgba(15, 37, 71, 0.04), 0 8px 24px -8px rgba(15, 37, 71, 0.10);
+    --shadow-card-hover: 0 1px 2px rgba(15, 37, 71, 0.05), 0 16px 36px -10px rgba(15, 37, 71, 0.16);
+    --shadow-lg: 0 0 40px rgba(15, 37, 71, 0.18);
+
+    /* ========== BORDER RADIUS ========== */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --radius-full: 20px;
+
+    /* ========== EFFECTS ========== */
+    --blur-glass: blur(16px);
+
+    /* ========== TRANSITIONS ========== */
+    --transition-fast: 0.15s ease;
+    --transition-normal: 0.2s ease;
+    --transition-smooth: 0.25s ease;
+    --transition-slow: 0.3s ease;
+
+    /* ========== LAYOUT ========== */
+    --sidebar-width: 292px;
+    --container-max-width: 1080px;
+    --container-padding: 40px;
+    --section-padding: 48px 56px;
+
+    /* ========== Z-INDEX SCALE ========== */
+    --z-base: 0;
+    --z-dropdown: 100;
+    --z-sticky: 500;
+    --z-fixed: 1000;
+    --z-modal: 1010;
+}
+
+/* Print-specific color adjustments */
+@media print {
+    :root {
+        --color-bg-body: #FFFFFF;
+        --color-text-main: #000000;
+    }
+}

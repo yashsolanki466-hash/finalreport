@@ -1,0 +1,19 @@
+kind = "design-system"
+previewPath = "/wisdom-reading-library-design-system/"
+title = "Wisdom Reading Library Design System"
+description = "A reusable design system extracted from the Wisdom Reading Library operations app: evergreen workspace surfaces, parchment backgrounds, brass accents, editorial typography, and calm high-density controls for staff-facing products."
+version = "1.0.0"
+id = "artifacts/wisdom-reading-library-design-system"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/wisdom-reading-library-design-system/" ]
+localPort = 19586
+
+[services.development]
+run = "pnpm --filter @workspace/wisdom-reading-library-design-system run dev"
+
+[services.env]
+PORT = "19586"
+BASE_PATH = "/wisdom-reading-library-design-system/"

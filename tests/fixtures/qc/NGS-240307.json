@@ -1,0 +1,49 @@
+{
+  "ngsId": "240307",
+  "revision": 0,
+  "reportDate": "12/02/2025",
+  "pi": {
+    "title": "Mr.",
+    "name": "Rohit"
+  },
+  "sampleType": "Cell pellet in PBS",
+  "totalSamples": 1,
+  "projectTitle": "Bacterial Whole Genome Sequencing & Analysis on Illumina Novaseq X Plus Platform",
+  "analyte": "DNA",
+  "extraction": {
+    "mode": "extracted",
+    "method": "CTAB method",
+    "attempts": 2
+  },
+  "quant": {
+    "instrument": "Qubit\u00ae 4.0 Fluorometer",
+    "nanodropIncluded": false
+  },
+  "gel": {
+    "agarosePercent": 1.0,
+    "ladder": "HIND III DNA LADDER",
+    "images": [
+      {
+        "id": "gel1",
+        "file": "gel1.png",
+        "caption": "QC on 1% agarose gel"
+      }
+    ]
+  },
+  "showRemarksColumn": true,
+  "samples": [
+    {
+      "sn": 1,
+      "laneId": "1",
+      "sampleId": "IIPT 1",
+      "concentration": 50.8,
+      "volume": 50,
+      "verdict": "FAIL",
+      "remarks": "QC FAIL"
+    }
+  ],
+  "extras": {
+    "identification": null,
+    "customNote": "RE-SAMPLE REQUIRED"
+  }
+}

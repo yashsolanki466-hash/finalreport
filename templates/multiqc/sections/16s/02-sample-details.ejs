@@ -1,0 +1,20 @@
+<%- include('../../components/mqc-card', {
+  id: 'sec-samples',
+  title: 'Sample Details',
+  icon: 'vials',
+  body: `
+    <p style="font-size:0.87rem;color:var(--bs-secondary-color);">
+      Details of the submitted samples and prepared libraries.
+    </p>
+    ${include('../../components/mqc-table', {
+      headers: ['Parameter', 'Value'],
+      rows: [
+        ['Type of Sample', sample_type || 'Root'],
+        ['No. of Samples', String(sample_count || 0)],
+        ['Sample Name', Array.isArray(samples) ? samples.join(', ') : ''],
+        ['Shipping condition', shipping_condition || 'NA'],
+        ['No. Of libraries prepared', no_of_libraries_prepared || String(sample_count || 0)]
+      ]
+    })}
+  `
+}) %>

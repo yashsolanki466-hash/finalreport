@@ -1,0 +1,36 @@
+<%- include('../../components/mqc-card', {
+  id: 'sec-alpha',
+  title: 'Alpha Diversity',
+  icon: 'seedling',
+  body: `
+    <p style="font-size:0.87rem;color:var(--mqc-muted);">
+      Alpha diversity or within-sample diversity summarizes species richness using different metrics (Chao1, Shannon, Observed Features, ACE, Simpson Evenness). Data Deliverables for the same are provided entitled &ldquo;08_Alpha_diversity&rdquo;.
+    </p>
+
+    ${typeof metagenome_alpha_diversity !== 'undefined' && metagenome_alpha_diversity && metagenome_alpha_diversity.length > 0 ?
+      '<h6 style="font-size:0.85rem;margin-top:0.75rem;text-transform:uppercase;letter-spacing:0.04em;">Alpha Diversity Statistics</h6>' +
+      include('../../components/mqc-table', {
+        headers: ['Sample ID', 'Chao1', 'Shannon', 'Observed Features', 'ACE', 'Simpson Evenness'],
+        rows: metagenome_alpha_diversity.map(function(row) {
+          return [
+            String(row.sample_id || ''),
+            String(row.chao1 || 'N/A'),
+            String(row.shannon || 'N/A'),
+            String(row.observed_features || 'N/A'),
+            String(row.ace || 'N/A'),
+            String(row.simpson_e || 'N/A')
+          ];
+        })
+      }) :
+      '<p class="mqc-empty">No alpha diversity statistics table available.</p>'}
+
+    ${typeof metagenome_alpha_plot_src !== 'undefined' && metagenome_alpha_plot_src ?
+      '<div class="mqc-figure" style="margin-top:1.25rem;">' +
+        include('../../components/mqc-image', {
+          src: metagenome_alpha_plot_src,
+          alt: 'Alpha Diversity Plot',
+          caption: 'Figure 5: Alpha diversity metrics plot across samples'
+        }) +
+      '</div>' : ''}
+  `
+}) %>

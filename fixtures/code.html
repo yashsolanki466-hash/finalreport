@@ -1,0 +1,1392 @@
+<!DOCTYPE html><html lang="en" data-theme="light"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unigenome | Interactive Enrichment Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary: #F47920;
+      --primary-hover: #e06810;
+      --primary-soft: rgba(244, 121, 32, 0.12);
+      --primary-glow: rgba(244, 121, 32, 0.25);
+      
+      --brand-navy: #1A365D;
+      --brand-navy-light: #2A4365;
+      
+      --ink: #0F172A;
+      --ink-secondary: #334155;
+      --muted: #64748B;
+      --muted-light: #94A3B8;
+      
+      --bg-page: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --border: #E2E8F0;
+      --border-focus: #CBD5E1;
+      
+      --up: #E11D48;
+      --up-soft: rgba(225, 29, 72, 0.1);
+      --down: #2563EB;
+      --down-soft: rgba(37, 99, 235, 0.1);
+      --success: #059669;
+      
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 12px 28px -6px rgba(15, 23, 42, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+      
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      
+      --font-sans: 'Space Grotesk', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: 'JetBrains Mono', SFMono-Regular, monospace;
+      --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    html[data-theme="dark"] {
+      --primary: #F47920;
+      --primary-hover: #ff8c3a;
+      --primary-soft: rgba(244, 121, 32, 0.2);
+      --primary-glow: rgba(244, 121, 32, 0.35);
+      
+      --brand-navy: #0B192C;
+      --brand-navy-light: #1E3E62;
+      
+      --ink: #F8FAFC;
+      --ink-secondary: #CBD5E1;
+      --muted: #94A3B8;
+      --muted-light: #64748B;
+      
+      --bg-page: #090D14;
+      --bg-card: #111827;
+      --bg-subtle: #1F2937;
+      --border: #2D3748;
+      --border-focus: #4A5568;
+      
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 6px 16px -2px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 16px 32px -8px rgba(0, 0, 0, 0.6);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Top App Navigation */
+    .app-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-section {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .brand-icon-box {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--primary) 0%, #D95D08 100%);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFF;
+      box-shadow: 0 2px 8px var(--primary-glow);
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
+    }
+
+    .suite-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(244, 121, 32, 0.25);
+    }
+
+    .module-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .btn-icon:hover {
+      background: var(--bg-subtle);
+      color: var(--ink);
+      border-color: var(--border-focus);
+    }
+
+    /* Sub-Control Bar: Filter Criteria + KPIs */
+    .control-ribbon {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .select-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px 10px 2px 12px;
+      transition: var(--transition);
+    }
+
+    .select-wrap:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-soft);
+    }
+
+    .select-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-right: 8px;
+    }
+
+    .custom-select {
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      padding: 6px 4px;
+      cursor: pointer;
+    }
+
+    .custom-select option {
+      background: var(--bg-card);
+      color: var(--ink);
+    }
+
+    .kpi-cluster {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .kpi-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .kpi-num {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+      line-height: 1.2;
+    }
+
+    .kpi-badge.highlight {
+      border-color: rgba(244, 121, 32, 0.3);
+      background: var(--primary-soft);
+    }
+
+    .kpi-badge.highlight .kpi-num {
+      color: var(--primary);
+    }
+
+    /* Main App Layout */
+    .app-viewport {
+      display: flex;
+      flex: 1;
+      height: calc(100vh - 124px);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Left Plots Area */
+    .charts-arena {
+      flex: 1;
+      min-width: 0;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      overflow-y: auto;
+    }
+
+    .charts-arena.single-col {
+      grid-template-columns: 1fr;
+    }
+
+    .chart-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 380px;
+      position: relative;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .chart-panel:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-focus);
+    }
+
+    .chart-panel-header {
+      padding: 12px 16px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .panel-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .panel-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .panel-subtag {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--bg-subtle);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .panel-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tool-btn {
+      height: 28px;
+      padding: 0 8px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      color: var(--muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: var(--transition);
+    }
+
+    .tool-btn:hover {
+      color: var(--ink);
+      background: var(--border);
+    }
+
+    .tool-btn svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    .chart-stage {
+      flex: 1;
+      padding: 12px 14px;
+      display: flex;
+      align-items: stretch;
+      gap: 12px;
+      position: relative;
+      min-height: 0;
+    }
+
+    .chart-canvas-container {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      position: relative;
+    }
+
+    .chart-canvas-container canvas {
+      display: block;
+    }
+
+    /* Scales & Visual Legends */
+    .vis-legend-rail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      gap: 6px;
+      flex-shrink: 0;
+      width: 58px;
+    }
+
+    .rail-heading {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      margin-bottom: 4px;
+    }
+
+    .color-ramp-wrap {
+      display: flex;
+      gap: 4px;
+      height: 100px;
+    }
+
+    .color-ramp-bar {
+      width: 10px;
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(to bottom, #cf5e5e 0%, #cc8877 35%, #8888aa 65%, #357ebd 100%);
+    }
+
+    .color-ramp-labels {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 8.5px;
+      font-family: var(--font-mono);
+      color: var(--ink-secondary);
+    }
+
+    .size-legend-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 6px 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      align-items: flex-start;
+      justify-content: center;
+      font-size: 9px;
+      color: var(--ink-secondary);
+      flex-shrink: 0;
+    }
+
+    .size-legend-title {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .size-item-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .size-bubble-preview {
+      border-radius: 50%;
+      border: 1.5px solid var(--muted);
+      background: transparent;
+      flex-shrink: 0;
+    }
+
+    /* Right Explorer Drawer / Sidebar */
+    .explorer-sidebar {
+      width: 440px;
+      background: var(--bg-card);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: -2px 0 8px rgba(15, 23, 42, 0.03);
+      position: relative;
+      z-index: 20;
+    }
+
+    .explorer-sidebar.collapsed {
+      width: 0;
+      overflow: hidden;
+      border-left: none;
+    }
+
+    .explorer-top {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+
+    .explorer-head-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .explorer-heading {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .explorer-counter-tag {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .search-input-box {
+      position: relative;
+    }
+
+    .search-input-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-input-box input {
+      width: 100%;
+      padding: 8px 12px 8px 34px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      background: var(--bg-subtle);
+      color: var(--ink);
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .search-input-box input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-soft);
+      background: var(--bg-card);
+    }
+
+    .active-chips-tray {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .active-chips-tray:empty {
+      display: none;
+    }
+
+    .term-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--primary-soft);
+      border: 1px solid rgba(244, 121, 32, 0.3);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .term-chip button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      padding: 1px;
+    }
+
+    .term-chip button:hover {
+      color: var(--primary);
+    }
+
+    /* Table Component */
+    .table-scroll-container {
+      flex: 1;
+      overflow-y: auto;
+      min-height: 0;
+    }
+
+    .data-grid {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: left;
+    }
+
+    .data-grid thead th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--bg-subtle);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .data-grid tbody tr {
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.1s;
+    }
+
+    .data-grid tbody tr:hover {
+      background: var(--bg-subtle);
+    }
+
+    .data-grid tbody tr.selected {
+      background: var(--primary-soft);
+      box-shadow: inset 3px 0 0 var(--primary);
+    }
+
+    .data-grid td {
+      padding: 8px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .term-cell-flex {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 250px;
+    }
+
+    .dot-indicator {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .term-name-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 12px;
+    }
+
+    /* Bottom Info Status Bar */
+    .app-footer {
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      padding: 8px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .status-hint {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pulse-indicator {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    /* Responsive Media Queries */
+    @media (max-width: 1200px) {
+      .charts-arena {
+        grid-template-columns: 1fr;
+      }
+      .explorer-sidebar {
+        width: 380px;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .app-viewport {
+        flex-direction: column;
+        height: auto;
+        overflow: visible;
+      }
+      .explorer-sidebar {
+        width: 100% !important;
+        border-left: none;
+        border-top: 1px solid var(--border);
+        height: 480px;
+      }
+      .charts-arena {
+        overflow: visible;
+      }
+    }
+  </style>
+</head>
+<body style="height: 100vh; max-height: 100vh; overflow: hidden; display: flex; flex-direction: column;">
+  <!-- Global App Header -->
+  <header class="app-header">
+    <div class="brand-section">
+      <div class="brand-logo-badge">
+        <div class="brand-icon-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+          </svg>
+        </div>
+        <span class="">UNIGENOME</span>
+      </div>
+      <div class="brand-divider"></div>
+      <span class="suite-badge">Analytics Suite</span>
+      <span class="module-title">Enrichment Explorer</span>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn-icon" id="theme-toggle" type="button" aria-label="Toggle Theme" title="Toggle Theme">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+      </button>
+      <button class="tool-btn" id="sidebar-toggle-btn" type="button" onclick="toggleSidebar()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="15" y1="3" x2="15" y2="21"></line>
+        </svg>
+        <span class="">Toggle Term Table</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Filter Ribbon & KPIs -->
+  <section class="control-ribbon">
+    <div class="filter-group">
+      <div class="select-wrap">
+        <span class="select-label">Comparison</span>
+        <select class="custom-select" id="comp-select" onchange="renderEnrichment()">
+          <option value="C1">C1: Untreated vs Mutant</option>
+          <option value="C2">C2: Baseline vs Treated</option>
+        </select>
+      </div>
+
+      <div class="select-wrap">
+        <span class="select-label">Ontology</span>
+        <select class="custom-select" id="type-select" onchange="renderEnrichment()">
+          <option value="GO">Gene Ontology (GO)</option>
+          <option value="KEGG">KEGG Pathways</option>
+        </select>
+      </div>
+
+      <div class="select-wrap">
+        <span class="select-label">Regulation</span>
+        <select class="custom-select" id="dir-select" onchange="renderEnrichment()">
+          <option value="Down">Downregulated</option>
+          <option value="Up">Upregulated</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="kpi-cluster">
+      <div class="kpi-badge">
+        <div>
+          <div class="kpi-num" id="kpi-total">8</div>
+          <div class="kpi-label">Tested Terms</div>
+        </div>
+      </div>
+      <div class="kpi-badge highlight">
+        <div>
+          <div class="kpi-num" id="kpi-sig">8</div>
+          <div class="kpi-label">Significant (p.adj &lt; 0.05)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Viewport -->
+  <main class="app-viewport" style="flex: 1 1 0%; min-height: 0px; height: auto; display: flex; overflow: hidden;">
+    <!-- Visual Charts Arena -->
+    <section class="charts-arena" id="charts-arena" style="flex: 1 1 0%; min-height: 0px; height: 100%; display: grid; align-items: stretch; overflow: hidden;">
+      <!-- Barplot Card -->
+      <article class="chart-panel" id="card-barplot" style="height: 100%; display: flex; flex-direction: column; min-height: 0px; flex: 1 1 0%;">
+        <div class="chart-panel-header">
+          <div class="panel-title-wrap">
+            <span class="panel-title">Enrichment Barplot</span>
+            <span class="panel-subtag">Top 20 Terms by Padj</span>
+          </div>
+          <div class="panel-toolbar">
+            <button class="tool-btn" onclick="zoomChart('barplot', 0.8)" title="Zoom Out">-</button>
+            <button class="tool-btn" onclick="resetChartZoom('barplot')" title="Reset Zoom">1:1</button>
+            <button class="tool-btn" onclick="zoomChart('barplot', 1.25)" title="Zoom In">+</button>
+            <button class="tool-btn" onclick="downloadChart('barplot', 'Enrichment_Barplot.png')" title="Export PNG">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path>
+              </svg>
+              Export
+            </button>
+          </div>
+        </div>
+        <div class="chart-stage" style="flex: 1 1 0%; min-height: 0px; display: flex; align-items: stretch;">
+          <div class="chart-canvas-container">
+            <canvas id="barplot" style="box-sizing: border-box; cursor: default; display: block; height: 409px; width: 296px;" width="296" height="409"></canvas>
+          </div>
+          <div class="vis-legend-rail">
+            <span class="rail-heading">Adjusted P-Value</span>
+            <div class="color-ramp-wrap">
+              <div class="color-ramp-bar"></div>
+              <div class="color-ramp-labels" id="bar-ticks"><span class="">6.0e-4</span><span class="">0.008</span><span class="">0.016</span><span class="">0.023</span><span class="">0.031</span></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Dotplot Card -->
+      <article class="chart-panel" id="card-dotplot" style="height: 100%; display: flex; flex-direction: column; min-height: 0px; flex: 1 1 0%;">
+        <div class="chart-panel-header">
+          <div class="panel-title-wrap">
+            <span class="panel-title">Enrichment Dotplot</span>
+            <span class="panel-subtag">Gene Ratio vs Significance</span>
+          </div>
+          <div class="panel-toolbar">
+            <button class="tool-btn" onclick="zoomChart('dotplot', 0.8)" title="Zoom Out">-</button>
+            <button class="tool-btn" onclick="resetChartZoom('dotplot')" title="Reset Zoom">1:1</button>
+            <button class="tool-btn" onclick="zoomChart('dotplot', 1.25)" title="Zoom In">+</button>
+            <button class="tool-btn" onclick="downloadChart('dotplot', 'Enrichment_Dotplot.png')" title="Export PNG">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path>
+              </svg>
+              Export
+            </button>
+          </div>
+        </div>
+        <div class="chart-stage" style="flex: 1 1 0%; min-height: 0px; display: flex; align-items: stretch;">
+          <div class="chart-canvas-container">
+            <canvas id="dotplot" style="box-sizing: border-box; display: block; height: 409px; width: 218.4px;" width="218" height="409"></canvas>
+          </div>
+          <div class="vis-legend-rail">
+            <span class="rail-heading">Adjusted P-Value</span>
+            <div class="color-ramp-wrap">
+              <div class="color-ramp-bar"></div>
+              <div class="color-ramp-labels" id="dot-ticks"><span class="">6.0e-4</span><span class="">0.008</span><span class="">0.016</span><span class="">0.023</span><span class="">0.031</span></div>
+            </div>
+          </div>
+          <div class="size-legend-box" id="size-legend"><span class="size-legend-title">Count</span><div class="size-item-row"><div class="size-bubble-preview" style="width:8px;height:8px"></div><span class="">2</span></div><div class="size-item-row"><div class="size-bubble-preview" style="width:22px;height:22px"></div><span class="">3</span></div><div class="size-item-row"><div class="size-bubble-preview" style="width:36px;height:36px"></div><span class="">4</span></div></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Side Explorer Drawer -->
+    <aside class="explorer-sidebar" id="explorer-sidebar" style="height: 100%; display: flex; flex-direction: column; min-height: 0px;">
+      <div class="explorer-top">
+        <div class="explorer-head-title-row">
+          <div class="explorer-heading">
+            <span class="">Term Explorer</span>
+            <span class="explorer-counter-tag" id="terms-counter">8</span>
+          </div>
+        </div>
+        <div class="search-input-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="term-search" placeholder="Filter terms or GO IDs..." autocomplete="off" oninput="filterTermTable()">
+        </div>
+        <div class="active-chips-tray" id="enr-chips"></div>
+      </div>
+      
+      <div class="table-scroll-container" style="flex: 1 1 0%; min-height: 0px; overflow-y: auto;">
+        <table class="data-grid" id="results-table">
+          <thead>
+            <tr>
+              <th class="">Functional Term</th>
+              <th style="text-align: right;" class="">Count</th>
+              <th style="text-align: right;" class="">p.adjust</th>
+            </tr>
+          </thead>
+          <tbody><tr data-term="GO:0044205" title="'de novo' UMP biosynthetic process"><td class=""><div class="term-cell-flex"><span class="dot-indicator" style="background:var(--primary)"></span><span class="term-name-text">'de novo' UMP biosynthetic process</span></div></td><td style="text-align:right" class="">4</td><td style="text-align:right" class="">5.98e-4</td></tr><tr data-term="GO:0070395" title="lipoteichoic acid biosynthetic process"><td class=""><div class="term-cell-flex"><span class="dot-indicator" style="background:var(--primary)"></span><span class="term-name-text">lipoteichoic acid biosynthetic process</span></div></td><td style="text-align:right" class="">3</td><td style="text-align:right" class="">2.08e-2</td></tr><tr data-term="GO:0008152" title="metabolic process"><td class=""><div class="term-cell-flex"><span class="dot-indicator" style="background:var(--primary)"></span><span class="term-name-text">metabolic process</span></div></td><td style="text-align:right" class="">2</td><td style="text-align:right" class="">2.08e-2</td></tr><tr data-term="GO:0019546" title="arginine deiminase pathway"><td class=""><div class="term-cell-flex"><span class="dot-indicator" style="background:var(--primary)"></span><span class="term-name-text">arginine deiminase pathway</span></div></td><td style="text-align:right" class="">2</td><td style="text-align:right" class="">2.08e-2</td></tr><tr data-term="GO:0019547" title="arginine catabolic process to ornithine"><td class=""><div class="term-cell-flex"><span class="dot-indicator" style="background:var(--primary)"></span><span class="term-name-text">arginine catabolic process to ornithine</span></div></td><td style="text-align:right" class="">2</td><td style="text-align:right" class="">2.08e-2</td></tr><tr data-term="GO:0060567" title="negative regulation of termination of DNA-templated transcription"><td class=""><div class="term-cell-flex"><span class="dot-indicator" style="background:var(--primary)"></span><span class="term-name-text">negative regulation of termination of DNA-templated transcription</span></div></td><td style="text-align:right" class="">2</td><td style="text-align:right" class="">2.08e-2</td></tr><tr data-term="GO:0006207" title="'de novo' pyrimidine nucleobase biosynthetic process"><td class=""><div class="term-cell-flex"><span class="dot-indicator" style="background:var(--primary)"></span><span class="term-name-text">'de novo' pyrimidine nucleobase biosynthetic process</span></div></td><td style="text-align:right" class="">2</td><td style="text-align:right" class="">3.05e-2</td></tr><tr data-term="GO:0006629" title="lipid metabolic process"><td class=""><div class="term-cell-flex"><span class="dot-indicator" style="background:var(--primary)"></span><span class="term-name-text">lipid metabolic process</span></div></td><td style="text-align:right" class="">2</td><td style="text-align:right" class="">3.05e-2</td></tr></tbody>
+        </table>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Status Footer -->
+  <footer class="app-footer">
+    <div class="status-hint">
+      <div class="pulse-indicator"></div>
+      <span class="">Ready • Click any term or graph marker to cross-filter across views</span>
+    </div>
+    <div class="">Unigenome Scientific Analytics v2.4</div>
+  </footer>
+
+  <script>
+    var enrichmentData = [{"comparison":"C1","type":"GO","direction":"Down","results":[{"ID":"GO:0044205","Description":"'de novo' UMP biosynthetic process","GeneRatio":"4/31","BgRatio":"6/1197","RichFactor":0.666666666666667,"FoldEnrichment":25.741935483871,"zScore":9.90263053905351,"pvalue":0.00000534641672593083,"p.adjust":0.000149699668326063,"qvalue":0.0000844171061989079,"geneID":"SAOUHSC_01169/SAOUHSC_01171/SAOUHSC_01166/SAOUHSC_01170","Count":4},{"ID":"GO:0009231","Description":"riboflavin biosynthetic process","GeneRatio":"4/31","BgRatio":"7/1197","RichFactor":0.571428571428571,"FoldEnrichment":22.0645161290323,"zScore":9.11012190206202,"pvalue":0.000012249139105571,"p.adjust":0.000171487947477994,"qvalue":0.0000967037297808238,"geneID":"SAOUHSC_01887/SAOUHSC_01888/SAOUHSC_01889/SAOUHSC_01886","Count":4},{"ID":"GO:0019877","Description":"diaminopimelate biosynthetic process","GeneRatio":"3/31","BgRatio":"4/1197","RichFactor":0.75,"FoldEnrichment":28.9596774193548,"zScore":9.12933390887309,"pvalue":0.0000619500109905229,"p.adjust":0.000578200102578214,"qvalue":0.000326052689423805,"geneID":"SAOUHSC_01395/SAOUHSC_01396/SAOUHSC_01394","Count":3},{"ID":"GO:0009086","Description":"methionine biosynthetic process","GeneRatio":"3/31","BgRatio":"5/1197","RichFactor":0.6,"FoldEnrichment":23.1677419354839,"zScore":8.09590667055297,"pvalue":0.000152152530192921,"p.adjust":0.00106506771135045,"qvalue":0.000600602092866794,"geneID":"SAOUHSC_01320/SAOUHSC_00338/SAOUHSC_00339","Count":3},{"ID":"GO:0009088","Description":"threonine biosynthetic process","GeneRatio":"3/31","BgRatio":"6/1197","RichFactor":0.5,"FoldEnrichment":19.3064516129032,"zScore":7.32691373000374,"pvalue":0.000298958643659911,"p.adjust":0.0016741684044955,"qvalue":0.000944079927347088,"geneID":"SAOUHSC_01320/SAOUHSC_01395/SAOUHSC_01394","Count":3},{"ID":"GO:0009089","Description":"lysine biosynthetic process via diaminopimelate","GeneRatio":"3/31","BgRatio":"9/1197","RichFactor":0.333333333333333,"FoldEnrichment":12.8709677419355,"zScore":5.82634665670701,"pvalue":0.00119067101847224,"p.adjust":0.00555646475287046,"qvalue":0.00313334478545327,"geneID":"SAOUHSC_01395/SAOUHSC_01396/SAOUHSC_01394","Count":3},{"ID":"GO:0019546","Description":"arginine deiminase pathway","GeneRatio":"2/31","BgRatio":"3/1197","RichFactor":0.666666666666667,"FoldEnrichment":25.741935483871,"zScore":6.99341491791345,"pvalue":0.00191732251803295,"p.adjust":0.00671062881311534,"qvalue":0.0037841891803282,"geneID":"SAOUHSC_02965/SAOUHSC_02969","Count":2},{"ID":"GO:0019547","Description":"arginine catabolic process to ornithine","GeneRatio":"2/31","BgRatio":"3/1197","RichFactor":0.666666666666667,"FoldEnrichment":25.741935483871,"zScore":6.99341491791345,"pvalue":0.00191732251803295,"p.adjust":0.00671062881311534,"qvalue":0.0037841891803282,"geneID":"SAOUHSC_02968/SAOUHSC_02969","Count":2},{"ID":"GO:0006207","Description":"'de novo' pyrimidine nucleobase biosynthetic process","GeneRatio":"2/31","BgRatio":"4/1197","RichFactor":0.5,"FoldEnrichment":19.3064516129032,"zScore":5.97738332077932,"pvalue":0.00377269502507539,"p.adjust":0.0117372734113456,"qvalue":0.00661876320188664,"geneID":"SAOUHSC_01171/SAOUHSC_01166","Count":2},{"ID":"GO:0006526","Description":"arginine biosynthetic process","GeneRatio":"2/31","BgRatio":"7/1197","RichFactor":0.285714285714286,"FoldEnrichment":11.0322580645161,"zScore":4.33881762870029,"pvalue":0.0125765516861015,"p.adjust":0.0320130406555312,"qvalue":0.018052466535074,"geneID":"SAOUHSC_01169/SAOUHSC_01170","Count":2},{"ID":"GO:0006541","Description":"glutamine metabolic process","GeneRatio":"2/31","BgRatio":"7/1197","RichFactor":0.285714285714286,"FoldEnrichment":11.0322580645161,"zScore":4.33881762870029,"pvalue":0.0125765516861015,"p.adjust":0.0320130406555312,"qvalue":0.018052466535074,"geneID":"SAOUHSC_01169/SAOUHSC_01170","Count":2},{"ID":"GO:0009097","Description":"isoleucine biosynthetic process","GeneRatio":"2/31","BgRatio":"9/1197","RichFactor":0.222222222222222,"FoldEnrichment":8.58064516129032,"zScore":3.72062897914714,"pvalue":0.0208733458820811,"p.adjust":0.048704473724856,"qvalue":0.027464928792212,"geneID":"SAOUHSC_01320/SAOUHSC_01395","Count":2}]},{"comparison":"C1","type":"GO","direction":"Down","results":[]},{"comparison":"C1","type":"GO","direction":"Down","results":[{"ID":"GO:0016597","Description":"amino acid binding","GeneRatio":"2/31","BgRatio":"3/1380","RichFactor":0.666666666666667,"FoldEnrichment":29.6774193548387,"zScore":7.53512965552422,"pvalue":0.00144552149399261,"p.adjust":0.0332469943618301,"qvalue":0.0304320314524761,"geneID":"SAOUHSC_02968/SAOUHSC_01166","Count":2},{"ID":"GO:0050661","Description":"NADP binding","GeneRatio":"3/31","BgRatio":"15/1380","RichFactor":0.2,"FoldEnrichment":8.90322580645161,"zScore":4.66380839183665,"pvalue":0.00389331059543901,"p.adjust":0.0447730718475486,"qvalue":0.0409822167940948,"geneID":"SAOUHSC_01889/SAOUHSC_01320/SAOUHSC_01395","Count":3}]},{"comparison":"C1","type":"GO","direction":"Up","results":[{"ID":"GO:0035821","Description":"modulation of process of another organism","GeneRatio":"3/35","BgRatio":"6/1197","RichFactor":0.5,"FoldEnrichment":17.1,"zScore":6.85870570516827,"pvalue":0.000431977476446678,"p.adjust":0.00691163962314685,"qvalue":0.00613862729687385,"geneID":"SAOUHSC_02260/SAOUHSC_02708/SAOUHSC_02710","Count":3},{"ID":"GO:0044179","Description":"hemolysis in another organism","GeneRatio":"3/35","BgRatio":"6/1197","RichFactor":0.5,"FoldEnrichment":17.1,"zScore":6.85870570516827,"pvalue":0.000431977476446678,"p.adjust":0.00691163962314685,"qvalue":0.00613862729687385,"geneID":"SAOUHSC_02260/SAOUHSC_02708/SAOUHSC_02710","Count":3}]},{"comparison":"C1","type":"GO","direction":"Up","results":[{"ID":"GO:0005576","Description":"extracellular region","GeneRatio":"9/45","BgRatio":"63/1169","RichFactor":0.142857142857143,"FoldEnrichment":3.71111111111111,"zScore":4.42470734022305,"pvalue":0.000409115678452576,"p.adjust":0.00286380974916803,"qvalue":0.00258388849548996,"geneID":"SAOUHSC_00094/SAOUHSC_00257/SAOUHSC_02260/SAOUHSC_02708/SAOUHSC_02710/SAOUHSC_01115/SAOUHSC_01135/SAOUHSC_01136/SAOUHSC_01953","Count":9}]},{"comparison":"C1","type":"GO","direction":"Up","results":[{"ID":"GO:0090729","Description":"toxin activity","GeneRatio":"3/45","BgRatio":"6/1380","RichFactor":0.5,"FoldEnrichment":15.3333333333333,"zScore":6.45769035456974,"pvalue":0.000605829599981614,"p.adjust":0.0224156951993197,"qvalue":0.0216823225256578,"geneID":"SAOUHSC_02260/SAOUHSC_02708/SAOUHSC_02710","Count":3}]},{"comparison":"C1","type":"KEGG","direction":"Down","results":[{"ID":"sao00300","Description":"Lysine biosynthesis","GeneRatio":"6/41","BgRatio":"12/1009","RichFactor":0.5,"FoldEnrichment":12.3048780487805,"zScore":8.10388820850463,"pvalue":0.00000239782057646984,"p.adjust":0.0000767302584470348,"qvalue":0.0000530044548482806,"geneID":"SAOUHSC_01320/SAOUHSC_01395/SAOUHSC_01396/SAOUHSC_01397/SAOUHSC_01398/SAOUHSC_01394","Count":6},{"category":"Genetic Information Processing","subcategory":"Translation","ID":"sao03010","Description":"Ribosome","GeneRatio":"10/41","BgRatio":"71/1009","RichFactor":0.140845070422535,"FoldEnrichment":3.46616283064239,"zScore":4.43337041529968,"pvalue":0.000302723760872448,"p.adjust":0.00441724436067957,"qvalue":0.00305138590704839,"geneID":"SAOUHSC_R0009/SAOUHSC_R00010/SAOUHSC_R0008/SAOUHSC_R0006/SAOUHSC_R0007/SAOUHSC_R00013/SAOUHSC_R00014/SAOUHSC_R00012/SAOUHSC_R00016/SAOUHSC_R00015","Count":10},{"category":"Metabolism","subcategory":"Metabolism of cofactors and vitamins","ID":"sao00740","Description":"Riboflavin metabolism","GeneRatio":"4/41","BgRatio":"10/1009","RichFactor":0.4,"FoldEnrichment":9.84390243902439,"zScore":5.78156902129933,"pvalue":0.00041411665881371,"p.adjust":0.00441724436067957,"qvalue":0.00305138590704839,"geneID":"SAOUHSC_01887/SAOUHSC_01888/SAOUHSC_01889/SAOUHSC_01886","Count":4},{"category":"Metabolism","subcategory":"Nucleotide metabolism","ID":"sao00240","Description":"Pyrimidine metabolism","GeneRatio":"6/41","BgRatio":"28/1009","RichFactor":0.214285714285714,"FoldEnrichment":5.27351916376307,"zScore":4.71753014026416,"pvalue":0.000600666250305693,"p.adjust":0.00480533000244555,"qvalue":0.00331947138326831,"geneID":"SAOUHSC_01168/SAOUHSC_01169/SAOUHSC_01171/SAOUHSC_01166/SAOUHSC_01170/SAOUHSC_02942","Count":6},{"category":"Metabolism","subcategory":"Amino acid metabolism","ID":"sao00220","Description":"Arginine biosynthesis","GeneRatio":"5/41","BgRatio":"20/1009","RichFactor":0.25,"FoldEnrichment":6.15243902439024,"zScore":4.78755998785315,"pvalue":0.000854405251503214,"p.adjust":0.00546819360962057,"qvalue":0.00377737058559316,"geneID":"SAOUHSC_01169/SAOUHSC_02965/SAOUHSC_02968/SAOUHSC_02969/SAOUHSC_01170","Count":5},{"category":"Metabolism","subcategory":"Amino acid metabolism","ID":"sao00270","Description":"Cysteine and methionine metabolism","GeneRatio":"5/41","BgRatio":"25/1009","RichFactor":0.2,"FoldEnrichment":4.9219512195122,"zScore":4.08469053075886,"pvalue":0.00251650452646604,"p.adjust":0.0134213574744855,"qvalue":0.0092713324659275,"geneID":"SAOUHSC_01320/SAOUHSC_01395/SAOUHSC_01394/SAOUHSC_00338/SAOUHSC_00339","Count":5},{"category":"Metabolism","subcategory":"Global and overview maps","ID":"sao01110","Description":"Biosynthesis of secondary metabolites","GeneRatio":"19/41","BgRatio":"278/1009","RichFactor":0.0683453237410072,"FoldEnrichment":1.68196174767503,"zScore":2.74794629217049,"pvalue":0.00669575591492922,"p.adjust":0.0306091698968193,"qvalue":0.0211444923629344,"geneID":"SAOUHSC_00113/SAOUHSC_00608/SAOUHSC_01169/SAOUHSC_01887/SAOUHSC_01888/SAOUHSC_01889/SAOUHSC_02965/SAOUHSC_02968/SAOUHSC_02969/SAOUHSC_01320/SAOUHSC_01395/SAOUHSC_01396/SAOUHSC_01397/SAOUHSC_01398/SAOUHSC_01886/SAOUHSC_01394/SAOUHSC_00338/SAOUHSC_00339/SAOUHSC_01170","Count":19}]},{"comparison":"C1","type":"KEGG","direction":"Up","results":[{"category":"Metabolism","subcategory":"Lipid metabolism","ID":"sao00071","Description":"Fatty acid degradation","GeneRatio":"4/36","BgRatio":"10/1009","RichFactor":0.4,"FoldEnrichment":11.2111111111111,"zScore":6.23900529391995,"pvalue":0.000246839667885443,"p.adjust":0.00937990737964685,"qvalue":0.00883426179800534,"geneID":"SAOUHSC_00195/SAOUHSC_00196/SAOUHSC_00197/SAOUHSC_00198","Count":4}]},{"comparison":"C2","type":"GO","direction":"Down","results":[{"ID":"GO:0044205","Description":"'de novo' UMP biosynthetic process","GeneRatio":"4/40","BgRatio":"6/1197","RichFactor":0.666666666666667,"FoldEnrichment":19.95,"zScore":8.64884003697758,"pvalue":0.0000153384518734655,"p.adjust":0.000598199623065154,"qvalue":0.000419789209168529,"geneID":"SAOUHSC_01169/SAOUHSC_01171/SAOUHSC_01166/SAOUHSC_01170","Count":4},{"ID":"GO:0070395","Description":"lipoteichoic acid biosynthetic process","GeneRatio":"3/40","BgRatio":"7/1197","RichFactor":0.428571428571429,"FoldEnrichment":12.825,"zScore":5.83183992465565,"pvalue":0.00110405308212732,"p.adjust":0.0207983119523386,"qvalue":0.0145953066332201,"geneID":"SAOUHSC_00869/SAOUHSC_00871/SAOUHSC_00872","Count":3},{"ID":"GO:0008152","Description":"metabolic process","GeneRatio":"2/40","BgRatio":"3/1197","RichFactor":0.666666666666667,"FoldEnrichment":19.95,"zScore":6.10796562577071,"pvalue":0.00319974030035978,"p.adjust":0.0207983119523386,"qvalue":0.0145953066332201,"geneID":"SAOUHSC_00671/SAOUHSC_02887","Count":2},{"ID":"GO:0019546","Description":"arginine deiminase pathway","GeneRatio":"2/40","BgRatio":"3/1197","RichFactor":0.666666666666667,"FoldEnrichment":19.95,"zScore":6.10796562577071,"pvalue":0.00319974030035978,"p.adjust":0.0207983119523386,"qvalue":0.0145953066332201,"geneID":"SAOUHSC_02965/SAOUHSC_02969","Count":2},{"ID":"GO:0019547","Description":"arginine catabolic process to ornithine","GeneRatio":"2/40","BgRatio":"3/1197","RichFactor":0.666666666666667,"FoldEnrichment":19.95,"zScore":6.10796562577071,"pvalue":0.00319974030035978,"p.adjust":0.0207983119523386,"qvalue":0.0145953066332201,"geneID":"SAOUHSC_02968/SAOUHSC_02969","Count":2},{"ID":"GO:0060567","Description":"negative regulation of termination of DNA-templated transcription","GeneRatio":"2/40","BgRatio":"3/1197","RichFactor":0.666666666666667,"FoldEnrichment":19.95,"zScore":6.10796562577071,"pvalue":0.00319974030035978,"p.adjust":0.0207983119523386,"qvalue":0.0145953066332201,"geneID":"SAOUHSC_01403/SAOUHSC_03045","Count":2},{"ID":"GO:0006207","Description":"'de novo' pyrimidine nucleobase biosynthetic process","GeneRatio":"2/40","BgRatio":"4/1197","RichFactor":0.5,"FoldEnrichment":14.9625,"zScore":5.19878510492089,"pvalue":0.00626409817824221,"p.adjust":0.0305374786189308,"qvalue":0.0214298095571444,"geneID":"SAOUHSC_01171/SAOUHSC_01166","Count":2},{"ID":"GO:0006629","Description":"lipid metabolic process","GeneRatio":"2/40","BgRatio":"4/1197","RichFactor":0.5,"FoldEnrichment":14.9625,"zScore":5.19878510492089,"pvalue":0.00626409817824221,"p.adjust":0.0305374786189308,"qvalue":0.0214298095571444,"geneID":"SAOUHSC_01359/SAOUHSC_00897","Count":2}]},{"comparison":"C2","type":"GO","direction":"Down","results":[{"ID":"GO:0055052","Description":"ATP-binding cassette (ABC) transporter complex, substrate-binding subunit-containing","GeneRatio":"3/38","BgRatio":"11/1169","RichFactor":0.272727272727273,"FoldEnrichment":8.38995215311005,"zScore":4.51196380050458,"pvalue":0.00437097129106808,"p.adjust":0.0393387416196128,"qvalue":0.0368081792932049,"geneID":"SAOUHSC_00925/SAOUHSC_00175/SAOUHSC_01991","Count":3}]},{"comparison":"C2","type":"GO","direction":"Down","results":[]},{"comparison":"C2","type":"GO","direction":"Up","results":[{"ID":"GO:0009098","Description":"leucine biosynthetic process","GeneRatio":"4/54","BgRatio":"6/1197","RichFactor":0.666666666666667,"FoldEnrichment":14.7777777777778,"zScore":7.3508620851637,"pvalue":0.0000520626068684449,"p.adjust":0.00187425384726402,"qvalue":0.00158927957808937,"geneID":"SAOUHSC_02285/SAOUHSC_02287/SAOUHSC_02286/SAOUHSC_02288","Count":4},{"ID":"GO:0009231","Description":"riboflavin biosynthetic process","GeneRatio":"4/54","BgRatio":"7/1197","RichFactor":0.571428571428571,"FoldEnrichment":12.6666666666667,"zScore":6.72607465644577,"pvalue":0.000117412532975791,"p.adjust":0.00211342559356425,"qvalue":0.0017920860296305,"geneID":"SAOUHSC_01886/SAOUHSC_01887/SAOUHSC_01888/SAOUHSC_01889","Count":4},{"ID":"GO:0042026","Description":"protein refolding","GeneRatio":"2/54","BgRatio":"3/1197","RichFactor":0.666666666666667,"FoldEnrichment":14.7777777777778,"zScore":5.19131036578304,"pvalue":0.00582345089013798,"p.adjust":0.0419288464089935,"qvalue":0.0355537001713687,"geneID":"SAOUHSC_00912/SAOUHSC_02254","Count":2},{"ID":"GO:1990169","Description":"stress response to copper ion","GeneRatio":"2/54","BgRatio":"3/1197","RichFactor":0.666666666666667,"FoldEnrichment":14.7777777777778,"zScore":5.19131036578304,"pvalue":0.00582345089013798,"p.adjust":0.0419288464089935,"qvalue":0.0355537001713687,"geneID":"SAOUHSC_00502/SAOUHSC_00505","Count":2},{"ID":"GO:1990170","Description":"stress response to cadmium ion","GeneRatio":"2/54","BgRatio":"3/1197","RichFactor":0.666666666666667,"FoldEnrichment":14.7777777777778,"zScore":5.19131036578304,"pvalue":0.00582345089013798,"p.adjust":0.0419288464089935,"qvalue":0.0355537001713687,"geneID":"SAOUHSC_00502/SAOUHSC_00505","Count":2}]},{"comparison":"C2","type":"GO","direction":"Up","results":[]},{"comparison":"C2","type":"GO","direction":"Up","results":[{"ID":"GO:0008233","Description":"peptidase activity","GeneRatio":"4/62","BgRatio":"10/1380","RichFactor":0.4,"FoldEnrichment":8.90322580645161,"zScore":5.43831525447431,"pvalue":0.000634061575549381,"p.adjust":0.0174289728060968,"qvalue":0.0153596822770987,"geneID":"SAOUHSC_00505/SAOUHSC_00912/SAOUHSC_02244/SAOUHSC_00383","Count":4},{"ID":"GO:0051082","Description":"unfolded protein binding","GeneRatio":"3/62","BgRatio":"5/1380","RichFactor":0.6,"FoldEnrichment":13.3548387096774,"zScore":6.00054926827255,"pvalue":0.000810649897957989,"p.adjust":0.0174289728060968,"qvalue":0.0153596822770987,"geneID":"SAOUHSC_01684/SAOUHSC_02254/SAOUHSC_02255","Count":3}]},{"comparison":"C2","type":"KEGG","direction":"Down","results":[{"category":"Genetic Information Processing","subcategory":"Translation","ID":"sao03010","Description":"Ribosome","GeneRatio":"16/60","BgRatio":"71/1009","RichFactor":0.225352112676056,"FoldEnrichment":3.78967136150235,"zScore":6.12708047079935,"pvalue":8.92449781950294e-7,"p.adjust":0.0000267734934585088,"qvalue":0.0000206672581083226,"geneID":"SAOUHSC_R0001/SAOUHSC_R0006/SAOUHSC_R0002/SAOUHSC_R0007/SAOUHSC_01191/SAOUHSC_R0008/SAOUHSC_R0003/SAOUHSC_R0009/SAOUHSC_R0004/SAOUHSC_R00010/SAOUHSC_R0005/SAOUHSC_R00013/SAOUHSC_R00014/SAOUHSC_R00012/SAOUHSC_R00016/SAOUHSC_R00015","Count":16},{"category":"Human Diseases","subcategory":"Drug resistance: antimicrobial","ID":"sao01503","Description":"Cationic antimicrobial peptide (CAMP) resistance","GeneRatio":"6/60","BgRatio":"13/1009","RichFactor":0.461538461538462,"FoldEnrichment":7.76153846153846,"zScore":6.16680640413731,"pvalue":0.0000427500002311419,"p.adjust":0.000641250003467128,"qvalue":0.000495000002676379,"geneID":"SAOUHSC_00869/SAOUHSC_00871/SAOUHSC_01359/SAOUHSC_02971/SAOUHSC_00872/SAOUHSC_00667","Count":6},{"category":"Metabolism","subcategory":"Amino acid metabolism","ID":"sao00220","Description":"Arginine biosynthesis","GeneRatio":"5/60","BgRatio":"20/1009","RichFactor":0.25,"FoldEnrichment":4.20416666666667,"zScore":3.63751451639455,"pvalue":0.00488328163191254,"p.adjust":0.0488328163191254,"qvalue":0.0376955073340617,"geneID":"SAOUHSC_01169/SAOUHSC_02965/SAOUHSC_02968/SAOUHSC_02969/SAOUHSC_01170","Count":5}]},{"comparison":"C2","type":"KEGG","direction":"Up","results":[{"category":"Metabolism","subcategory":"Amino acid metabolism","ID":"sao00290","Description":"Valine, leucine and isoleucine biosynthesis","GeneRatio":"8/33","BgRatio":"13/1009","RichFactor":0.615384615384615,"FoldEnrichment":18.8158508158508,"zScore":11.8825842304652,"pvalue":6.16255295402972e-10,"p.adjust":2.03364247482981e-8,"qvalue":1.62172446158677e-8,"geneID":"SAOUHSC_02282/SAOUHSC_02285/SAOUHSC_02281/SAOUHSC_02284/SAOUHSC_02287/SAOUHSC_02289/SAOUHSC_02286/SAOUHSC_02288","Count":8},{"category":"Metabolism","subcategory":"Global and overview maps","ID":"sao01210","Description":"2-Oxocarboxylic acid metabolism","GeneRatio":"7/33","BgRatio":"34/1009","RichFactor":0.205882352941176,"FoldEnrichment":6.29500891265597,"zScore":5.77252966309551,"pvalue":0.0000595060849524304,"p.adjust":0.000981850401715102,"qvalue":0.000782974802005664,"geneID":"SAOUHSC_02282/SAOUHSC_02285/SAOUHSC_02281/SAOUHSC_02284/SAOUHSC_02287/SAOUHSC_02286/SAOUHSC_02288","Count":7},{"category":"Metabolism","subcategory":"Carbohydrate metabolism","ID":"sao00660","Description":"C5-Branched dibasic acid metabolism","GeneRatio":"4/33","BgRatio":"10/1009","RichFactor":0.4,"FoldEnrichment":12.230303030303,"zScore":6.55950485967906,"pvalue":0.000174002291736202,"p.adjust":0.00143551890682367,"qvalue":0.00114475191931712,"geneID":"SAOUHSC_02282/SAOUHSC_02287/SAOUHSC_02286/SAOUHSC_02288","Count":4},{"category":"Metabolism","subcategory":"Metabolism of cofactors and vitamins","ID":"sao00740","Description":"Riboflavin metabolism","GeneRatio":"4/33","BgRatio":"10/1009","RichFactor":0.4,"FoldEnrichment":12.230303030303,"zScore":6.55950485967906,"pvalue":0.000174002291736202,"p.adjust":0.00143551890682367,"qvalue":0.00114475191931712,"geneID":"SAOUHSC_01886/SAOUHSC_01887/SAOUHSC_01888/SAOUHSC_01889","Count":4},{"category":"Metabolism","subcategory":"Metabolism of cofactors and vitamins","ID":"sao00770","Description":"Pantothenate and CoA biosynthesis","GeneRatio":"4/33","BgRatio":"18/1009","RichFactor":0.222222222222222,"FoldEnrichment":6.79461279461279,"zScore":4.55917406504462,"pvalue":0.00210409534231141,"p.adjust":0.0138870292592553,"qvalue":0.0110741860121653,"geneID":"SAOUHSC_02282/SAOUHSC_02363/SAOUHSC_02281/SAOUHSC_02284","Count":4},{"category":"Metabolism","subcategory":"Global and overview maps","ID":"sao01110","Description":"Biosynthesis of secondary metabolites","GeneRatio":"17/33","BgRatio":"278/1009","RichFactor":0.0611510791366906,"FoldEnrichment":1.86974057117942,"zScore":3.13123574380474,"pvalue":0.00257947113606592,"p.adjust":0.0141870912483626,"qvalue":0.011313469895026,"geneID":"SAOUHSC_00086/SAOUHSC_01327/SAOUHSC_01886/SAOUHSC_01887/SAOUHSC_01888/SAOUHSC_01889/SAOUHSC_02282/SAOUHSC_02363/SAOUHSC_02285/SAOUHSC_02281/SAOUHSC_02284/SAOUHSC_00097/SAOUHSC_02287/SAOUHSC_02289/SAOUHSC_02286/SAOUHSC_02288/SAOUHSC_01633","Count":17},{"category":"Metabolism","subcategory":"Global and overview maps","ID":"sao01230","Description":"Biosynthesis of amino acids","GeneRatio":"9/33","BgRatio":"103/1009","RichFactor":0.087378640776699,"FoldEnrichment":2.67166813768756,"zScore":3.29053796186083,"pvalue":0.00404201235731495,"p.adjust":0.0190552011130562,"qvalue":0.0151955351778758,"geneID":"SAOUHSC_02282/SAOUHSC_02285/SAOUHSC_02244/SAOUHSC_02281/SAOUHSC_02284/SAOUHSC_02287/SAOUHSC_02289/SAOUHSC_02286/SAOUHSC_02288","Count":9},{"category":"Cellular Processes","subcategory":"Cellular community - prokaryotes","ID":"sao02024","Description":"Quorum sensing","GeneRatio":"6/33","BgRatio":"60/1009","RichFactor":0.1,"FoldEnrichment":3.05757575757576,"zScore":3.0203737039064,"pvalue":0.0107697743081504,"p.adjust":0.0444253190211202,"qvalue":0.0354268891715472,"geneID":"SAOUHSC_01889/SAOUHSC_01947/SAOUHSC_01949/SAOUHSC_01945/SAOUHSC_01136/SAOUHSC_00961","Count":6}]}];
+
+    var barChartInstance = null;
+    var dotChartInstance = null;
+    window.dgeAllCharts = [];
+    window.enrSelected = new Set();
+    var enrBarData = [];
+    var enrDotData = [];
+
+    function dgeThemeColors() {
+      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      return dark
+        ? { grid: 'rgba(255,255,255,0.07)', text: '#F8FAFC', tickText: '#94A3B8', border: '#2D3748' }
+        : { grid: 'rgba(15,23,42,0.06)', text: '#0F172A', tickText: '#475569', border: '#E2E8F0' };
+    }
+
+    function initTheme() {
+      var root = document.documentElement;
+      var toggleBtn = document.getElementById('theme-toggle');
+      if (!toggleBtn) return;
+      
+      toggleBtn.addEventListener('click', function() {
+        var current = root.getAttribute('data-theme');
+        var next = current === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        renderEnrichment();
+      });
+    }
+
+    function getColorForPval(pval, minP, maxP) {
+      if (minP === undefined) minP = 0;
+      if (maxP === undefined) maxP = 0.05;
+      if (maxP === minP) maxP = minP + 0.01;
+      var p = parseFloat(pval);
+      if (isNaN(p)) p = maxP;
+      p = Math.min(Math.max(p, minP), maxP);
+      var n = (p - minP) / (maxP - minP);
+      var r = Math.round(207 + (53 - 207) * n);
+      var g = Math.round(94 + (126 - 94) * n);
+      var b = Math.round(94 + (189 - 94) * n);
+      return 'rgb(' + r + ', ' + g + ', ' + b + ')';
+    }
+
+    function termKey(d) { return d.ID || d.Description || ''; }
+    function geneRatioValue(d) {
+      if (d.GeneRatio && typeof d.GeneRatio === 'string' && d.GeneRatio.indexOf('/') !== -1) {
+        var parts = d.GeneRatio.split('/');
+        return parseFloat(parts[0]) / parseFloat(parts[1]);
+      } else if (typeof d.GeneRatio === 'number') {
+        return d.GeneRatio;
+      }
+      return d.Count || 0;
+    }
+
+    function renderEnrichment() {
+      var comp = document.getElementById('comp-select').value;
+      var type = document.getElementById('type-select').value;
+      var dir = document.getElementById('dir-select').value;
+
+      var match = enrichmentData.find(function(d) {
+        return d.comparison === comp && d.type === type && d.direction === dir;
+      });
+      var results = match ? match.results : [];
+
+      var sorted = results.slice().sort(function(a, b) {
+        return parseFloat(a['p.adjust'] || a.pvalue || 1) - parseFloat(b['p.adjust'] || b.pvalue || 1);
+      });
+
+      var top20 = sorted.slice(0, 20);
+      enrBarData = top20;
+      enrDotData = top20.slice().sort(function(a, b) { return geneRatioValue(a) - geneRatioValue(b); });
+
+      window.enrSelected = new Set();
+
+      var sigCount = sorted.filter(function(d) {
+        var p = parseFloat(d['p.adjust'] || d.pvalue || 1);
+        return !isNaN(p) && p < 0.05;
+      }).length;
+
+      document.getElementById('kpi-total').textContent = sorted.length.toLocaleString();
+      document.getElementById('kpi-sig').textContent = sigCount.toLocaleString();
+      document.getElementById('terms-counter').textContent = sorted.length;
+
+      setTicks('bar-ticks', enrBarData);
+      setTicks('dot-ticks', enrDotData);
+      buildSizeLegend(enrDotData);
+
+      renderBarplot(enrBarData);
+      renderDotplot(enrDotData);
+      renderTermTable(sorted);
+      renderChips();
+    }
+
+    function setTicks(elId, data) {
+      var el = document.getElementById(elId);
+      if (!el || !data.length) return;
+      var vals = data.map(function(d) { return parseFloat(d['p.adjust'] || d.pvalue || 0.05); }).filter(function(v) { return !isNaN(v); });
+      if (!vals.length) return;
+      var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+      function fmt(v) { return v < 0.001 ? v.toExponential(1) : v.toFixed(3); }
+      var ticks = [];
+      for (var i = 0; i < 5; i++) ticks.push(fmt(mn + (mx - mn) * (i / 4)));
+      el.innerHTML = ticks.map(function(t) { return '<span>' + t + '</span>'; }).join('');
+    }
+
+    function buildSizeLegend(data) {
+      var el = document.getElementById('size-legend');
+      if (!el) return;
+      var counts = data.map(function(d) { return Number(d.Count) || 1; });
+      var maxC = Math.max.apply(null, counts) || 1, minC = Math.min.apply(null, counts) || 1;
+      var steps = [minC, Math.round((minC + maxC) / 2), maxC];
+      var MAX_R = 18, MIN_R = 4;
+      var html = '<span class="size-legend-title">Count</span>';
+      steps.forEach(function(c) {
+        var r = maxC === minC ? MAX_R : Math.round(MIN_R + (MAX_R - MIN_R) * ((c - minC) / (maxC - minC)));
+        var d = r * 2;
+        html += '<div class="size-item-row"><div class="size-bubble-preview" style="width:' + d + 'px;height:' + d + 'px"></div><span>' + c + '</span></div>';
+      });
+      el.innerHTML = html;
+    }
+
+    function renderBarplot(data) {
+      var ctx = document.getElementById('barplot').getContext('2d');
+      if (barChartInstance) barChartInstance.destroy();
+      var theme = dgeThemeColors();
+
+      var pvals = data.map(function(d) { return parseFloat(d['p.adjust'] || d.pvalue || 1); }).filter(function(v) { return !isNaN(v); });
+      var minP = pvals.length ? Math.min.apply(null, pvals) : 0;
+      var maxP = pvals.length ? Math.max.apply(null, pvals) : 0.05;
+
+      barChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: data.map(function(d) {
+            var str = d.Description || d.ID || '';
+            var words = str.split(/\s+/);
+            if (words.length <= 4) return str;
+            var arr = [];
+            for (var i = 0; i < words.length; i += 4) {
+              arr.push(words.slice(i, Math.min(i + 4, words.length)).join(' '));
+            }
+            return arr;
+          }),
+          datasets: [{
+            label: 'Gene Count',
+            data: data.map(function(d) { return d.Count; }),
+            backgroundColor: data.map(function(d) { return getColorForPval(d['p.adjust'] || d.pvalue || 1, minP, maxP); }),
+            borderRadius: 4,
+            borderWidth: 1,
+            borderColor: 'rgba(0,0,0,0.08)'
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 300, easing: 'easeOutQuart' },
+          onClick: function(evt, elements) {
+            if (elements.length > 0) toggleTermSelection(termKey(data[elements[0].index]));
+          },
+          onHover: function(evt, elements) {
+            evt.native.target.style.cursor = elements.length ? 'pointer' : 'default';
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(15, 23, 42, 0.95)',
+              padding: 10,
+              cornerRadius: 6,
+              titleFont: { family: 'Space Grotesk', size: 12, weight: 'bold' },
+              bodyFont: { family: 'JetBrains Mono', size: 11 },
+              callbacks: {
+                title: function(items) { var d = data[items[0].dataIndex]; return d.Description || d.ID || ''; },
+                label: function(context) {
+                  var d = data[context.dataIndex];
+                  return [
+                    'ID: ' + d.ID,
+                    'Gene Count: ' + d.Count,
+                    'p.adjust: ' + (d['p.adjust'] ? Number(d['p.adjust']).toExponential(2) : '-'),
+                    'GeneRatio: ' + d.GeneRatio
+                  ];
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              title: { display: true, text: 'Gene Count', font: { size: 11, family: 'Space Grotesk', weight: '600' }, color: theme.text },
+              grid: { color: theme.grid },
+              ticks: { color: theme.tickText, font: { family: 'JetBrains Mono', size: 10 } }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { color: theme.text, font: { family: 'Space Grotesk', size: 11, weight: '500' } }
+            }
+          }
+        }
+      });
+      applyTermHighlighting();
+    }
+
+    function renderDotplot(data) {
+      var ctx = document.getElementById('dotplot').getContext('2d');
+      if (dotChartInstance) dotChartInstance.destroy();
+      var theme = dgeThemeColors();
+
+      var counts = data.map(function(d) { return Number(d.Count) || 1; });
+      var maxC = counts.length ? Math.max.apply(null, counts) : 1;
+      var minC = counts.length ? Math.min.apply(null, counts) : 1;
+      var MAX_R = 18, MIN_R = 4;
+
+      var pvals = data.map(function(d) { return parseFloat(d['p.adjust'] || d.pvalue || 1); }).filter(function(v) { return !isNaN(v); });
+      var minP = pvals.length ? Math.min.apply(null, pvals) : 0;
+      var maxP = pvals.length ? Math.max.apply(null, pvals) : 0.05;
+
+      var bubbleData = data.map(function(d, i) {
+        var c = Number(d.Count) || 1;
+        var r = maxC === minC ? MAX_R : Math.round(MIN_R + (MAX_R - MIN_R) * ((c - minC) / (maxC - minC)));
+        return { x: geneRatioValue(d), y: i, r: r, raw: d };
+      });
+
+      dotChartInstance = new Chart(ctx, {
+        type: 'bubble',
+        data: {
+          datasets: [{
+            label: 'Enrichment',
+            data: bubbleData,
+            backgroundColor: bubbleData.map(function(d) { return getColorForPval(d.raw['p.adjust'] || d.raw.pvalue || 1, minP, maxP); }),
+            borderColor: '#0F172A',
+            borderWidth: 1.5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 300, easing: 'easeOutQuart' },
+          onClick: function(evt, elements) {
+            if (elements.length > 0) toggleTermSelection(termKey(bubbleData[elements[0].index].raw));
+          },
+          onHover: function(evt, elements) {
+            evt.native.target.style.cursor = elements.length ? 'pointer' : 'default';
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(15, 23, 42, 0.95)',
+              padding: 10,
+              cornerRadius: 6,
+              titleFont: { family: 'Space Grotesk', size: 12, weight: 'bold' },
+              bodyFont: { family: 'JetBrains Mono', size: 11 },
+              callbacks: {
+                label: function(context) {
+                  var d = context.raw.raw;
+                  return [
+                    'Term: ' + (d.Description || d.ID),
+                    'ID: ' + d.ID,
+                    'Count: ' + d.Count,
+                    'p.adjust: ' + (d['p.adjust'] ? Number(d['p.adjust']).toExponential(2) : '-'),
+                    'GeneRatio: ' + d.GeneRatio
+                  ];
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              title: { display: true, text: 'Gene Ratio', font: { size: 11, family: 'Space Grotesk', weight: '600' }, color: theme.text },
+              grid: { color: theme.grid },
+              ticks: { color: theme.tickText, font: { family: 'JetBrains Mono', size: 10 } }
+            },
+            y: {
+              min: -1,
+              max: data.length,
+              grid: { color: theme.grid },
+              ticks: {
+                stepSize: 1,
+                color: theme.text,
+                font: { family: 'Space Grotesk', size: 11, weight: '500' },
+                callback: function(val) {
+                  if (val >= 0 && val < data.length) {
+                    var str = data[val].Description || data[val].ID || '';
+                    var words = str.split(/\s+/);
+                    if (words.length <= 4) return str;
+                    var arr = [];
+                    for (var i = 0; i < words.length; i += 4) {
+                      arr.push(words.slice(i, Math.min(i + 4, words.length)).join(' '));
+                    }
+                    return arr;
+                  }
+                  return '';
+                }
+              }
+            }
+          }
+        }
+      });
+      applyTermHighlighting();
+    }
+
+    function renderTermTable(data) {
+      var tbody = document.querySelector('#results-table tbody');
+      if (!data.length) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:24px;color:var(--muted)">No enrichment results found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = data.map(function(d) {
+        var p = parseFloat(d['p.adjust'] || d.pvalue || 1);
+        var sig = !isNaN(p) && p < 0.05;
+        var key = termKey(d);
+        var fullLabel = d.Description || d.ID || '-';
+        return '<tr data-term="' + key.replace(/"/g, '&quot;') + '" title="' + fullLabel.replace(/"/g, '&quot;') + '">' +
+          '<td><div class="term-cell-flex">' +
+          '<span class="dot-indicator" style="background:' + (sig ? 'var(--primary)' : 'var(--muted-light)') + '"></span>' +
+          '<span class="term-name-text">' + fullLabel + '</span></div></td>' +
+          '<td style="text-align:right">' + (d.Count != null ? d.Count : '-') + '</td>' +
+          '<td style="text-align:right">' + (isNaN(p) ? '-' : p.toExponential(2)) + '</td></tr>';
+      }).join('');
+    }
+
+    function filterTermTable() {
+      var query = document.getElementById('term-search').value.toLowerCase();
+      var rows = document.querySelectorAll('#results-table tbody tr[data-term]');
+      rows.forEach(function(r) {
+        var txt = (r.getAttribute('title') || '').toLowerCase();
+        r.style.display = txt.indexOf(query) !== -1 ? '' : 'none';
+      });
+    }
+
+    function toggleTermSelection(key) {
+      if (!key) return;
+      if (window.enrSelected.has(key)) window.enrSelected.delete(key);
+      else window.enrSelected.add(key);
+      applyTermHighlighting();
+      syncTableSelection();
+      renderChips();
+    }
+
+    function syncTableSelection() {
+      var rows = document.querySelectorAll('#results-table tbody tr[data-term]');
+      rows.forEach(function(r) {
+        r.classList.toggle('selected', window.enrSelected.has(r.getAttribute('data-term')));
+      });
+    }
+
+    function applyTermHighlighting() {
+      var selected = window.enrSelected;
+      if (barChartInstance) {
+        var ds = barChartInstance.data.datasets[0];
+        ds.borderColor = enrBarData.map(function(d) { return selected.has(termKey(d)) ? '#F47920' : 'rgba(0,0,0,0.1)'; });
+        ds.borderWidth = enrBarData.map(function(d) { return selected.has(termKey(d)) ? 3 : 1; });
+        barChartInstance.update('none');
+      }
+      if (dotChartInstance) {
+        var dds = dotChartInstance.data.datasets[0];
+        var bubbleData = dotChartInstance.data.datasets[0].data;
+        dds.borderColor = bubbleData.map(function(pt) { return selected.has(termKey(pt.raw)) ? '#F47920' : '#0F172A'; });
+        dds.borderWidth = bubbleData.map(function(pt) { return selected.has(termKey(pt.raw)) ? 3.5 : 1.5; });
+        dotChartInstance.update('none');
+      }
+    }
+
+    function renderChips() {
+      var chipsEl = document.getElementById('enr-chips');
+      if (!chipsEl) return;
+      var selected = Array.from(window.enrSelected);
+      chipsEl.innerHTML = selected.map(function(key) {
+        var label = key.length > 25 ? key.substring(0, 22) + '...' : key;
+        return '<span class="term-chip">' + label +
+          '<button type="button" data-remove="' + key.replace(/"/g, '&quot;') + '" aria-label="Remove filter">&times;</button></span>';
+      }).join('');
+    }
+
+    document.addEventListener('click', function(e) {
+      var row = e.target.closest('#results-table tbody tr[data-term]');
+      if (row) { toggleTermSelection(row.getAttribute('data-term')); return; }
+      var removeBtn = e.target.closest('#enr-chips button[data-remove]');
+      if (removeBtn) { toggleTermSelection(removeBtn.getAttribute('data-remove')); }
+    });
+
+    function toggleSidebar() {
+      var sidebar = document.getElementById('explorer-sidebar');
+      var arena = document.getElementById('charts-arena');
+      sidebar.classList.toggle('collapsed');
+      if (sidebar.classList.contains('collapsed')) {
+        arena.classList.remove('single-col');
+      }
+      setTimeout(function() {
+        if (barChartInstance) barChartInstance.resize();
+        if (dotChartInstance) dotChartInstance.resize();
+      }, 260);
+    }
+
+    function zoomChart(canvasId, factor) {
+      var chart = canvasId === 'barplot' ? barChartInstance : dotChartInstance;
+      if (!chart) return;
+      var xScale = chart.scales.x;
+      var yScale = chart.scales.y;
+      if (!xScale || !yScale) return;
+      if (!chart._dgeZoomBounds) {
+        chart._dgeZoomBounds = { x: { min: xScale.min, max: xScale.max }, y: { min: yScale.min, max: yScale.max } };
+      }
+      function nextRange(scale, axis) {
+        var center = (scale.min + scale.max) / 2;
+        var half = (scale.max - scale.min) / 2 / factor;
+        return { min: center - half, max: center + half };
+      }
+      var nx = nextRange(xScale, 'x');
+      var ny = nextRange(yScale, 'y');
+      chart.options.scales.x.min = nx.min;
+      chart.options.scales.x.max = nx.max;
+      chart.options.scales.y.min = ny.min;
+      chart.options.scales.y.max = ny.max;
+      chart.update('none');
+    }
+
+    function resetChartZoom(canvasId) {
+      var chart = canvasId === 'barplot' ? barChartInstance : dotChartInstance;
+      if (!chart) return;
+      delete chart.options.scales.x.min;
+      delete chart.options.scales.x.max;
+      delete chart.options.scales.y.min;
+      delete chart.options.scales.y.max;
+      delete chart._dgeZoomBounds;
+      chart.update('none');
+    }
+
+    function downloadChart(canvasId, filename) {
+      var canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      var link = document.createElement('a');
+      link.download = filename;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      initTheme();
+      renderEnrichment();
+    });
+  </script>
+
+
+
+
+</body></html>

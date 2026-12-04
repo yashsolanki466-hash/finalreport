@@ -1,0 +1,60 @@
+<%
+  // ─── 16S Section Order ───
+  var sectionOrder = [
+    { id: 'sec-project',    title: 'Project Details',         icon: 'folder-open' },
+    { id: 'sec-samples',    title: 'Sample Details',          icon: 'vials' },
+    { id: 'sec-methods',    title: 'Methods',                 icon: 'flask' },
+    { id: 'sec-results',    title: 'Results',                 icon: 'flask-vial' },
+    { id: 'sec-qc',         title: 'Library QC',              icon: 'chart-bar' },
+    { id: 'sec-inference',  title: 'Wetlab Inference',        icon: 'lightbulb' },
+    { id: 'sec-datagen',    title: 'Data Generation',         icon: 'database' },
+    { id: 'sec-qiime',      title: 'QIIME2 Overview',         icon: 'diagram-project' },
+    { id: 'sec-taxonomy',   title: 'Taxonomy Analysis',       icon: 'chart-pie' },
+    { id: 'sec-heatmap',    title: 'OTU Heatmap',             icon: 'braille' },
+    { id: 'sec-alpha',      title: 'Alpha Diversity',         icon: 'spa' },
+    { id: 'sec-rarefaction',title: 'Rarefaction Plot',        icon: 'chart-line' },
+    { id: 'sec-beta',       title: 'Beta Diversity',          icon: 'share-nodes' },
+    { id: 'sec-krona',      title: 'Krona Graph',             icon: 'globe' },
+    { id: 'sec-deliver',    title: 'Data Deliverables',       icon: 'box-open' },
+    { id: 'sec-references', title: 'References',              icon: 'book' }
+  ];
+
+  // Build section body
+  var sections = [
+    { file: '01-project-details.ejs' },
+    { file: '02-sample-details.ejs' },
+    { file: '03-methods.ejs' },
+    { file: '04-results.ejs' },
+    { file: '05-library-qc.ejs' },
+    { file: '06-wetlab-inference.ejs' },
+    { file: '07-data-generation.ejs' },
+    { file: '08-qiime-overview.ejs' },
+    { file: '09-taxonomy.ejs' },
+    { file: '10-heatmap.ejs' },
+    { file: '11-alpha-diversity.ejs' },
+    { file: '12-rarefaction.ejs' },
+    { file: '13-beta-diversity.ejs' },
+    { file: '14-krona.ejs' },
+    { file: '15-deliverables.ejs' },
+    { file: '16-references.ejs' }
+  ];
+
+  // Assemble body by concatenating all section includes
+  var bodyContent = '';
+  sections.forEach(function(s) {
+    try {
+      bodyContent += include('../sections/16s/' + s.file);
+    } catch(e) {
+      bodyContent += '<div class="mqc-empty">Section not available: ' + s.file + '</div>';
+    }
+  });
+%>
+<%- include('../base', {
+  theme: (typeof theme !== 'undefined' ? theme : 'dark'),
+  project_id: project_id,
+  sample_count: sample_count,
+  mqc_compressed_plotdata: (typeof mqc_compressed_plotdata !== 'undefined' ? mqc_compressed_plotdata : ''),
+  mqc_config: (typeof mqc_config !== 'undefined' ? mqc_config : {}),
+  sectionOrder: sectionOrder,
+  body: bodyContent
+}) %>

@@ -1,0 +1,11 @@
+<%- include('../../components/mqc-card', {
+  id: 'sec-deliver',
+  title: 'Data Deliverables',
+  icon: 'box-open',
+  body: `
+    <p style="font-size:0.87rem;color:var(--bs-secondary-color);">
+      The following folder structure outlines the files delivered for this project.
+    </p>
+    ${include('../../components/mqc-terminal', { content: deliverables_tree || 'No deliverables tree available.' })}
+  `
+}) %>

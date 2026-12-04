@@ -1,0 +1,1 @@
+Clean scientific premium theme using vibrant Unigenome orange (#F47920) and deep slate blue (#1A365D). Glassmorphic elements with soft drop shadows and rounded corners.

@@ -1,0 +1,31 @@
+<%
+  /**
+   * Card Component
+   * 
+   * Renders a styled card with optional header and content.
+   * Used for TapeStation cards, metric cards, info boxes, etc.
+   * 
+   * Parameters:
+   *   - title (string): Optional card title/header
+   *   - content (string): Card body content (HTML safe)
+   *   - image (string): Optional image source path
+   *   - className (string): Optional additional CSS class (e.g., 'tapestation-card')
+   *   - onClick (string): Optional onclick handler
+   */
+  
+  const card_classes = ['card', className].filter(Boolean).join(' ');
+%>
+
+<div class="<%= card_classes %>"<% if (onClick) { %> onclick="<%= onClick %>"<% } %>>
+  <% if (image) { %>
+    <img src="<%= image %>" alt="<%= title || 'Card image' %>" class="card-image" />
+  <% } %>
+  
+  <% if (title) { %>
+    <div class="card-title"><%= title %></div>
+  <% } %>
+  
+  <% if (content) { %>
+    <div class="card-body"><%- content %></div>
+  <% } %>
+</div>

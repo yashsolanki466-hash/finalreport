@@ -1,0 +1,46 @@
+<%
+  /**
+   * Table Component
+   * 
+   * Renders a styled, accessible table with optional title.
+   * Replaces repeated `<div class="table-wrapper"><table>` patterns.
+   * 
+   * Parameters:
+   *   - title (string): Optional table title displayed above table
+   *   - headers (array): Array of header column names [REQUIRED]
+   *   - rows (array): Array of row objects or arrays [REQUIRED]
+   *   - className (string): Optional additional CSS class
+   */
+  
+  const table_classes = ['table-wrapper', className].filter(Boolean).join(' ');
+%>
+
+<div class="<%= table_classes %>">
+  <% if (title) { %>
+    <div class="table-title"><%= title %></div>
+  <% } %>
+  
+  <table>
+    <thead>
+      <tr>
+        <% headers.forEach(header => { %>
+          <th><%= header %></th>
+        <% }); %>
+      </tr>
+    </thead>
+    <tbody>
+      <% rows.forEach(row => { %>
+        <tr>
+          <% 
+            const values = Array.isArray(row) 
+              ? row 
+              : Object.values(row);
+            values.forEach(cell => { 
+          %>
+            <td><%- cell %></td>
+          <% }); %>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+</div>

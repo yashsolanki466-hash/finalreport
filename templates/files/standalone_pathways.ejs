@@ -1,0 +1,505 @@
+<%
+  var pathwayData = (typeof func_assets !== 'undefined' && func_assets && func_assets.pathways_all) ? func_assets.pathways_all : [];
+%>
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unigenome | KEGG Pathways Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #F47920;
+      --primary-hover: #e06810;
+      --primary-soft: rgba(244, 121, 32, 0.12);
+      
+      --ink: #0F172A;
+      --ink-secondary: #334155;
+      --muted: #64748B;
+      
+      --bg-page: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --border: #E2E8F0;
+      --border-focus: #CBD5E1;
+      
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08);
+      
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      
+      --font-sans: 'Space Grotesk', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    html[data-theme="dark"] {
+      --primary: #F47920;
+      --primary-soft: rgba(244, 121, 32, 0.2);
+      
+      --ink: #F8FAFC;
+      --ink-secondary: #CBD5E1;
+      --muted: #94A3B8;
+      
+      --bg-page: #090D14;
+      --bg-card: #111827;
+      --bg-subtle: #1F2937;
+      --border: #2D3748;
+      --border-focus: #4A5568;
+      
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 6px 16px -2px rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top App Navigation */
+    .app-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-section {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .brand-icon-box {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--primary) 0%, #D95D08 100%);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFF;
+      box-shadow: 0 2px 8px rgba(244, 121, 32, 0.25);
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
+    }
+
+    .suite-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(244, 121, 32, 0.25);
+    }
+
+    .module-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .btn-icon:hover {
+      background: var(--bg-subtle);
+      color: var(--ink);
+      border-color: var(--border-focus);
+    }
+
+    /* Sub-Control Bar: Filter Criteria */
+    .control-ribbon {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .select-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px 10px 2px 12px;
+      transition: var(--transition);
+    }
+
+    .select-wrap:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-soft);
+    }
+
+    .select-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-right: 8px;
+    }
+
+    .custom-select {
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      padding: 6px 4px;
+      cursor: pointer;
+    }
+    .custom-select option {
+      background: var(--bg-card);
+      color: var(--ink);
+    }
+
+    /* Main App Layout */
+    .app-viewport {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .content-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 16px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-text {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+      margin-bottom: 32px;
+      text-align: justify;
+    }
+
+    .table-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      letter-spacing: 0.02em;
+    }
+
+    .data-table-container {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 32px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      background: var(--bg-subtle);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 12px 16px;
+      border-bottom: 2px solid var(--border);
+      text-transform: uppercase;
+    }
+
+    td {
+      padding: 12px 16px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      border-bottom: 1px solid var(--border);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: var(--bg-subtle);
+    }
+
+    .image-container {
+      text-align: center;
+      margin-top: 32px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+    }
+
+    .image-container img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+    }
+
+    .image-caption {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Bottom Info Status Bar */
+    .app-footer {
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      padding: 8px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+  </style>
+</head>
+<body>
+  <!-- Global App Header -->
+  <header class="app-header">
+    <div class="brand-section">
+      <div class="brand-logo-badge">
+        <% if (typeof logo_path !== 'undefined' && logo_path) { %>
+          <img style="height:32px; width:auto; border-radius:4px;" src="<%= logo_path %>" alt="Logo">
+        <% } else { %>
+          <div class="brand-icon-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+          </div>
+        <% } %>
+      </div>
+      <div class="brand-divider"></div>
+      <span class="suite-badge">Analytics Suite</span>
+      <span class="module-title">Pathway Explorer</span>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn-icon" id="theme-toggle" type="button" aria-label="Toggle Theme" title="Toggle Theme">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Filter Ribbon -->
+  <section class="control-ribbon">
+    <div class="select-wrap">
+      <span class="select-label">Comparison</span>
+      <select class="custom-select" id="comp-select" onchange="renderPathway()">
+        <% pathwayData.forEach(function(p, i) { %>
+          <option value="<%= i %>"><%= p.comparison %></option>
+        <% }); %>
+      </select>
+    </div>
+  </section>
+
+  <!-- Main Viewport -->
+  <main class="app-viewport">
+    <div class="content-panel">
+      <h2 class="section-title">5.7.5. PATHWAY ANALYSIS FOR SIGNIFICANT DGE</h2>
+      <p class="section-text">
+        Ortholog assignment and mapping of Significant differentially expressed transcripts to the biological pathways were performed using KEGG automatic annotation server (KAAS). Significant differentially expressed transcripts were compared against the KEGG database using BLASTX with threshold bit-score value of 60 (default). Pathway analysis was performed using all differentially expressed transcripts. The mapped transcripts represented metabolic pathways of major biomolecules such as carbohydrates, lipids, nucleotides, amino acids, glycans, etc. The mapped transcripts also represented the genes involved in metabolism, genetic information processing, and environmental information processing, cellular processes and organismal systems. Detail of the transcripts following in particular pathway along with the pathway images is given in data deliverables entitled “07_Significant_DGE_pathways”. Respective pathway images are also provided in the same folder. Pathway statistics for one of the comparisons and one representative pathway image have been given below for illustration purpose.
+      </p>
+
+      <div id="pathway-content">
+        <!-- Injected via JS -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Status Footer -->
+  <footer class="app-footer">
+    <div class=""></div>
+    <div class="">Unigenome Scientific Analytics v2.4</div>
+  </footer>
+
+  <script>
+    var pathwayData = <%- JSON.stringify(pathwayData) %>;
+
+    function initTheme() {
+      var root = document.documentElement;
+      var toggleBtn = document.getElementById('theme-toggle');
+      if (!toggleBtn) return;
+      
+      toggleBtn.addEventListener('click', function() {
+        var current = root.getAttribute('data-theme');
+        var next = current === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+      });
+    }
+
+    function renderPathway() {
+      var select = document.getElementById('comp-select');
+      var contentDiv = document.getElementById('pathway-content');
+      
+      if (!pathwayData || pathwayData.length === 0) {
+        contentDiv.innerHTML = '<p style="color:var(--muted)">No pathway data available.</p>';
+        return;
+      }
+
+      var index = parseInt(select.value, 10);
+      var pData = pathwayData[index];
+      
+      if (!pData) return;
+
+      var compName = (pData.comparison || '').toUpperCase();
+      
+      // Build Table
+      var html = '<h3 class="table-title">TABLE 5.7.7: KEGG PATHWAY STATISTICS FOR SIGNIFICANT DIFFERENTIALLY EXPRESSED TRANSCRIPTS FOR ' + compName + '</h3>';
+      
+      html += '<div class="data-table-container"><table>';
+      if (pData.results && pData.results.length > 0) {
+        // First row is headers
+        var headers = pData.results[0] || [];
+        html += '<thead><tr>';
+        headers.forEach(function(h) {
+           html += '<th>' + (h || '') + '</th>';
+        });
+        html += '</tr></thead><tbody>';
+        
+        for (var i = 1; i < pData.results.length; i++) {
+          var row = pData.results[i];
+          if (!row || !row.length) continue;
+          html += '<tr>';
+          for (var j = 0; j < headers.length; j++) {
+            html += '<td>' + (row[j] !== undefined && row[j] !== null ? row[j] : '') + '</td>';
+          }
+          html += '</tr>';
+        }
+        html += '</tbody>';
+      } else {
+        html += '<tbody><tr><td style="text-align:center;color:var(--muted)">No results found</td></tr></tbody>';
+      }
+      html += '</table></div>';
+
+      // Build Image
+      if (pData.image_src) {
+        var imgSrc = pData.image_src;
+        // Strip out the base dir so it works locally if it's an absolute path
+        var basename = imgSrc.substring(imgSrc.lastIndexOf('/') + 1);
+        if (basename.indexOf('\\') !== -1) basename = basename.substring(basename.lastIndexOf('\\') + 1);
+        
+        // Ensure relative path logic if needed, or assume it's in a subdirectory
+        // The generator writes this html in `07_Significant_DGE_pathways` directory.
+        // So we can link to the image relative to it.
+        // The original image might be inside `Comparison_1_KEGG_Pathway_images/img.png`
+        
+        // Let's just use the basename of the image's parent dir and the image itself if possible.
+        // But in JS we only have the absolute path string. 
+        // We'll replace absolute paths with relative paths.
+        var relativeSrc = pData.image_src;
+        var relativeIndex = relativeSrc.indexOf('07_Significant_DGE_pathways');
+        if (relativeIndex !== -1) {
+           relativeSrc = relativeSrc.substring(relativeIndex + '07_Significant_DGE_pathways'.length + 1);
+        }
+        // Normalize slashes
+        relativeSrc = relativeSrc.replace(/\\/g, '/');
+        if (relativeSrc.startsWith('/')) relativeSrc = relativeSrc.substring(1);
+
+        html += '<div class="image-container">';
+        html += '<img src="' + relativeSrc + '" alt="KEGG Pathway ' + compName + '">';
+        html += '<div class="image-caption">Representative KEGG Pathway Image for ' + compName + '</div>';
+        html += '</div>';
+      }
+
+      contentDiv.innerHTML = html;
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      initTheme();
+      renderPathway();
+    });
+  </script>
+</body>
+</html>

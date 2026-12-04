@@ -1,0 +1,2274 @@
+<%
+  function isPlaceholder(src) {
+    if (!src) return true;
+    const lower = src.toLowerCase();
+    return lower.includes('workflow.png') || lower.includes('workflow.svg');
+  }
+
+  // Define defaults matching the NGS_240625 mock dataset for WGS
+  const pid = typeof project_id !== 'undefined' && project_id ? project_id : 'NGS-240625';
+  const reportDate = typeof date !== 'undefined' && date ? date : '01-12-25';
+  const clientName = typeof client_name !== 'undefined' && client_name ? client_name : 'Sudharson Narayanan';
+  const clientOrg = typeof client_org !== 'undefined' && client_org ? client_org : 'Symbiont Life Sciences';
+  const platformName = typeof platform !== 'undefined' && platform ? platform : 'Illumina Novaseq X Plus Platform';
+  const sampleList = typeof samples !== 'undefined' && samples && samples.length > 0 ? samples : ['CRAB-21', 'CRAB-22'];
+  const sampleCount = typeof sample_count !== 'undefined' ? sample_count : sampleList.length;
+
+  const wgs_project_details = typeof project_details !== 'undefined' ? project_details : {
+    service_type: 'Whole Genome Sequencing',
+    platform: 'Illumina Novaseq X Plus',
+    read_length: '2 X 150 PE',
+    data_throughput: '~3 Gb/Sample'
+  };
+
+  const wgs_sample_details = typeof sample_details !== 'undefined' ? sample_details : {
+    sample_type: 'Cell Pellet',
+    sample_count: sampleCount,
+    sample_names: sampleList.join(', '),
+    shipping_condition: 'NA',
+    libraries_prepared: sampleCount
+  };
+
+  const wgs_qubit_data = typeof qubit_data !== 'undefined' && qubit_data ? qubit_data : [
+    { sn: 1, sample_id: 'CRAB-21', conc: '3.08', vol: '60', yield: '0.18', remarks: 'QC PASS' },
+    { sn: 2, sample_id: 'CRAB-22', conc: '0.368', vol: '60', yield: '0.02', remarks: 'QC PASS' }
+  ];
+
+  const wgs_library_sizes = typeof library_sizes !== 'undefined' && library_sizes ? library_sizes : ['438', '421'];
+
+  const wgs_gel_image_src = typeof gel_image_src !== 'undefined' ? gel_image_src : '';
+  const wgs_gel_image_src2 = typeof gel_image_src2 !== 'undefined' ? gel_image_src2 : '';
+  const wgs_tapestation_images = typeof tapestation_images !== 'undefined' ? tapestation_images : [];
+  const wgs_workflow_figure_src = typeof workflow_figure_src !== 'undefined' ? workflow_figure_src : '';
+
+  const wgs_sequencing_stats = typeof sequencing_stats !== 'undefined' && sequencing_stats ? sequencing_stats : [
+    { sample: 'CRAB-21', total_reads_r1: '1,32,32,047', total_reads_r2: '1,32,32,047', total_reads: '2,64,64,094', total_bases: '4,207,790,946', data_gb: '4.20' },
+    { sample: 'CRAB-22', total_reads_r1: '1,23,23,589', total_reads_r2: '1,23,23,589', total_reads: '2,46,47,178', total_bases: '3,918,901,302', data_gb: '3.91' }
+  ];
+
+  const wgs_assembly_stats = typeof assembly_stats !== 'undefined' && assembly_stats ? assembly_stats : [
+    { desc: 'Total no. of Scaffolds', crab21: '137', crab22: '140' },
+    { desc: 'Total genome size including gaps (\'Ns\')', crab21: '4011689', crab22: '4021874' },
+    { desc: 'Total genome size without gaps (\'Ns\')', crab21: '4011589', crab22: '4021674' },
+    { desc: 'Scaffolds N50', crab21: '110191', crab22: '110240' },
+    { desc: 'Average scaffold length', crab21: '29282.4', crab22: '28727.67' },
+    { desc: 'Maximum scaffold length', crab21: '364634', crab22: '364630' }
+  ];
+
+  const wgs_scaffolds_length_distribution = typeof scaffolds_length_distribution !== 'undefined' && scaffolds_length_distribution ? scaffolds_length_distribution : [
+    { range: 'Length < 200', crab21: '0', crab22: '0' },
+    { range: 'Length >= 200&&<= 300', crab21: '0', crab22: '0' },
+    { range: 'Length > 300&&<= 400', crab21: '0', crab22: '0' },
+    { range: 'Length > 400&&<= 500', crab21: '0', crab22: '0' },
+    { range: 'Length > 500&&<= 600', crab21: '17', crab22: '10' },
+    { range: 'Length > 600&&<=700', crab21: '4', crab22: '8' },
+    { range: 'Length >700&&<= 800', crab21: '5', crab22: '8' },
+    { range: 'Length > 800&&<=900', crab21: '2', crab22: '3' },
+    { range: 'Length >900&&<= 1000', crab21: '7', crab22: '8' },
+    { range: 'Length > 1000&&<=5000', crab21: '42', crab22: '42' },
+    { range: 'Length > 5000&&<= 10000', crab21: '13', crab22: '13' },
+    { range: 'Length > 10000&&<= 15000', crab21: '3', crab22: '4' },
+    { range: 'Length > 15000&&<= 20000', crab21: '6', crab22: '6' },
+    { range: 'Length > 20000', crab21: '38', crab22: '38' }
+  ];
+
+  const wgs_trna_stats = typeof trna_stats !== 'undefined' && trna_stats ? trna_stats : [
+    { desc: 'tRNAs decoding Standard 20 AA', crab21: '63', crab22: '63' },
+    { desc: 'Selenocysteine tRNAs (TCA)', crab21: '0', crab22: '0' },
+    { desc: 'Possible suppressor tRNAs (CTA, TTA, TCA)', crab21: '0', crab22: '0' },
+    { desc: 'tRNAs with undetermined/unknown isotypes', crab21: '0', crab22: '0' },
+    { desc: 'Predicted pseudogenes', crab21: '0', crab22: '0' },
+    { desc: 'Total tRNAs', crab21: '63', crab22: '63' }
+  ];
+
+  const wgs_rrna_stats = typeof rrna_stats !== 'undefined' && rrna_stats ? rrna_stats : [
+    { desc: '16S_rRNA', crab21: '1', crab22: '1' },
+    { desc: '23S_rRNA', crab21: '1', crab22: '1' },
+    { desc: '5S_rRNA', crab21: '3', crab22: '3' },
+    { desc: 'Total', crab21: '5', crab22: '5' }
+  ];
+
+  const wgs_gene_stats = typeof gene_stats !== 'undefined' && gene_stats ? gene_stats : [
+    { desc: 'Total no. of genes', crab21: '3877', crab22: '3911' },
+    { desc: 'Total gene length in bp', crab21: '3540168', crab22: '3550392' },
+    { desc: 'Average gene length in bp', crab21: '913.12', crab22: '907.79' },
+    { desc: 'Maximum gene length in bp', crab21: '10359', crab22: '10359' }
+  ];
+
+  const wgs_gene_length_distribution = typeof gene_length_distribution !== 'undefined' && gene_length_distribution ? gene_length_distribution : [
+    { range: 'Length < 200', crab21: '154', crab22: '175' },
+    { range: 'Length >= 200 && <= 300', crab21: '250', crab22: '258' },
+    { range: 'Length > 300 && <= 400', crab21: '315', crab22: '310' },
+    { range: 'Length > 400 && <= 500', crab21: '333', crab22: '337' },
+    { range: 'Length > 500 && <= 600', crab21: '324', crab22: '322' },
+    { range: 'Length > 600 && <= 700', crab21: '311', crab22: '312' },
+    { range: 'Length > 700 && <= 800', crab21: '305', crab22: '313' },
+    { range: 'Length > 800 && <= 900', crab21: '298', crab22: '298' },
+    { range: 'Length > 900 && <= 1000', crab21: '251', crab22: '251' },
+    { range: 'Length > 1000 && <= 5000', crab21: '1331', crab22: '1330' },
+    { range: 'Length > 5000 && <= 10000', crab21: '4', crab22: '4' },
+    { range: 'Length > 10000 && <= 15000', crab21: '1', crab22: '1' },
+    { range: 'Length > 15000 && <= 20000', crab21: '0', crab22: '0' },
+    { range: 'Length > 20000', crab21: '0', crab22: '0' }
+  ];
+
+  const wgs_blast_nr_stats = typeof blast_nr_stats !== 'undefined' && blast_nr_stats ? blast_nr_stats : [
+    { sample: 'CRAB-21', total: '3877', hits: '3870', no_hits: '7' },
+    { sample: 'CRAB-22', total: '3911', hits: '3908', no_hits: '3' }
+  ];
+
+  const wgs_blast_other_stats_crab21 = typeof blast_other_stats_crab21 !== 'undefined' && blast_other_stats_crab21 ? blast_other_stats_crab21 : [
+    { db: 'Pfam', total: '3877', hits: '2313', no_hits: '1564' },
+    { db: 'Uniprot', total: '3877', hits: '2646', no_hits: '1231' },
+    { db: 'COG', total: '3877', hits: '3041', no_hits: '836' }
+  ];
+
+  const wgs_blast_other_stats_crab22 = typeof blast_other_stats_crab22 !== 'undefined' && blast_other_stats_crab22 ? blast_other_stats_crab22 : [
+    { db: 'Pfam', total: '3911', hits: '2315', no_hits: '1596' },
+    { db: 'Uniprot', total: '3911', hits: '2646', no_hits: '1265' },
+    { db: 'COG', total: '3911', hits: '3051', no_hits: '860' }
+  ];
+
+  const wgs_pfam_crab21 = typeof pfam_crab21 !== 'undefined' && pfam_crab21 ? pfam_crab21 : [
+    { domain: 'ABC_tran', count: 30 },
+    { domain: 'HTH_1', count: 29 },
+    { domain: 'adh_short', count: 28 },
+    { domain: 'Aldedh', count: 23 },
+    { domain: 'LysR_substrate', count: 22 },
+    { domain: 'AA_permease', count: 19 },
+    { domain: 'Sugar_tr', count: 17 },
+    { domain: 'Response_reg', count: 16 },
+    { domain: 'TonB_dep_Rec', count: 14 },
+    { domain: 'TetR_N', count: 13 }
+  ];
+
+  const wgs_pfam_crab22 = typeof pfam_crab22 !== 'undefined' && pfam_crab22 ? pfam_crab22 : [
+    { domain: 'ABC_tran', count: 30 },
+    { domain: 'HTH_1', count: 29 },
+    { domain: 'adh_short', count: 28 },
+    { domain: 'Aldedh', count: 23 },
+    { domain: 'LysR_substrate', count: 22 },
+    { domain: 'AA_permease', count: 19 },
+    { domain: 'Sugar_tr', count: 17 },
+    { domain: 'Response_reg', count: 16 },
+    { domain: 'TetR_N', count: 15 },
+    { domain: 'TonB_dep_Rec', count: 14 }
+  ];
+
+  const wgs_go_classification = typeof go_classification !== 'undefined' && wgs_go_classification ? wgs_go_classification : [
+    { sample: 'CRAB-21', seq_with_go: '1358', bp: '942', cc: '682', mf: '1147' },
+    { sample: 'CRAB-22', seq_with_go: '1355', bp: '941', cc: '681', mf: '1143' }
+  ];
+
+  const wgs_pathway_distribution = typeof pathway_distribution !== 'undefined' && wgs_pathway_distribution ? wgs_pathway_distribution : [
+    { level1: '09100 Metabolism', level2: '09101 Carbohydrate metabolism', crab21: 273, crab22: 273 },
+    { level1: '09100 Metabolism', level2: '09102 Energy metabolism', crab21: 165, crab22: 165 },
+    { level1: '09100 Metabolism', level2: '09103 Lipid metabolism', crab21: 100, crab22: 100 },
+    { level1: '09100 Metabolism', level2: '09104 Nucleotide metabolism', crab21: 84, crab22: 84 },
+    { level1: '09100 Metabolism', level2: '09105 Amino acid metabolism', crab21: 327, crab22: 327 },
+    { level1: '09100 Metabolism', level2: '09106 Metabolism of other amino acids', crab21: 75, crab22: 75 },
+    { level1: '09100 Metabolism', level2: '09107 Glycan biosynthesis and metabolism', crab21: 70, crab22: 70 },
+    { level1: '09100 Metabolism', level2: '09108 Metabolism of cofactors and vitamins', crab21: 176, crab22: 176 },
+    { level1: '09100 Metabolism', level2: '09109 Metabolism of terpenoids and polyketides', crab21: 40, crab22: 40 },
+    { level1: '09100 Metabolism', level2: '09110 Biosynthesis of other secondary metabolites', crab21: 44, crab22: 44 },
+    { level1: '09100 Metabolism', level2: '09111 Xenobiotics biodegradation and metabolism', crab21: 140, crab22: 140 },
+    { level1: '09120 Genetic Information Processing', level2: '09121 Transcription', crab21: 4, crab22: 4 },
+    { level1: '09120 Genetic Information Processing', level2: '09122 Translation', crab21: 82, crab22: 82 },
+    { level1: '09120 Genetic Information Processing', level2: '09123 Folding, sorting and degradation', crab21: 42, crab22: 42 },
+    { level1: '09120 Genetic Information Processing', level2: '09124 Replication and repair', crab21: 70, crab22: 70 },
+    { level1: '09120 Genetic Information Processing', level2: '09125 Information processing in viruses', crab21: 1, crab22: 1 },
+    { level1: '09130 Environmental Information Processing', level2: '09131 Membrane transport', crab21: 103, crab22: 103 },
+    { level1: '09130 Environmental Information Processing', level2: '09132 Signal transduction', crab21: 110, crab22: 110 },
+    { level1: '09140 Cellular Processes', level2: '09141 Transport and catabolism', crab21: 14, crab22: 14 },
+    { level1: '09140 Cellular Processes', level2: '09142 Cell motility', crab21: 3, crab22: 3 },
+    { level1: '09140 Cellular Processes', level2: '09143 Cell growth and death', crab21: 19, crab22: 19 },
+    { level1: '09140 Cellular Processes', level2: '09145 Cellular community - prokaryotes', crab21: 103, crab22: 103 },
+    { level1: '09150 Organismal Systems', level2: '09149 Aging', crab21: 32, crab22: 32 },
+    { level1: '09150 Organismal Systems', level2: '09151 Immune system', crab21: 6, crab22: 6 },
+    { level1: '09150 Organismal Systems', level2: '09152 Endocrine system', crab21: 23, crab22: 23 },
+    { level1: '09150 Organismal Systems', level2: '09154 Digestive system', crab21: 13, crab22: 13 },
+    { level1: '09150 Organismal Systems', level2: '09155 Excretory system', crab21: 3, crab22: 3 },
+    { level1: '09150 Organismal Systems', level2: '09156 Nervous system', crab21: 4, crab22: 4 },
+    { level1: '09150 Organismal Systems', level2: '09158 Development and regeneration', crab21: 1, crab22: 1 },
+    { level1: '09150 Organismal Systems', level2: '09159 Environmental adaptation', crab21: 7, crab22: 7 },
+    { level1: '09160 Human Diseases', level2: '09161 Cancer: overview', crab21: 55, crab22: 55 },
+    { level1: '09160 Human Diseases', level2: '09162 Cancer: specific types', crab21: 12, crab22: 12 },
+    { level1: '09160 Human Diseases', level2: '09163 Immune disease', crab21: 2, crab22: 2 },
+    { level1: '09160 Human Diseases', level2: '09164 Neurodegenerative disease', crab21: 23, crab22: 23 },
+    { level1: '09160 Human Diseases', level2: '09166 Cardiovascular disease', crab21: 20, crab22: 20 },
+    { level1: '09160 Human Diseases', level2: '09167 Endocrine and metabolic disease', crab21: 12, crab22: 12 },
+    { level1: '09160 Human Diseases', level2: '09171 Infectious disease: bacterial', crab21: 31, crab22: 31 },
+    { level1: '09160 Human Diseases', level2: '09175 Drug resistance: antimicrobial', crab21: 42, crab22: 42 },
+    { level1: '09160 Human Diseases', level2: '09176 Drug resistance: antineoplastic', crab21: 14, crab22: 14 },
+    { level1: '09180 Brite Hierarchies', level2: '09181 Protein families: metabolism', crab21: 201, crab22: 201 },
+    { level1: '09180 Brite Hierarchies', level2: '09182 Protein families: genetic information processing', crab21: 567, crab22: 567 },
+    { level1: '09180 Brite Hierarchies', level2: '09183 Protein families: signaling and cellular processes', crab21: 621, crab22: 621 },
+    { level1: '09190 Not Included in Pathway or Brite', level2: '09191 Unclassified: metabolism', crab21: 105, crab22: 105 },
+    { level1: '09190 Not Included in Pathway or Brite', level2: '09192 Unclassified: genetic information processing', crab21: 36, crab22: 36 },
+    { level1: '09190 Not Included in Pathway or Brite', level2: '09193 Unclassified: signaling and cellular processes', crab21: 35, crab22: 35 },
+    { level1: '09190 Not Included in Pathway or Brite', level2: '09194 Poorly characterized', crab21: 113, crab22: 113 }
+  ];
+
+  const wgs_abricate_results = typeof abricate_results !== 'undefined' && abricate_results ? abricate_results : [
+    { sample: 'CRAB-21', argannot: 19, card: 34, ecoh: 0, ecoli_vf: 0, megares: 39, ncbi: 17, plasmidfinder: 0, resfinder: 14, vfdb: 0 },
+    { sample: 'CRAB-22', argannot: 19, card: 34, ecoh: 0, ecoli_vf: 0, megares: 39, ncbi: 17, plasmidfinder: 0, resfinder: 14, vfdb: 0 }
+  ];
+
+  const wgs_deliverables_tree = typeof deliverables_tree !== 'undefined' && deliverables_tree ? deliverables_tree : `
+├── 01_Raw_data
+│   ├── CRAB-21_S61_L004_R1_001.fastq.gz
+│   ├── CRAB-21_S61_L004_R2_001.fastq.gz
+│   ├── CRAB-22_S62_L004_R1_001.fastq.gz
+│   ├── CRAB-22_S62_L004_R2_001.fastq.gz
+│   ├── data_stats.txt
+│   └── md5sum.txt
+├── 02_Denovo_Assembly
+│   ├── CRAB-21_assembly_final.fasta
+│   └── CRAB-22_assembly_final.fasta
+├── 03_tRNAs
+│   ├── CRAB-21_tRNAscanSE_out.txt
+│   ├── CRAB-21_tRNAscanSE_stat.txt
+│   ├── CRAB-21_tRNAscanSE_Structures.txt
+│   ├── CRAB-22_tRNAscanSE_out.txt
+│   ├── CRAB-22_tRNAscanSE_stat.txt
+│   └── CRAB-22_tRNAscanSE_Structures.txt
+├── 04_rRNAs
+│   ├── CRAB-21_output_rRNA.txt
+│   ├── CRAB-21_rRNA.fasta
+│   ├── CRAB-22_output_rRNA.txt
+│   └── CRAB-22_rRNA.fasta
+├── 05_Gene_Sequences
+│   ├── CRAB-21_gene_Nucleotide.fasta
+│   ├── CRAB-21_gene_Protein.fasta
+│   ├── CRAB-22_gene_Nucleotide.fasta
+│   └── CRAB-22_gene_Protein.fasta
+├── 06_Gene_Annotation_NR
+│   ├── CRAB-21_gene_Protein_vs_NR_Annotation.txt
+│   ├── CRAB-21_tophit_species_distribution.txt
+│   ├── CRAB-22_gene_Protein_vs_NR_Annotation.txt
+│   └── CRAB-22_tophit_species_distribution.txt
+├── 07_Gene_Annotation_Uniprot
+│   ├── CRAB-21_gene_Protein_vs_Uniprot_Annotation.txt
+│   └── CRAB-22_gene_Protein_vs_Uniprot_Annotation.txt
+├── 08_Gene_Annotation_Pfam
+│   ├── CRAB-21_gene_Protein_vs_Pfam_Annotation.txt
+│   ├── CRAB-21_Pfam_domain_distribution_top10.txt
+│   ├── CRAB-21_Pfam_domain_distribution.txt
+│   ├── CRAB-22_gene_Protein_vs_Pfam_Annotation.txt
+│   ├── CRAB-22_Pfam_domain_distribution_top10.txt
+│   └── CRAB-22_Pfam_domain_distribution.txt
+├── 09_Gene_Annotation_COG
+│   ├── CRAB-21_COG_Annotation_ClassCounts.txt
+│   ├── CRAB-21_COG_Class_plot.png
+│   ├── CRAB-21_gene_Protein_vs_COG_Annotation_IDs.txt
+│   ├── CRAB-21_gene_Protein_vs_COG_Annotation.txt
+│   ├── CRAB-21_gene_Protein_vs_COG_Annotation.xlsx
+│   ├── CRAB-22_COG_Annotation_ClassCounts.txt
+│   ├── CRAB-22_COG_Class_plot.png
+│   ├── CRAB-22_gene_Protein_vs_COG_Annotation_IDs.txt
+│   ├── CRAB-22_gene_Protein_vs_COG_Annotation.txt
+│   └── CRAB-22_gene_Protein_vs_COG_Annotation.xlsx
+├── 10_Gene_ontology_for_NR
+│   ├── CRAB-21_B2G_blast2go_annotation_table.txt
+│   ├── CRAB-21_B2G_blast2go_annotation_table.xlsx
+│   ├── CRAB-21_B2G_blast2go_GO.txt
+│   ├── CRAB-21_B2G_blast2go_GO.xlsx
+│   ├── CRAB-21_B2G_blast2go_seqtable.txt
+│   ├── CRAB-21_B2G_blast2go_seqtable.xlsx
+│   ├── CRAB_21_GO_Distribution_byLevel2_Top20.png
+│   ├── CRAB_21_GO_Distribution_byLevel2_Top20.txt
+│   ├── CRAB-22_B2G_blast2go_annotation_table.txt
+│   ├── CRAB-22_B2G_blast2go_annotation_table.xlsx
+│   ├── CRAB-22_B2G_blast2go_GO.txt
+│   ├── CRAB-22_B2G_blast2go_GO.xlsx
+│   ├── CRAB-22_B2G_blast2go_seqtable.txt
+│   ├── CRAB-22_B2G_blast2go_seqtable.xlsx
+│   ├── CRAB_22_GO_Distribution_byLevel2_Top20.png
+│   └── CRAB_22_GO_Distribution_byLevel2_Top20.txt
+├── 11_Gene_Pathways
+│   ├── CRAB_21_kegg_pathway_images
+│   ├── CRAB_21_KEGG_Results.xlsx
+│   ├── CRAB_22_kegg_pathway_images
+│   └── CRAB_22_KEGG_Results.xlsx
+├── 12_Comparative_Annotations
+│   ├── Venn_4.CRAB-21_venn.png
+│   └── Venn_4.CRAB-22_venn.png
+├── 13_AMR_Annotations
+│   ├── CRAB-21_abricate_argannot.txt
+│   ├── CRAB-21_abricate_card.txt
+│   ├── CRAB-21_abricate_ecoh.txt
+│   ├── CRAB-21_abricate_ecoli_vf.txt
+│   ├── CRAB-21_abricate_megares.txt
+│   ├── CRAB-21_abricate_ncbi.txt
+│   ├── CRAB-21_abricate_plasmidfinder.txt
+│   ├── CRAB-21_abricate_resfinder.txt
+│   ├── CRAB-21_abricate_vfdb.txt
+│   ├── CRAB-22_abricate_argannot.txt
+│   ├── CRAB-22_abricate_card.txt
+│   ├── CRAB-22_abricate_ecoh.txt
+│   ├── CRAB-22_abricate_ecoli_vf.txt
+│   ├── CRAB-22_abricate_megares.txt
+│   ├── CRAB-22_abricate_ncbi.txt
+│   ├── CRAB-22_abricate_plasmidfinder.txt
+│   ├── CRAB-22_abricate_resfinder.txt
+│   └── CRAB-22_abricate_vfdb.txt
+└── Readme.txt
+  `;
+%>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Unigenome Final Report - <%= pid %></title>
+
+    <!-- Dependencies -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            /* Brand palette — refined from the original Unigenome identity */
+            --primary-color: #E06D1B;
+            --primary-hover: #C25A0F;
+            --primary-soft: #FDF1E7;
+            --secondary-color: #0F2547;
+            --secondary-soft: #EEF2F8;
+            --accent-color: #2B6CB0;
+            --accent-soft: #E8F1FB;
+
+            --text-main: #1C2430;
+            --text-muted: #5B6B7F;
+            --text-faint: #8A97A8;
+
+            --bg-body: #F3F4F7;
+            --bg-sidebar: rgba(255, 255, 255, 0.88);
+            --bg-paper: #FFFFFF;
+            --border-color: #E3E7ED;
+            --border-soft: #EDF0F4;
+
+            --success-color: #15803D;
+            --success-soft: #E9F7EF;
+            --warn-color: #B7791F;
+            --warn-soft: #FCF3DE;
+            --fail-color: #B42318;
+            --fail-soft: #FCEAE8;
+
+            --card-shadow: 0 1px 2px rgba(15, 37, 71, 0.04), 0 8px 24px -8px rgba(15, 37, 71, 0.10);
+            --card-shadow-hover: 0 1px 2px rgba(15, 37, 71, 0.05), 0 16px 36px -10px rgba(15, 37, 71, 0.16);
+            --glass-blur: blur(16px);
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+
+            --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+            --font-ui: 'Outfit', system-ui, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        ::selection {
+            background: rgba(224, 109, 27, 0.18);
+        }
+
+        body {
+            font-family: 'Inter', var(--font-ui), sans-serif;
+            font-size: 13.5px;
+            line-height: 1.65;
+            color: var(--text-main);
+            background-color: var(--bg-body);
+            background-image:
+                radial-gradient(circle at 12% 8%, rgba(43, 108, 176, 0.05), transparent 32%),
+                radial-gradient(circle at 88% 92%, rgba(224, 109, 27, 0.05), transparent 32%);
+            margin: 0;
+            padding-left: 308px;
+            transition: background-color 0.3s ease, color 0.3s ease, padding-left 0.3s ease;
+            print-color-adjust: exact;
+            -webkit-print-color-adjust: exact;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        h1, h2, h3, h4, .ui-font {
+            font-family: var(--font-ui);
+            color: var(--secondary-color);
+            letter-spacing: -0.01em;
+        }
+
+        p {
+            margin: 0 0 1.25rem 0;
+            text-align: justify;
+            hyphens: auto;
+            font-size: 13.5px;
+            color: var(--text-main);
+        }
+
+        strong {
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+
+        a {
+            color: var(--accent-color);
+        }
+
+        .section {
+            scroll-margin-top: 32px;
+        }
+
+        /* ============ Fixed TOC Sidebar (Screen Only) ============ */
+        #TOC {
+            font-family: var(--font-ui);
+            position: fixed;
+            top: 40px;
+            left: 24px;
+            width: 260px;
+            height: calc(100vh - 80px);
+            overflow-y: auto;
+            background: var(--bg-paper);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 24px 0;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+            box-shadow: var(--card-shadow);
+            scrollbar-width: thin;
+        }
+
+        #TOC::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #TOC::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        /* Mobile Sidebar toggle button */
+        #mobile-toc-toggle {
+            display: none;
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, var(--primary-color), var(--primary-hover));
+            color: #fff;
+            box-shadow: 0 10px 24px -6px rgba(224, 109, 27, 0.55);
+            border: none;
+            cursor: pointer;
+            z-index: 1010;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        #mobile-toc-toggle:hover {
+            transform: translateY(-2px);
+        }
+
+        .toc-header {
+            padding: 0 28px 22px 28px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 18px;
+        }
+
+        .toc-header img {
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
+
+        .toc-header .toc-tag {
+            display: inline-block;
+            margin-top: 14px;
+            font-size: 10.5px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--accent-color);
+            background: var(--accent-soft);
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+
+        #TOC ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        #TOC li {
+            margin: 0;
+            position: relative;
+        }
+
+        .toc-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            transition: all 0.2s ease;
+        }
+
+        .toc-row:hover {
+            background: var(--secondary-soft);
+        }
+
+        .toc-row.active-row {
+            background: transparent;
+        }
+
+        #TOC li a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 24px;
+            width: 100%;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.15s ease;
+            box-sizing: border-box;
+        }
+
+        #TOC li a:hover {
+            background: var(--secondary-soft);
+            color: var(--secondary-color);
+        }
+
+        #TOC li a.active {
+            background-color: var(--secondary-color) !important;
+            color: #ffffff !important;
+            font-weight: 600;
+        }
+
+        #TOC li a.active-parent {
+            color: var(--secondary-color) !important;
+            font-weight: 600;
+        }
+
+        /* Toggle Button styling */
+        .toc-toggle-btn {
+            display: none !important;
+        }
+
+        /* Submenu container */
+        .toc-submenu {
+            display: none;
+            list-style: none;
+            padding: 0 !important;
+            margin: 0;
+            background: #F8FAFC;
+        }
+
+        .toc-submenu.expanded {
+            display: block;
+        }
+
+        /* Submenu items */
+        .toc-submenu li a {
+            padding: 8px 24px 8px 38px;
+            font-size: 12.5px;
+            font-weight: 400;
+        }
+
+        .toc-submenu li a.active {
+            background-color: var(--secondary-color) !important;
+            color: #ffffff !important;
+            font-weight: 600;
+        }
+
+        /* ============ Content Area ============ */
+        .main-container {
+            margin: 40px auto;
+            padding: 0 40px;
+            max-width: 1400px;
+            background-color: transparent;
+            box-shadow: none;
+            border: none;
+        }
+
+        /* ============ Responsive ============ */
+        @media screen and (max-width: 1200px) {
+            body {
+                padding-left: 0;
+            }
+
+            #TOC {
+                transform: translateX(-100%);
+                box-shadow: 0 0 40px rgba(15, 37, 71, 0.18);
+            }
+
+            #TOC.open {
+                transform: translateX(0);
+            }
+
+            #mobile-toc-toggle {
+                display: flex;
+            }
+
+            .main-container {
+                margin: 20px auto;
+                padding: 0 20px;
+                max-width: none;
+            }
+
+            .section {
+                padding: 32px 26px;
+            }
+        }
+
+        @media screen and (max-width: 768px) {
+            .main-container {
+                margin: 14px auto;
+                padding: 0 12px;
+            }
+
+            .section {
+                padding: 26px 18px;
+                border-radius: var(--radius-md);
+            }
+
+            .cover-page {
+                padding: 48px 22px;
+            }
+
+            .cover-title {
+                font-size: 24px !important;
+                letter-spacing: 0.02em !important;
+            }
+
+            .cover-subtitle {
+                font-size: 16px !important;
+            }
+
+            table {
+                font-size: 11px;
+            }
+
+            .tapestation-grid {
+                gap: 24px;
+            }
+        }
+
+        @media screen and (max-width: 480px) {
+            #TOC {
+                width: 86%;
+                max-width: 320px;
+            }
+        }
+
+        /* ============ Cover Page ============ */
+        .cover-page {
+            height: auto;
+            min-height: 82vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            padding: 76px 56px;
+            box-sizing: border-box;
+            page-break-after: always;
+            position: relative;
+            background: linear-gradient(180deg, #FFFFFF 0%, #FCFDFE 100%);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            margin-bottom: 40px;
+            overflow: hidden;
+        }
+
+        .cover-page::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--secondary-color) 0%, var(--accent-color) 48%, var(--primary-color) 100%);
+        }
+
+        .cover-logo {
+            max-width: 250px;
+            max-height: 65px;
+            object-fit: contain;
+        }
+
+        .cover-title {
+            font-family: var(--font-serif);
+            font-size: 34px;
+            font-weight: 700;
+            color: var(--secondary-color);
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .cover-subtitle {
+            font-family: var(--font-serif);
+            font-size: 21px;
+            font-weight: 500;
+            color: var(--text-main);
+            margin-bottom: 34px;
+            line-height: 1.4;
+        }
+
+        .cover-details {
+            font-family: var(--font-ui);
+            font-size: 14px;
+            color: var(--primary-color);
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            margin-bottom: 56px;
+        }
+
+        .submitted-by {
+            margin-top: 22px;
+            color: var(--text-muted);
+            font-family: var(--font-ui);
+            font-size: 12px;
+            line-height: 1.55;
+        }
+
+        .submitted-to {
+            margin-top: auto;
+            color: var(--secondary-color);
+            font-weight: 700;
+            font-family: var(--font-ui);
+            font-size: 16px;
+        }
+
+        /* ============ Typography ============ */
+        h1.title {
+            font-size: 28px;
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: var(--secondary-color);
+        }
+
+        .subtitle {
+            font-family: var(--font-ui);
+            font-size: 15px;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            font-weight: 400;
+        }
+
+        .section {
+            scroll-margin-top: 32px;
+            background-color: var(--bg-paper);
+            border-radius: var(--radius-lg);
+            padding: 48px 56px;
+            margin: 0 auto 32px auto;
+            max-width: 1080px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-color);
+            page-break-inside: avoid;
+            position: relative;
+            transition: box-shadow 0.25s ease;
+        }
+
+        .section.section-wide {
+            max-width: 100%;
+        }
+
+        h2 {
+            font-family: var(--font-ui);
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--secondary-color);
+            padding-bottom: 14px;
+            margin-top: 0;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            border-bottom: none;
+            position: relative;
+            page-break-after: avoid;
+        }
+
+        .header-date {
+            margin-left: auto;
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: none;
+            letter-spacing: normal;
+        }
+
+        h2::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 1px;
+            background: var(--border-color);
+        }
+
+        h2::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -1px;
+            width: 48px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            border-radius: 2px;
+        }
+
+        h3 {
+            font-family: var(--font-ui);
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 32px;
+            margin-bottom: 14px;
+            color: var(--secondary-color);
+            page-break-after: avoid;
+        }
+
+        .header-date {
+            margin-left: auto;
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: none;
+            letter-spacing: normal;
+        }
+
+        h4 {
+            font-family: var(--font-ui);
+            font-size: 12.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 24px;
+            margin-bottom: 12px;
+            color: var(--accent-color);
+        }
+
+        /* ============ Tables ============ */
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 18px 0 30px 0;
+            page-break-inside: avoid;
+            border-radius: var(--radius-md);
+        }
+
+        .table-title {
+            font-family: var(--font-ui);
+            font-weight: 700;
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 10px;
+            color: var(--accent-color);
+        }
+
+        table {
+            width: 100%;
+            max-width: 100%;
+            border-spacing: 0;
+            border-collapse: separate;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            font-family: var(--font-ui);
+            font-size: 12px;
+            box-shadow: 0 1px 2px rgba(15, 37, 71, 0.03);
+        }
+
+        table th {
+            padding: 12px 14px;
+            background-color: var(--secondary-color);
+            background-image: linear-gradient(180deg, #16315A, var(--secondary-color));
+            color: #fff;
+            border: none;
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-size: 11px;
+        }
+
+        table th:last-child {
+            border-right: none;
+        }
+
+        table td {
+            padding: 10px 14px;
+            border-top: 1px solid var(--border-soft);
+            border-right: 1px solid var(--border-soft);
+            vertical-align: middle;
+            transition: background-color 0.15s ease;
+        }
+
+        table td:last-child {
+            border-right: none;
+        }
+
+        table tr:nth-of-type(even) td {
+            background-color: #FAFBFD;
+        }
+
+        table tr:hover td {
+            background-color: var(--accent-soft);
+        }
+
+        /* Make first column bold in all tables */
+        table tbody td:first-child {
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+
+        /* ============ Figures ============ */
+        .figure {
+            margin: 28px 0;
+            text-align: center;
+            background: var(--bg-paper);
+            border: 1px solid var(--border-soft);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            page-break-inside: avoid;
+        }
+
+        .figure img {
+            max-width: 100%;
+            height: auto;
+            border-radius: var(--radius-sm);
+        }
+
+        .caption {
+            font-family: var(--font-ui);
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 12px;
+            font-style: normal;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+        }
+
+        /* ============ Info Box ============ */
+        .info-box {
+            padding: 18px 22px;
+            margin-bottom: 25px;
+            border-left: 4px solid var(--primary-color);
+            background: var(--primary-soft);
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            color: var(--text-main);
+        }
+
+        /* ============ TapeStation Cards ============ */
+        .tapestation-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            margin: 28px 0;
+        }
+        @media screen and (max-width: 768px) {
+            .tapestation-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .tapestation-card {
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 22px;
+            text-align: center;
+            background: linear-gradient(180deg, #FFFFFF 0%, #FCFDFE 100%);
+            box-shadow: var(--card-shadow);
+            page-break-inside: avoid;
+            width: 100%;
+            box-sizing: border-box;
+            transition: box-shadow 0.25s ease, transform 0.25s ease;
+        }
+
+        .tapestation-card:hover {
+            box-shadow: var(--card-shadow-hover);
+            transform: translateY(-2px);
+        }
+
+        .tapestation-card img {
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            max-height: 500px;
+            object-fit: contain;
+            border-bottom: 1px solid var(--border-soft);
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+            border-radius: var(--radius-sm);
+            background: #fff;
+        }
+
+        .tapestation-card span {
+            font-family: var(--font-ui);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--secondary-color);
+            display: block;
+        }
+
+        /* ============ Terminal window styling for Deliverables ============ */
+        .terminal-window {
+            background-color: #0E1726;
+            border-radius: var(--radius-md);
+            border: 1px solid #1E293B;
+            box-shadow: 0 12px 28px -6px rgba(14, 23, 38, 0.4);
+            margin: 24px 0;
+            overflow: hidden;
+            font-family: var(--font-mono);
+            font-size: 12.5px;
+            color: #A9B2C3;
+        }
+
+        .terminal-header {
+            background-color: #172237;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border-bottom: 1px solid #1E293B;
+        }
+
+        .terminal-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .terminal-dot.red { background-color: #EF4444; }
+        .terminal-dot.yellow { background-color: #F59E0B; }
+        .terminal-dot.green { background-color: #10B981; }
+
+        .terminal-title {
+            color: #94A3B8;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-left: 8px;
+            flex-grow: 1;
+            text-align: center;
+            font-family: var(--font-ui);
+        }
+
+        .terminal-window pre {
+            margin: 0;
+            padding: 22px 24px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            line-height: 1.6;
+        }
+
+        /* ============ Scroll Progress Bar ============ */
+        #scroll-progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: rgba(15, 37, 71, 0.04);
+            z-index: 2000;
+        }
+
+        #scroll-progress {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            transition: width 0.1s ease-out;
+        }
+
+        /* ============ Print Styling ============ */
+        @media print {
+            @page {
+                size: A4;
+                margin: 20mm 15mm 20mm 15mm;
+            }
+
+            @page :first {
+                margin: 0;
+            }
+
+            body {
+                background: #fff !important;
+                color: #000 !important;
+                padding-left: 0 !important;
+                font-size: 11.5pt;
+                line-height: 1.5;
+            }
+
+            #TOC, #mobile-toc-toggle, #scroll-progress-container, .no-print {
+                display: none !important;
+            }
+
+            .main-container {
+                margin: 0 !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+            }
+
+            .section {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 0 35px 0 !important;
+                margin-bottom: 0 !important;
+                background: transparent !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+
+            .section-wide {
+                max-width: 100% !important;
+            }
+
+            h2 {
+                page-break-before: always !important;
+                break-before: always !important;
+                margin-top: 30px !important;
+                padding-top: 15px !important;
+            }
+
+            h2::before {
+                height: 2px !important;
+            }
+
+            h3, h4 {
+                page-break-after: avoid !important;
+                break-after: avoid !important;
+            }
+
+            .cover-page {
+                height: 297mm;
+                min-height: 100vh;
+                margin: 0 !important;
+                padding: 50px 30px !important;
+                border: none !important;
+                box-shadow: none !important;
+                background: #fff !important;
+                page-break-after: always !important;
+                break-after: always !important;
+            }
+
+            .table-wrapper, table, .figure, .tapestation-card, .terminal-window {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+
+            table {
+                font-size: 9.5pt !important;
+            }
+
+            table th {
+                background-color: #0F2547 !important;
+                color: #fff !important;
+            }
+
+            table tr:nth-of-type(even) td {
+                background-color: #f7f9fc !important;
+            }
+
+            .print-only {
+                display: block !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="scroll-progress-container">
+        <div id="scroll-progress"></div>
+    </div>
+
+    <!-- Table of Contents Sidebar -->
+    <div id="TOC">
+        <div class="toc-header">
+            <img src="<%= logo_path %>" alt="Unigenome Logo">
+            <% if (typeof unipath_logo_path !== 'undefined' && unipath_logo_path) { %>
+                <img src="<%= unipath_logo_path %>" alt="Unipath Logo" style="margin-top: 8px; max-height: 45px;">
+            <% } %>
+            <div style="font-size: 12.5px; color: var(--text-muted); font-weight: 600; margin-top: 10px;">
+                NGS ID: <%= pid %>
+            </div>
+            <div class="toc-tag">Whole Genome</div>
+        </div>
+        <ul>
+            <li><a href="#section-1" class="active">1 Project Details</a></li>
+            <li><a href="#section-2">2 Sample Details</a></li>
+            
+            <li class="has-children">
+                <div class="toc-row">
+                    <a href="#section-3">3 Methods</a>
+                </div>
+                <ul class="toc-submenu">
+                    <li><a href="#section-3-1" class="toc-level-2">3.1 DNA Extraction</a></li>
+                    <li><a href="#section-3-2" class="toc-level-2">3.2 Library Prep</a></li>
+                    <li><a href="#section-3-3" class="toc-level-2">3.3 TapeStation QC</a></li>
+                    <li><a href="#section-3-4" class="toc-level-2">3.4 Sequencing</a></li>
+                </ul>
+            </li>
+
+            <li class="has-children">
+                <div class="toc-row">
+                    <a href="#section-4">4 Results</a>
+                </div>
+                <ul class="toc-submenu">
+                    <li><a href="#section-4-1" class="toc-level-2">4.1 DNA QC</a></li>
+                    <li><a href="#section-4-2" class="toc-level-2">4.2 Qubit Quant</a></li>
+                </ul>
+            </li>
+
+            <li><a href="#section-5">5 Library QC</a></li>
+            <li><a href="#section-6">6 Wetlab Inference</a></li>
+
+            <li class="has-children">
+                <div class="toc-row">
+                    <a href="#section-7">7 Bioinformatics</a>
+                </div>
+                <ul class="toc-submenu">
+                    <li><a href="#section-7-1" class="toc-level-2">7.1 Workflow</a></li>
+                    <li><a href="#section-7-2" class="toc-level-2">7.2 Software</a></li>
+                    <li><a href="#section-7-3" class="toc-level-2">7.3 Data Stats</a></li>
+                    <li><a href="#section-7-4" class="toc-level-2">7.4 Denovo Assembly</a></li>
+                    <li><a href="#section-7-5" class="toc-level-2">7.5 Non-coding RNA</a></li>
+                    <li><a href="#section-7-6" class="toc-level-2">7.6 Coding Genes</a></li>
+                    <li><a href="#section-7-7" class="toc-level-2">7.7 GO Categories</a></li>
+                    <li><a href="#section-7-8" class="toc-level-2">7.8 Pathways</a></li>
+                    <li><a href="#section-7-9" class="toc-level-2">7.9 Comparative</a></li>
+                    <li><a href="#section-7-10" class="toc-level-2">7.10 AMR Genes</a></li>
+                </ul>
+            </li>
+
+            <li><a href="#section-8">8 Deliverables</a></li>
+        </ul>
+    </div>
+
+    <div class="main-container">
+
+        <!-- Cover Page -->
+        <div class="cover-page">
+            <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px;">
+                <img src="<%= logo_path %>" alt="Unigenome Logo" class="cover-logo">
+                <% if (typeof unipath_logo_path !== 'undefined' && unipath_logo_path) { %>
+                    <img src="<%= unipath_logo_path %>" alt="Unipath Logo" class="cover-logo">
+                <% } %>
+            </div>
+
+            <div>
+                <div class="cover-title">Final Report</div>
+                <div class="cover-subtitle">Whole Genome Sequencing<br>& Analysis</div>
+                <div class="cover-details">On Illumina Novaseq X Plus Platform</div>
+                <div class="cover-details" style="font-size: 18px; margin-top: 10px;">Project ID: <%= pid %></div>
+            </div>
+
+            <div class="submitted-to">
+                <p style="margin-bottom: 5px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 500;">Submitted to:</p>
+                <div style="font-size: 20px; color: var(--primary-color); font-weight: 700; margin-bottom: 2px;"><%= clientName %></div>
+                <div style="font-size: 15px; color: var(--text-main); font-weight: 500;"><%= clientOrg %></div>
+                <div style="font-size: 13px; color: var(--text-muted); margin-top: 2px;">India</div>
+            </div>
+
+            <div class="submitted-by">
+                <p style="font-weight: 700; margin-bottom: 4px; color: var(--secondary-color);">Submitted by:</p>
+                <p style="font-size: 13px; font-weight: 600; color: var(--primary-color); margin-bottom: 2px;">Unigenome</p>
+                <p style="font-size: 11px; margin-bottom: 0;">A life sciences division of Unipath Specialty Laboratory Ltd.<br>
+                3rd Floor, PASL House | Beside Sahjanand College | Panjara pol, Ambawadi,<br>
+                Ahmedabad – 380015 | Gujarat, India | Tel :- +91-79-66197701<br>
+                Email: genomics@unipath.in | Website: www.unigenome.in</p>
+            </div>
+            
+            <div style="width: 100%; border-top: 2px solid var(--primary-color); padding-top: 12px; margin-top: 20px; font-size: 10.5px; color: var(--text-faint); font-weight: bold; letter-spacing: 0.05em; text-transform: uppercase;">
+                Unigenome | Confidential — Restricted Use Only
+            </div>
+        </div>
+
+        <!-- Section 1 Project Details -->
+        <div id="section-1" class="section">
+            <h2>1. Project Details <span class="header-date">Date: <%= report_date %></span></h2>
+            <div class="table-wrapper">
+                <div class="table-title">Table 1.1: Project Specifications</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 40%;">Specification</th>
+                            <th>Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Service Type</td>
+                            <td><%= wgs_project_details.service_type %></td>
+                        </tr>
+                        <tr>
+                            <td>Platform</td>
+                            <td><%= wgs_project_details.platform %></td>
+                        </tr>
+                        <tr>
+                            <td>Read Length</td>
+                            <td><%= wgs_project_details.read_length %></td>
+                        </tr>
+                        <tr>
+                            <td>Data Target</td>
+                            <td><%= wgs_project_details.data_throughput %></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Section 2 Sample Details -->
+        <div id="section-2" class="section">
+            <h2>2. Sample Details <span class="header-date">Date: <%= report_date %></span></h2>
+            <div class="table-wrapper">
+                <div class="table-title">Table 2.1: Sample Overview</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 40%;">Detail Field</th>
+                            <th>Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Type of Sample</td>
+                            <td><%= wgs_sample_details.sample_type %></td>
+                        </tr>
+                        <tr>
+                            <td>No. of Samples</td>
+                            <td><%= wgs_sample_details.sample_count %></td>
+                        </tr>
+                        <tr>
+                            <td>Sample Name(s)</td>
+                            <td><%= wgs_sample_details.sample_names %></td>
+                        </tr>
+                        <tr>
+                            <td>Shipping Condition</td>
+                            <td><%= wgs_sample_details.shipping_condition %></td>
+                        </tr>
+                        <tr>
+                            <td>Libraries Prepared</td>
+                            <td><%= wgs_sample_details.libraries_prepared %></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Section 3 Methods -->
+        <div id="section-3" class="section">
+            <h2>3. Methods <span class="header-date">Date: <%= report_date %></span></h2>
+
+            <div id="section-3-1">
+                <h3>3.1 Extraction and Quantitative analysis of DNA</h3>
+                <p>DNA was extracted from Cell pellet sample using Trizol based DNA isolation method. DNA quantity was measured using Qubit® 4.0-fluorometer and DNA was analyzed on agarose gel.</p>
+            </div>
+
+            <div id="section-3-2">
+                <h3>3.2 Preparation of library</h3>
+                <p>The paired-end sequencing library was prepared using Twist NGS Library Preparation Kits for Illumina® (CAT No. /ID 104119). The library preparation process was initiated with 50 ng input. Amplified product was enzymatically sheared into smaller fragments by kit protocol and continuous step of end-repair and A-tailing where an ‘A’ is added to the 3’ ends making the DNA fragments ready for adapter ligation. Following this step, illumina specific adapters are ligated to both ends of the DNA fragments. These adapters contain sequences essential for binding barcoded libraries to a flow cell for sequencing, allowing for PCR amplification of adapter-ligated fragments, and binding standard Illumina sequencing primers. To ensure maximum yields from limited amounts of starting material, a high-fidelity amplification step was performed using HiFi PCR Master Mix.</p>
+            </div>
+
+            <div id="section-3-3">
+                <h3>3.3 Quantity and quality check (QC) of library on Agilent Tape Station 4150</h3>
+                <p>The amplified libraries were analyzed on TapeStation 4150 (Agilent Technologies) using High Sensitivity D1000 ScreenTape® as per manufacturer's instructions.</p>
+            </div>
+
+            <div id="section-3-4">
+                <h3>3.4 Cluster Generation and Sequencing</h3>
+                <p>After obtaining the Qubit concentration for the library and the mean peak size from Tape Station profile, library will be loaded onto illumine Novaseq X Plus for cluster generation and sequencing. Paired-End sequencing allows the template fragments to be sequenced in both the forward and reverse directions. The library molecules will bind to complementary adapter oligos on paired-end flow cell. The adapters are designed to allow selective cleavage of the forward strands after resynthesis of the reverse strand during sequencing. The copied reverse strand is then used to sequence from the opposite end of the fragment.</p>
+            </div>
+        </div>
+
+        <!-- Section 4 Results -->
+        <div id="section-4" class="section">
+            <h2>4. Results <span class="header-date">Date: <%= report_date %></span></h2>
+
+            <div id="section-4-1">
+                <h3>4.1 DNA QC on Gel</h3>
+                <div class="table-wrapper">
+                    <div class="table-title">Table 4.1: Gel Lane Mapping</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 30%;">Lane ID</th>
+                                <th>Sample Name / Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>L</td>
+                                <td>Lambda Hind III DNA Ladder</td>
+                            </tr>
+                            <% sampleList.forEach((sample, i) => { %>
+                            <tr>
+                                <td><%= i + 1 %></td>
+                                <td><%= sample %></td>
+                            </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+
+                <% if (wgs_gel_image_src) { %>
+                <div class="figure">
+                    <img src="<%= wgs_gel_image_src %>" alt="DNA QC Gel">
+                    <div class="caption">Figure 1.1: QC on agarose gel</div>
+                </div>
+                <% } %>
+                <% if (wgs_gel_image_src2) { %>
+                <div class="figure">
+                    <img src="<%= wgs_gel_image_src2 %>" alt="DNA QC Gel 2">
+                    <div class="caption">Figure 1.2: QC on agarose gel (continued)</div>
+                </div>
+                <% } %>
+            </div>
+
+            <div id="section-4-2" style="margin-top: 30px;">
+                <h3>4.2 Quantification using Qubit® 4.0 Fluorometer</h3>
+                <div class="table-wrapper">
+                    <div class="table-title">Table 4.2: Qubit Quantification Data</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 10%;">S.N</th>
+                                <% if (wgs_qubit_data && wgs_qubit_data.headers) { %>
+                                    <% wgs_qubit_data.headers.forEach(function(h) { %>
+                                    <th><%= h %></th>
+                                    <% }); %>
+                                <% } else { %>
+                                    <th>Sample ID</th>
+                                    <th>Concentration (ng/µl)</th>
+                                    <th>Volume (µl)</th>
+                                    <th>Yield (µg)</th>
+                                    <th>Remarks</th>
+                                <% } %>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (wgs_qubit_data) { %>
+                                <% if (wgs_qubit_data.rows && wgs_qubit_data.rows.length > 0) { %>
+                                    <% wgs_qubit_data.rows.forEach(function(row, i) { %>
+                                    <tr>
+                                        <td><%= i + 1 %></td>
+                                        <% row.forEach(function(cell) { %>
+                                        <td><%= cell %></td>
+                                        <% }); %>
+                                    </tr>
+                                    <% }); %>
+                                <% } else if (Array.isArray(wgs_qubit_data) && wgs_qubit_data.length > 0) { %>
+                                    <% wgs_qubit_data.forEach(function(row, i) { %>
+                                    <tr>
+                                        <td><%= row.sn || (i + 1) %></td>
+                                        <td><%= row.sample_id %></td>
+                                        <td><%= row.conc %></td>
+                                        <td><%= row.vol %></td>
+                                        <td><%= row.yield %></td>
+                                        <td><%= row.remarks %></td>
+                                    </tr>
+                                    <% }) %>
+                                <% } else { %>
+                                    <tr>
+                                        <td colspan="100">No Qubit data available</td>
+                                    </tr>
+                                <% } %>
+                            <% } else { %>
+                                <tr>
+                                    <td colspan="100">No Qubit data available</td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 5 Library QC -->
+        <div id="section-5" class="section">
+            <h2>5. Library QC Check on TapeStation 4150 <span class="header-date">Date: <%= report_date %></span></h2>
+            <h3>5.1 TapeStation 4150 profiles of library loaded in Agilent High Sensitivity D1000 ScreenTape®</h3>
+            
+            <div class="tapestation-grid">
+                <% if (wgs_tapestation_images && wgs_tapestation_images.length > 0) { %>
+                    <% wgs_tapestation_images.forEach((img, idx) => { %>
+                    <div class="tapestation-card">
+                        <img src="<%= img.src %>" alt="TapeStation Profile <%= img.sample_id %>">
+                        <span>Figure <%= 2 + idx %>: TapeStation 4150 profile of <%= img.sample_id %></span>
+                        <% if (wgs_library_sizes[idx]) { %>
+                            <span style="font-size: 12.5px; font-weight: 500; color: var(--text-muted); margin-top: 4px;">Peak Size: <%= wgs_library_sizes[idx] %> bp</span>
+                        <% } %>
+                    </div>
+                    <% }) %>
+                <% } else { %>
+                    <% sampleList.forEach((sample, idx) => { %>
+                    <div class="tapestation-card">
+                        <div style="background-color: var(--secondary-soft); padding: 40px; border-radius: var(--radius-sm); border: 1px dashed var(--border-color); color: var(--text-muted); font-style: italic; margin-bottom: 14px;">
+                            TapeStation plot image not found in deliverables folder.
+                        </div>
+                        <span>Figure <%= 2 + idx %>: TapeStation 4150 profile of <%= sample %></span>
+                        <% if (wgs_library_sizes[idx]) { %>
+                            <span style="font-size: 12.5px; font-weight: 500; color: var(--text-muted); margin-top: 4px;">Average Library Size: <%= wgs_library_sizes[idx] %> bp</span>
+                        <% } %>
+                    </div>
+                    <% }) %>
+                <% } %>
+            </div>
+        </div>
+
+        <!-- Section 6 Wetlab Inference -->
+        <div id="section-6" class="section">
+            <h2>6. Wetlab Inference <span class="header-date">Date: <%= report_date %></span></h2>
+            <div class="info-box">
+                <ul style="margin: 0; padding-left: 20px; line-height: 1.8;">
+                    <li>The libraries were prepared from the samples by Twist NGS Library Preparation Kits for Illumina® (CAT No. /ID 104119).</li>
+                    <li>The average size of libraries is <%= wgs_library_sizes.map((s, i) => `${s}bp for ${sampleList[i] || ('Sample ' + (i+1))}`).join(' and ') %>.</li>
+                    <li>The libraries were sequenced on Illumina NovaseqX Plus platform using 2-x 150 bp chemistry to generate <%= wgs_project_details.data_throughput %> target data.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Section 7 Bioinformatics Analysis -->
+        <div id="section-7" class="section section-wide">
+            <h2>7. Bioinformatics Analysis <span class="header-date">Date: <%= report_date %></span></h2>
+
+            <div id="section-7-1" class="section">
+                <h3>7.1 Bioinformatics Workflow</h3>
+                <p>Raw reads generated from sequencing are filtered to remove adapter contamination and low-quality bases. Clean high-quality reads are assembled de novo into contigs/scaffolds. Gene prediction tools identify both non-coding RNAs (tRNAs, rRNAs) and coding genes (CDS). Functional annotation is performed by comparing predicted proteins against databases (NR, Pfam, Uniprot, COG) to assign biological functions, pathways (KEGG), and detect AMR or virulence factors (ABRicate).</p>
+                <% if (wgs_workflow_figure_src) { %>
+                <div class="figure">
+                    <img src="<%= wgs_workflow_figure_src %>" alt="Bioinformatics Analysis Workflow">
+                    <p class="caption">Figure 4: Bioinformatics Analysis Workflow</p>
+                </div>
+                <% } %>
+            </div>
+
+            <div id="section-7-2" class="section">
+                <h3>7.2 Detail of Software used for analysis</h3>
+                <div class="table-wrapper">
+                    <div class="table-title">Table 7.1: Software Stack & Versions</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 25%;">Software</th>
+                                <th style="width: 15%;">Version</th>
+                                <th>Application / Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>SPAdes</td>
+                                <td>3.15.4</td>
+                                <td>Denovo assembly of reads</td>
+                            </tr>
+                            <tr>
+                                <td>tRNAscan-SE</td>
+                                <td>2.0</td>
+                                <td>tRNA identification in assembled scaffolds</td>
+                            </tr>
+                            <tr>
+                                <td>Barrnap</td>
+                                <td>0.9</td>
+                                <td>rRNA identification in assembled scaffolds</td>
+                            </tr>
+                            <tr>
+                                <td>Prodigal</td>
+                                <td>2.6.3</td>
+                                <td>Coding Sequence (CDS) gene prediction</td>
+                            </tr>
+                            <tr>
+                                <td>Blastp</td>
+                                <td>2.13.0+</td>
+                                <td>Similarity search against NR, Pfam, Uniprot, COG, and CARD databases</td>
+                            </tr>
+                            <tr>
+                                <td>Blast2GO</td>
+                                <td>1.5.1</td>
+                                <td>GO (Gene Ontology) mapping and functional annotation</td>
+                            </tr>
+                            <tr>
+                                <td>KAAS</td>
+                                <td>Webserver 2.1</td>
+                                <td>Biological metabolic pathway mapping (KEGG)</td>
+                            </tr>
+                            <tr>
+                                <td>ABRicate</td>
+                                <td>1.0.1</td>
+                                <td>Mass screening of genes for antimicrobial resistance (AMR) & virulence factors</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="section-7-3" class="section">
+                <h3>7.3 Data statistics</h3>
+                <p>The next generation sequencing was performed on the Illumina platform. Statistics of raw data generated is shown in Table below:</p>
+                <div class="table-wrapper">
+                    <div class="table-title">Table 7.2: Raw Data statistics</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Sample</th>
+                                <th>Total Reads in R1</th>
+                                <th>Total Reads in R2</th>
+                                <th>Total Reads (R1+R2)</th>
+                                <th>Total Bases (R1+R2)</th>
+                                <th>Total Data (GB)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% wgs_sequencing_stats.forEach(row => { %>
+                            <tr>
+                                <td><%= row.sample %></td>
+                                <td class="mono"><%= row.total_reads_r1 %></td>
+                                <td class="mono"><%= row.total_reads_r2 %></td>
+                                <td class="mono"><%= row.total_reads %></td>
+                                <td class="mono"><%= row.total_bases %></td>
+                                <td><strong><%= row.data_gb %></strong></td>
+                            </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+                <p>The data has been provided in data deliverables folder entitled <strong>"01_Raw_Data"</strong>.</p>
+                <p><strong>Raw data thus generated was subjected to filtration for removing low quality bases and adapter sequences. Clean high quality (HQ) data thus generated was utilized for downstream analysis.</strong></p>
+            </div>
+
+            <div id="section-7-4" class="section">
+                <h3>7.4 Denovo Assembly</h3>
+                <p>Denovo Assembly of PE reads of sample was accomplished using SPAdes assembler using different Kmers. Optimized assembly was obtained at 117kmer and 127kmer for <%= sampleList.join(' and ') %> respectively. Assembly stats are shown in the Table below:</p>
+                <div class="table-wrapper">
+                    <div class="table-title">Table 7.3: Assembly stats</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 50%;">Description</th>
+                                <% sampleList.forEach(sample => { %>
+                                <th><%= sample %></th>
+                                <% }) %>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% wgs_assembly_stats.forEach(row => { %>
+                            <tr>
+                                <td><%= row.desc %></td>
+                                <td class="mono"><%= row.crab21 %></td>
+                                <% if (row.crab22 !== undefined) { %>
+                                    <td class="mono"><%= row.crab22 %></td>
+                                <% } %>
+                            </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p>Further distribution of scaffolds was performed according to length as mentioned in Table and figures below:</p>
+                <div class="table-wrapper">
+                    <div class="table-title">Table 7.4: Scaffolds length distribution</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 50%;">Length Range</th>
+                                <% sampleList.forEach(sample => { %>
+                                <th><%= sample %></th>
+                                <% }) %>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% wgs_scaffolds_length_distribution.forEach(row => { %>
+                            <tr>
+                                <td><%= row.range %></td>
+                                <td class="mono"><%= row.crab21 %></td>
+                                <% if (row.crab22 !== undefined) { %>
+                                    <td class="mono"><%= row.crab22 %></td>
+                                <% } %>
+                            </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+
+                <% sampleList.forEach((sample, idx) => { %>
+                    <div class="figure">
+                        <div style="background-color: var(--secondary-soft); padding: 40px; border-radius: var(--radius-sm); border: 1px dashed var(--border-color); color: var(--text-muted); font-style: italic; margin-bottom: 12px;">
+                            Scaffold length distribution plot not found in deliverables.
+                        </div>
+                        <p class="caption">Figure <%= 5 + idx %>: Scaffold length distribution for <%= sample %></p>
+                    </div>
+                <% }) %>
+                <p>Scaffold fasta sequences have been provided in data deliverables folder entitled <strong>"02_Denovo_Assembly"</strong>.</p>
+            </div>
+
+            <div id="section-7-5" class="section">
+                <h3>7.5 Non-coding RNA prediction</h3>
+                <h4>Identification of tRNAs</h4>
+                <p>tRNAscan-SE was used for identification of probable tRNA genes in bacterial mode. Statistics are shown in the table below:</p>
+                <div class="table-wrapper">
+                    <div class="table-title">Table 7.5: tRNAs statistics</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 50%;">tRNA stats</th>
+                                <% sampleList.forEach(sample => { %>
+                                <th><%= sample %></th>
+                                <% }) %>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% wgs_trna_stats.forEach(row => { %>
+                            <tr>
+                                <td><%= row.desc %></td>
+                                <td class="mono"><%= row.crab21 %></td>
+                                <% if (row.crab22 !== undefined) { %>
+                                    <td class="mono"><%= row.crab22 %></td>
+                                <% } %>
+                            </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+                <p>Detail results are provided in data deliverables folder <strong>"03_tRNAs"</strong>.</p>
+
+                <h4 style="margin-top: 30px;">Identification of rRNAs</h4>
+                <p>The Barrnap software package was used to identify rRNAs. Statistics are listed in the table below:</p>
+                <div class="table-wrapper">
+                    <div class="table-title">Table 7.6: rRNAs identification</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 50%;">rRNA type</th>
+                                <% sampleList.forEach(sample => { %>
+                                <th><%= sample %></th>
+                                <% }) %>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% wgs_rrna_stats.forEach(row => { %>
+                            <tr>
+                                <td><%= row.desc %></td>
+                                <td class="mono"><%= row.crab21 %></td>
+                                <% if (row.crab22 !== undefined) { %>
+                                    <td class="mono"><%= row.crab22 %></td>
+                                <% } %>
+                            </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+                <p>Detail of rRNAs identified is provided in data deliverables folder <strong>"04_rRNAs"</strong>.</p>
+            </div>
+
+            <div id="section-7-6" class="section">
+                <h3>7.6 Coding Gene Prediction</h3>
+                <p>Scaffolds were subjected to coding sequence (CDS) prediction using Prodigal software. Detailed statistics of predicted genes are as follows:</p>
+                <div class="table-wrapper">
+                    <div class="table-title">Table 7.7: Gene statistics</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 50%;">Description</th>
+                                <% sampleList.forEach(sample => { %>
+                                <th><%= sample %></th>
+                                <% }) %>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% wgs_gene_stats.forEach(row => { %>
+                            <tr>
+                                <td><%= row.desc %></td>
+                                <td class="mono"><%= row.crab21 %></td>
+                                <% if (row.crab22 !== undefined) { %>
+                                    <td class="mono"><%= row.crab22 %></td>
+                                <% } %>
+                            </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+                <p>Gene fasta sequences are provided in deliverables folder <strong>"05_Gene_Sequences"</strong>.</p>
+
+                <h4 style="margin-top: 30px;">Gene Length Distribution</h4>
+                <div class="table-wrapper">
+                    <div class="table-title">Table 7.8: Gene length distribution</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 50%;">Length Range</th>
+                                <% sampleList.forEach(sample => { %>
+                                <th><%= sample %></th>
+                                <% }) %>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% wgs_gene_length_distribution.forEach(row => { %>
+                            <tr>
+                                <td><%= row.range %></td>
+                                <td class="mono"><%= row.crab21 %></td>
+                                <% if (row.crab22 !== undefined) { %>
+                                    <td class="mono"><%= row.crab22 %></td>
+                                <% } %>
+                            </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+
+                <% sampleList.forEach((sample, idx) => { %>
+                    <div class="figure">
+                        <div style="background-color: var(--secondary-soft); padding: 40px; border-radius: var(--radius-sm); border: 1px dashed var(--border-color); color: var(--text-muted); font-style: italic; margin-bottom: 12px;">
+                            Gene length distribution plot not found in deliverables.
+                        </div>
+                        <p class="caption">Figure <%= 7 + idx %>: Gene length distribution for <%= sample %></p>
+                    </div>
+                <% }) %>
+
+                <h4 style="margin-top: 30px;">NCBI Non-Redundant (NR) Database Blast Annotation</h4>
+                <p>The predicted genes were matched against NCBI's NR database using BLASTP (e-value threshold 1e-5). Annotation statistics are shown below:</p>
+                <div class="table-wrapper">
+                    <div class="table-title">Table 7.9: BLAST statistics against NR database</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Sample Name</th>
+                                <th>Total Protein</th>
+                                <th>No. of proteins with hits</th>
+                                <th>No. of proteins with no hits</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% wgs_blast_nr_stats.forEach(row => { %>
+                            <tr>
+                                <td><%= row.sample %></td>
+                                <td class="mono"><%= row.total %></td>
+                                <td class="mono"><%= row.hits %></td>
+                                <td class="mono"><%= row.no_hits %></td>
+                            </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+                <p>Complete NR database blast result is provided inside folder <strong>"06_Gene_Annotation_NR"</strong>.</p>
+                <p>Top-hit species distribution revealed that the majority of hits mapped against species of <em>Acinetobacter</em> (particularly <em>Acinetobacter baumannii</em>).</p>
+
+                <% sampleList.forEach((sample, idx) => { %>
+                    <div class="figure">
+                        <div style="background-color: var(--secondary-soft); padding: 40px; border-radius: var(--radius-sm); border: 1px dashed var(--border-color); color: var(--text-muted); font-style: italic; margin-bottom: 12px;">
+                            Top-hit species distribution plot not found in deliverables.
+                        </div>
+                        <p class="caption">Figure <%= 9 + idx %>: Top-hit species distribution for <%= sample %></p>
+                    </div>
+                <% }) %>
+
+                <h4 style="margin-top: 30px;">Blast Statistics against Pfam, Uniprot, and COG Databases</h4>
+                <p>Predicted genes were searched against Pfam, Uniprot, and COG databases using BLASTP (e-value threshold 1e-5).</p>
+                
+                <% sampleList.forEach((sample, idx) => { %>
+                    <div class="table-wrapper" style="margin-top: 20px;">
+                        <div class="table-title">Table <%= 7.10 + idx %>: BLAST statistics against Pfam, Uniprot and COG for <%= sample %></div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Database</th>
+                                    <th>Total proteins</th>
+                                    <th>No. of proteins with hits</th>
+                                    <th>No. of proteins with no hits</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% 
+                                   const targetStats = idx === 0 ? wgs_blast_other_stats_crab21 : wgs_blast_other_stats_crab22;
+                                   targetStats.forEach(row => { 
+                                %>
+                                <tr>
+                                    <td><%= row.db %></td>
+                                    <td class="mono"><%= row.total %></td>
+                                    <td class="mono"><%= row.hits %></td>
+                                    <td class="mono"><%= row.no_hits %></td>
+                                </tr>
+                                <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                <% }) %>
+
+                <p>Blast results for Uniprot, Pfam, and COG are provided in folder <strong>"07_Gene_annotation_Uniprot"</strong>, <strong>"08_Gene_annotation_Pfam"</strong> and <strong>"09_Gene_annotation_COG"</strong> respectively.</p>
+
+                <% sampleList.forEach((sample, idx) => { %>
+                    <div class="figure">
+                        <div style="background-color: var(--secondary-soft); padding: 40px; border-radius: var(--radius-sm); border: 1px dashed var(--border-color); color: var(--text-muted); font-style: italic; margin-bottom: 12px;">
+                            COG functional classification plot not found in deliverables.
+                        </div>
+                        <p class="caption">Figure <%= 11 + idx %>: COG functional classification of <%= sample %></p>
+                    </div>
+                <% }) %>
+
+                <h4 style="margin-top: 30px;">Top 10 Most Abundant Pfam Domains</h4>
+                <div style="display: flex; flex-wrap: wrap; gap: 20px;">
+                    <% sampleList.forEach((sample, idx) => { %>
+                        <div class="table-wrapper" style="flex: 1; min-width: 300px;">
+                            <div class="table-title">Table <%= 7.12 + idx %>: Pfam domains in genes of <%= sample %></div>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Pfam domain</th>
+                                        <th>Count</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% 
+                                       const targetPfam = idx === 0 ? wgs_pfam_crab21 : wgs_pfam_crab22;
+                                       targetPfam.forEach(row => { 
+                                    %>
+                                    <tr>
+                                        <td><strong><%= row.domain %></strong></td>
+                                        <td class="mono"><%= row.count %></td>
+                                    </tr>
+                                    <% }) %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% }) %>
+                </div>
+            </div>
+
+            <div id="section-7-7" class="section">
+                <h3>7.7 GO Sequence Distribution</h3>
+                <p>GO annotation was obtained for NR database annotated proteins using Blast2GO. The GO sequence distribution was analysed for all the three GO domains: Biological Processes (BP), Cellular Components (CC), and Molecular Function (MF). One gene can be assigned more than one GO term.</p>
+                <div class="table-wrapper">
+                    <div class="table-title">Table 7.14: GO classification for the samples</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Sample</th>
+                                <th># seq with GO</th>
+                                <th>BP (Biological Process)</th>
+                                <th>CC (Cellular Component)</th>
+                                <th>MF (Molecular Function)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% wgs_go_classification.forEach(row => { %>
+                            <tr>
+                                <td><%= row.sample %></td>
+                                <td class="mono"><%= row.seq_with_go %></td>
+                                <td class="mono"><%= row.bp %></td>
+                                <td class="mono"><%= row.cc %></td>
+                                <td class="mono"><%= row.mf %></td>
+                            </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+                <p>List of Genes annotated in each category is provided inside folder <strong>"10_Gene_ontology_for_NR"</strong>.</p>
+
+                <% sampleList.forEach((sample, idx) => { %>
+                    <div class="figure">
+                        <div style="background-color: var(--secondary-soft); padding: 40px; border-radius: var(--radius-sm); border: 1px dashed var(--border-color); color: var(--text-muted); font-style: italic; margin-bottom: 12px;">
+                            GO level 2 distribution plot not found in deliverables.
+                        </div>
+                        <p class="caption">Figure <%= 13 + idx %>: GO distribution at level 2 of <%= sample %></p>
+                    </div>
+                <% }) %>
+            </div>
+
+            <div id="section-7-8" class="section">
+                <h3>7.8 Pathway Analysis</h3>
+                <p>Pathway analysis, ortholog assignment, and mapping of genes to biological pathways were performed using the KEGG automatic annotation server (KAAS). All predicted gene sequences were compared against the KEGG database using BLASTP with a threshold bit-score of 60 (default).</p>
+                <div class="table-wrapper">
+                    <div class="table-title">Table 7.15: Pathway Distribution</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#Level 1</th>
+                                <th>#Level 2</th>
+                                <% sampleList.forEach(sample => { %>
+                                <th><%= sample %></th>
+                                <% }) %>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% wgs_pathway_distribution.forEach(row => { %>
+                            <tr>
+                                <td><%= row.level1 %></td>
+                                <td><%= row.level2 %></td>
+                                <td class="mono"><%= row.crab21 %></td>
+                                <% if (row.crab22 !== undefined) { %>
+                                    <td class="mono"><%= row.crab22 %></td>
+                                <% } %>
+                            </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="info-box">
+                    <strong>Note:</strong><br>
+                    (a) Non-specific organism KEGG pathway hits are obtained in pathway results due to lenient threshold (bit score: 60) applied in KAAS webserver.<br>
+                    (b) Pathway stats and related images have been provided in data deliverables folder <strong>"11_Gene_Pathways/kegg_pathway_images"</strong>.
+                </div>
+
+                <div class="figure">
+                    <div style="background-color: var(--secondary-soft); padding: 40px; border-radius: var(--radius-sm); border: 1px dashed var(--border-color); color: var(--text-muted); font-style: italic; margin-bottom: 12px;">
+                        Representative Glycolysis pathway diagram not found in deliverables.
+                    </div>
+                    <p class="caption">Figure 15: Representative Glycolysis pathway for <%= sampleList[0] || 'CRAB-21' %>. Purple color entry has been assigned to at least one gene entry whereas a pink color entry corresponds to an ortholog table entry, which corresponds to a gene that is a part of a functional unit on the pathway.</p>
+                </div>
+            </div>
+
+            <div id="section-7-9" class="section">
+                <h3>7.9 Comparative Analysis</h3>
+                <p>Comparative analysis of genes annotation in different databases is represented in Venn diagrams below. Detailed data is provided in data deliverables folder <strong>"12_Comparative_Annotations"</strong>.</p>
+                
+                <% sampleList.forEach((sample, idx) => { %>
+                    <div class="figure">
+                        <div style="background-color: var(--secondary-soft); padding: 40px; border-radius: var(--radius-sm); border: 1px dashed var(--border-color); color: var(--text-muted); font-style: italic; margin-bottom: 12px;">
+                            Venn diagram not found in deliverables.
+                        </div>
+                        <p class="caption">Figure <%= 16 + idx %>: Venn diagram for <%= sample %> gene annotation</p>
+                    </div>
+                <% }) %>
+            </div>
+
+            <div id="section-7-10" class="section">
+                <h3>7.10 AMR (Anti-Microbial Resistance) gene identification analysis</h3>
+                <p>AMR and virulence genes in genome were identified using ABRicate against databases (argannot, card, ecoh, ecoli_vf, megares, ncbi, plasmidfinder, resfinder, and vfdb). By default, abricate considers criteria of Minimum DNA %identity of 80% and Minimum DNA %coverage of 80%. Results are summarized below:</p>
+                <div class="table-wrapper">
+                    <div class="table-title">Table 7.16: ABRicate Results Summary</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Sample</th>
+                                <th>argannot</th>
+                                <th>card</th>
+                                <th>ecoh</th>
+                                <th>ecoli_vf</th>
+                                <th>megares</th>
+                                <th>NCBI</th>
+                                <th>plasmidfinder</th>
+                                <th>resfinder</th>
+                                <th>vfdb</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% wgs_abricate_results.forEach(row => { %>
+                            <tr>
+                                <td><%= row.sample %></td>
+                                <td class="mono"><%= row.argannot %></td>
+                                <td class="mono"><%= row.card %></td>
+                                <td class="mono"><%= row.ecoh %></td>
+                                <td class="mono"><%= row.ecoli_vf %></td>
+                                <td class="mono"><%= row.megares %></td>
+                                <td class="mono"><%= row.ncbi %></td>
+                                <td class="mono"><%= row.plasmidfinder %></td>
+                                <td class="mono"><%= row.resfinder %></td>
+                                <td class="mono"><%= row.vfdb %></td>
+                            </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+                <p>The list of annotated hits is provided as a part of the data deliverables folder entitled <strong>"13_AMR_Annotations"</strong>.</p>
+            </div>
+        </div>
+
+        <!-- Section 8 Deliverables -->
+        <div id="section-8" class="section">
+            <h2>8. Deliverables <span class="header-date">Date: <%= report_date %></span></h2>
+            <div class="table-wrapper">
+                <div class="table-title">Deliverables Tree Structure</div>
+                <div class="terminal-window">
+                    <div class="terminal-header">
+                        <span class="terminal-dot red"></span>
+                        <span class="terminal-dot yellow"></span>
+                        <span class="terminal-dot green"></span>
+                        <span class="terminal-title">
+                            <%= pid %> — WGS deliverables
+                        </span>
+                    </div>
+                    <pre><%= wgs_deliverables_tree %></pre>
+                </div>
+            </div>
+            <p style="margin-top: 40px; font-weight: bold; text-align: center;">[END OF REPORT]</p>
+        </div>
+
+    </div>
+
+    <button id="mobile-toc-toggle" onclick="toggleMobileSidebar()" aria-label="Toggle Navigation">☰</button>
+
+    <!-- Floating Action Buttons -->
+    <div style="position: fixed; bottom: 22px; right: 22px; display: flex; flex-direction: column; gap: 12px; z-index: 1010;" class="no-print">
+        <button onclick="window.print()" title="Export to PDF / Print" style="width: 52px; height: 52px; border-radius: 50%; background: var(--secondary-color); color: white; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; box-shadow: var(--card-shadow); transition: transform 0.2s ease;">
+            <i data-lucide="printer" style="width: 22px; height: 22px;"></i>
+        </button>
+        <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Back to top" style="width: 52px; height: 52px; border-radius: 50%; background: var(--secondary-color); color: white; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; box-shadow: var(--card-shadow); transition: transform 0.2s ease;">
+            <i data-lucide="arrow-up" style="width: 22px; height: 22px;"></i>
+        </button>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Toggle Submenu with auto-collapsing siblings
+        function toggleSubmenu(parentLi, forceExpand = null) {
+            const submenu = parentLi.querySelector('.toc-submenu');
+            const btn = parentLi.querySelector('.toc-toggle-btn');
+            const row = parentLi.querySelector('.toc-row');
+
+            if (!submenu) return;
+
+            const isCurrentlyExpanded = submenu.classList.contains('expanded');
+            const shouldExpand = forceExpand !== null ? forceExpand : !isCurrentlyExpanded;
+
+            if (shouldExpand) {
+                // Collapse sibling submenus
+                document.querySelectorAll('#TOC li.has-children').forEach(li => {
+                    if (li !== parentLi) {
+                        const sub = li.querySelector('.toc-submenu');
+                        const b = li.querySelector('.toc-toggle-btn');
+                        if (sub) sub.classList.remove('expanded');
+                        if (b) b.classList.remove('rotated');
+                    }
+                });
+                submenu.classList.add('expanded');
+                if (btn) btn.classList.add('rotated');
+            } else {
+                submenu.classList.remove('expanded');
+                if (btn) btn.classList.remove('rotated');
+            }
+        }
+
+        // Accordion click listeners
+        document.querySelectorAll('.toc-toggle-btn').forEach(btn => {
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                const parentLi = this.closest('li.has-children');
+                toggleSubmenu(parentLi);
+            });
+        });
+
+        document.querySelectorAll('.toc-row a').forEach(link => {
+            link.addEventListener('click', function (e) {
+                const parentLi = this.closest('li.has-children');
+                toggleSubmenu(parentLi);
+            });
+        });
+
+        // Toggle mobile sidebar
+        function toggleMobileSidebar() {
+            const toc = document.getElementById('TOC');
+            const btn = document.getElementById('mobile-toc-toggle');
+            if (toc.classList.contains('open')) {
+                toc.classList.remove('open');
+                btn.innerHTML = '☰';
+            } else {
+                toc.classList.add('open');
+                btn.innerHTML = '✕';
+            }
+        }
+
+        // Close sidebar when clicking links on mobile
+        document.querySelectorAll('#TOC a').forEach(link => {
+            link.addEventListener('click', () => {
+                const toc = document.getElementById('TOC');
+                const btn = document.getElementById('mobile-toc-toggle');
+                if (!link.closest('.toc-row')) {
+                    if (toc.classList.contains('open')) {
+                        toc.classList.remove('open');
+                        btn.innerHTML = '☰';
+                    }
+                }
+            });
+        });
+
+        // Active link highlighting on scroll
+        const sections = document.querySelectorAll('.section');
+        const navLinks = document.querySelectorAll('#TOC a');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            const scrollPos = window.scrollY + 100;
+
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.offsetHeight;
+                if (scrollPos >= sectionTop && scrollPos < sectionTop + sectionHeight) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            if (current) {
+                let mappedCurrent = current;
+                if (current.startsWith('section-3-')) mappedCurrent = 'section-3';
+                if (current.startsWith('section-4-')) mappedCurrent = 'section-4';
+                if (current.startsWith('section-7-')) mappedCurrent = 'section-7';
+                
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    const parentRow = link.closest('.toc-row');
+                    if (parentRow) parentRow.classList.remove('active-row');
+                    
+                    const href = link.getAttribute('href');
+                    if (href === '#' + mappedCurrent) {
+                        link.classList.add('active');
+                        if (parentRow) parentRow.classList.add('active-row');
+                        
+                        // If it's a submenu item, auto-expand parent and highlight parent row too
+                        const submenu = link.closest('.toc-submenu');
+                        if (submenu) {
+                            const parentLi = submenu.closest('li.has-children');
+                            if (parentLi) {
+                                toggleSubmenu(parentLi, true);
+                                const mainA = parentLi.querySelector('.toc-row a');
+                                if (mainA) mainA.classList.add('active');
+                                const mainRow = parentLi.querySelector('.toc-row');
+                                if (mainRow) mainRow.classList.add('active-row');
+                            }
+                        }
+                    }
+                });
+            }
+        }, { capture: true, passive: true });
+
+        // Trigger once on load
+        window.dispatchEvent(new Event('scroll'));
+
+        // Scroll Progress Indicator Logic
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
+            const progressEl = document.getElementById('scroll-progress');
+            if (progressEl) progressEl.style.width = scrolled + '%';
+        });
+    </script>
+    <script id="wet-lab-data-json" type="application/json"><%- JSON.stringify(raw_wet_lab_data || {}) %></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+{
+  "ngsId": "260284",
+  "revision": 0,
+  "reportDate": "27/08/2026",
+  "pi": {
+    "title": "Dr.",
+    "name": "Sudharson Narayanan"
+  },
+  "sampleType": "Tissue",
+  "totalSamples": 5,
+  "projectTitle": "Transcriptome sequencing & Analysis on Illumina Novaseq X Plus Platform",
+  "analyte": "RNA",
+  "extraction": {
+    "mode": "extracted",
+    "method": "TRIzol extraction method"
+  },
+  "quant": {
+    "instrument": "Qubit\u00ae 4.0 Fluorometer",
+    "nanodropIncluded": false
+  },
+  "gel": {
+    "agarosePercent": 1.0,
+    "images": [
+      {
+        "id": "gel1",
+        "file": "gel1.png",
+        "caption": "Figure 01. QC on 1.0 % agarose gel"
+      }
+    ]
+  },
+  "showRemarksColumn": true,
+  "samples": [
+    {
+      "sn": 1,
+      "laneId": "1",
+      "sampleId": "27-7127/2026(G1A)",
+      "concentration": 450.0,
+      "volume": 50,
+      "verdict": "PASS",
+      "remarks": "QC PASS"
+    },
+    {
+      "sn": 2,
+      "laneId": "2",
+      "sampleId": "27-7128/2026(G2B)",
+      "concentration": 380.0,
+      "volume": 50,
+      "verdict": "PASS",
+      "remarks": "QC PASS"
+    },
+    {
+      "sn": 3,
+      "laneId": "3",
+      "sampleId": "27-7129/2026(G3C)",
+      "concentration": 520.0,
+      "volume": 50,
+      "verdict": "PASS",
+      "remarks": "QC PASS"
+    },
+    {
+      "sn": 4,
+      "laneId": "4",
+      "sampleId": "27-7130/2026(G4A)",
+      "concentration": 310.0,
+      "volume": 50,
+      "verdict": "PASS",
+      "remarks": "QC PASS"
+    },
+    {
+      "sn": 5,
+      "laneId": "5",
+      "sampleId": "27-7131/2026(G5C)",
+      "concentration": 1160.0,
+      "volume": 50,
+      "verdict": "Partially Degraded",
+      "remarks": "Partially Degraded"
+    }
+  ],
+  "extras": {
+    "customNote": "N/A"
+  }
+}

@@ -1,0 +1,35 @@
+<%
+  function isPlaceholderSrc(src) {
+    if (!src) return true;
+    const lower = String(src).toLowerCase();
+    return lower.includes('workflow.png') || lower.includes('workflow.svg');
+  }
+%>
+<%- include('../../components/mqc-card', {
+  id: 'sec-heatmap',
+  title: 'Feature / OTU Heatmap',
+  icon: 'braille',
+  body: `
+    <p style="font-size:0.87rem;color:var(--mqc-muted);">
+      Feature-table plugin having heatmap module was used for generation of feature heatmap. For this, feature table was first collapsed at genus level. Heatmap representation of a feature table with clustering on features and samples axes was done after normalizing the feature table by adding a pseudo count of 1 and then taking the log10 of the table. Feature heatmap at different sequence cutoff is provided in data deliverables entitled &ldquo;06_Feature_heatmap&rdquo;. However, one heatmap of OTUs having minimum ${typeof metagenome_heatmap_cutoff !== 'undefined' && metagenome_heatmap_cutoff ? metagenome_heatmap_cutoff : '10000'} sequence is provided in figure below for visualization purpose:
+    </p>
+    ${typeof metagenome_heatmap_src !== 'undefined' && metagenome_heatmap_src && !isPlaceholderSrc(metagenome_heatmap_src) ?
+      '<div class="mqc-figure">' +
+        include('../../components/mqc-image', {
+          src: metagenome_heatmap_src,
+          alt: 'Feature/OTU Heatmap',
+          caption: 'Figure 4: Feature/OTU heatmap representation'
+        }) +
+      '</div>' :
+      (typeof metagenome_heatmap_html_src !== 'undefined' && metagenome_heatmap_html_src ?
+        '<div class="mqc-iframe-wrap"><iframe src="' + metagenome_heatmap_html_src + '" style="height:700px;width:100%;border:none;"></iframe></div>' :
+        '<p class="mqc-empty">No OTU heatmap image available.</p>')}
+
+    ${typeof metagenome_heatmap_html_src !== 'undefined' && metagenome_heatmap_html_src ?
+      '<div style="text-align:right;margin-top:0.5rem;">' +
+        '<a href="' + metagenome_heatmap_html_src + '" target="_blank" class="mqc-btn" style="text-decoration:none;">' +
+          '<i class="fa-solid fa-arrow-up-right-from-square"></i> Open Interactive Heatmap (HTML)' +
+        '</a>' +
+      '</div>' : ''}
+  `
+}) %>

@@ -1,0 +1,21 @@
+<%- include('../../components/mqc-card', {
+  id: 'sec-datagen',
+  title: 'Data Generation',
+  icon: 'database',
+  body: `
+    <p style="font-size:0.87rem;color:var(--bs-secondary-color);">
+      Data statistics of the reads obtained for each sample.
+    </p>
+    ${typeof metagenome_raw_stats !== 'undefined' && metagenome_raw_stats && metagenome_raw_stats.length > 0 ?
+      include('../../components/mqc-table', {
+        headers: ['Sample ID', 'PE seq', 'Total reads (R1+R2)', 'Avg. read len(bp)', 'Data (bp)', 'Data (MB)'],
+        rows: metagenome_raw_stats.map(function(row) {
+          return [String(row.sample_id || ''), String(row.pe_seq || ''), String(row.total_reads || 0), String(row.avg_len || 0), String(row.data_bp || 0), String(row.data_mb || 0)];
+        })
+      }) :
+      '<p class="mqc-empty">No data generation statistics available.</p>'}
+    <p style="font-size:0.87rem;margin-top:0.75rem;">
+      <strong>Reads are provided in data deliverables folder &ldquo;00_Raw_data&rdquo;. Data was filtered to remove adapter and low-quality reads. Clean high quality (HQ) reads thus obtained was used for analysis.</strong>
+    </p>
+  `
+}) %>

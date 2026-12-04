@@ -1,0 +1,29 @@
+                    <div id="section-pearson" class="section">
+                        <h2>5.<%= contentMainSec %>. Correlation coefficient analysis <span class="header-date">Date: <%= report_date %></span></h2>
+                        <p>
+                            Pearson's and Spearman's correlation coefficients were calculated to evaluate the similarity between
+                            biological replicates and overall sample relationships. Raw count data were first filtered to remove low-expression
+                            genes (CPM > 1 in at least two samples). The filtered count matrix was normalized using the
+                            <strong><%= dgeMethod %></strong> <%= dgeMethod === 'edgeR' ? 'TMM normalization method' : 'size factor method, followed by variance-stabilizing transformation (VST) to reduce mean-variance dependence' %>.
+                        </p>
+                        <p>
+                            The VST-transformed expression matrix was used to compute Pearson and Spearman correlation matrices using the
+                            <strong>cor()</strong> function in R with methods <strong>"pearson"</strong> and <strong>"spearman"</strong>, respectively. The resulting correlation
+                            matrices were visualized as heatmaps using the <strong>heatmap()</strong> function in R to assess clustering
+                            patterns and reproducibility among samples.
+                        </p>
+                        <p>
+                            The generated heatmaps represent sample-to-sample correlation based on VST-normalized expression values.
+                        </p>
+                        <p>
+                            This graph for pearson method is also provided in data deliverables folder <strong>"<%= typeof correlation_folder_name !== 'undefined' && correlation_folder_name ? correlation_folder_name : '09_Pearson_correlation' %>"</strong>.
+                        </p>
+
+                        <% correlation_plots.forEach(function(plot, idx) { %>
+                            <div class="figure" style="text-align: center; margin: 30px auto; max-width: 880px;">
+                                <img src="<%= plot.src %>" alt="<%= plot.title %>" style="width: 100%; height: auto; border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: var(--card-shadow);" />
+                                <p class="caption">Figure 5.<%= contentMainSec %>.<%= idx + 1 %>: <%= plot.title %> showing clustering patterns based on treatment conditions.</p>
+                            </div>
+                        <% }); %>
+                    </div>
+                    <% contentMainSec++; %>

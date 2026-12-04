@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Differential Expression Explorer</title>
+<script>
+  /* Set theme before first paint (no flash). Stored choice > system preference. */
+  (function () {
+    try {
+      var s = localStorage.getItem('dge-theme');
+      var dark = s ? s === 'dark' : (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+/* =====================================================================
+   1. DESIGN TOKENS
+   ===================================================================== */
+:root {
+  --brand-deep: #0F2547;
+  --brand-orange: #E06D1B;
+  --brand-teal: #0EA5A4;
+
+  --ink: #0F1B2D;
+  --paper: #F5F6F8;
+  --panel: #FFFFFF;
+  --panel-2: #F8FAFB;
+  --line: #E3E7EC;
+  --line-strong: #C9D1DB;
+  --muted: #4F5D70;
+  --muted-2: #8590A0;
+
+  --accent: #0EA5A4;
+  --accent-ink: #0A7877;
+  --accent-soft: rgba(14, 165, 164, 0.10);
+  --accent-ring: rgba(14, 165, 164, 0.30);
+
+  --up: #E06D1B;
+  --up-soft: rgba(224, 109, 27, 0.12);
+  --down: #0F2547;
+  --down-soft: rgba(15, 37, 71, 0.10);
+  --ns: #9AA3AE;
+
+  --brand-mark-bg: #0F2547;
+  --brand-mark-ink: #FFFFFF;
+
+  --shadow-sm: 0 1px 2px rgba(15, 37, 71, 0.05);
+  --shadow-md: 0 10px 28px -12px rgba(15, 37, 71, 0.22);
+  --radius-sm: 6px;
+  --radius: 10px;
+
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 180ms;
+  --row-h: 32px;
+}
+
+html[data-theme="dark"] {
+  --ink: #E6EDF5;
+  --paper: #0B1118;
+  --panel: #121A23;
+  --panel-2: #16202B;
+  --line: #1F2A36;
+  --line-strong: #2C3A49;
+  --muted: #A3B0BF;
+  --muted-2: #6C7A8B;
+
+  --accent: #2DD4CF;
+  --accent-ink: #6EECE7;
+  --accent-soft: rgba(45, 212, 207, 0.12);
+  --accent-ring: rgba(45, 212, 207, 0.32);
+
+  --up: #FF8A3D;
+  --up-soft: rgba(255, 138, 61, 0.14);
+  --down: #7FB0F5;
+  --down-soft: rgba(127, 176, 245, 0.14);
+  --ns: #5D6875;
+
+  --brand-mark-bg: #E6EDF5;
+  --brand-mark-ink: #0F2547;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 14px 32px -14px rgba(0, 0, 0, 0.65);
+}
+
+/* =====================================================================
+   2. BASE
+   ===================================================================== */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-feature-settings: 'cv11', 'ss01', 'tnum';
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  transition: background-color 250ms var(--ease), color 250ms var(--ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+}
+::selection { background: var(--accent-ring); color: var(--ink); }
+button, input, select { font-family: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+.dge-app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+
+/* =====================================================================
+   3. HEADER
+   ===================================================================== */
+.dge-header {
+  display: flex; align-items: center; gap: 24px;
+  padding: 10px 28px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+  position: relative; z-index: 5;
+}
+.dge-header::after { /* thin brand bar */
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: linear-gradient(90deg, var(--brand-deep) 0 33%, var(--brand-teal) 33% 66%, var(--brand-orange) 66% 100%);
+  opacity: .9;
+}
+.dge-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.dge-brand-mark {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: .1em;
+  color: var(--brand-mark-ink); background: var(--brand-mark-bg);
+  border-radius: 5px; padding: 6px 8px; line-height: 1;
+}
+.dge-company-logo {
+  display: block; width: 150px; height: auto; max-height: 42px;
+  object-fit: contain; object-position: left center; flex: 0 0 auto;
+}
+.dge-brand-text h1 { margin: 0; font-size: 15.5px; font-weight: 700; letter-spacing: -0.015em; color: var(--ink); white-space: nowrap; }
+.dge-brand-sub { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+
+.dge-header-report { display: flex; align-items: center; gap: 20px; flex: 1; min-width: 0; }
+.dge-header-tabs { display: flex; align-items: center; flex-shrink: 0; }
+
+.dge-comparison-select {
+  appearance: none; -webkit-appearance: none;
+  min-width: 200px; max-width: 340px;
+  padding: 8px 34px 8px 12px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  background: var(--panel-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%230EA5A4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 11px center;
+  color: var(--ink); font-size: 12.5px; font-weight: 600; cursor: pointer;
+  text-overflow: ellipsis;
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.dge-comparison-select:hover { border-color: var(--accent); }
+.dge-comparison-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); outline: none; }
+
+.dge-header-kpis { display: flex; align-items: stretch; min-width: 0; }
+.dge-kpi-set { display: none; align-items: stretch; }
+.dge-kpi-set.dge-visible { display: flex; animation: dge-fade 220ms var(--ease); }
+
+.dge-stat { padding: 1px 20px; border-right: 1px solid var(--line); }
+.dge-stat:first-child { padding-left: 0; }
+.dge-stat:last-child { border-right: none; }
+.dge-stat-value {
+  font-family: var(--font-mono); font-size: 20px; font-weight: 600;
+  letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1;
+  display: flex; align-items: center; gap: 7px; color: var(--ink);
+}
+.dge-stat-value .dge-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 0 1.5px var(--panel), 0 0 0 2.5px currentColor; }
+.dge-stat-label { margin-top: 4px; font-size: 11.5px; font-weight: 600; color: var(--muted); letter-spacing: .01em; white-space: nowrap; }
+.dge-stat.is-up .dge-stat-value { color: var(--up); }
+.dge-stat.is-down .dge-stat-value { color: var(--down); }
+
+.dge-sidebar-toggle { flex-shrink: 0; margin-left: auto; padding: 8px 12px; }
+.dge-sidebar-toggle[aria-pressed="true"] { color: var(--accent-ink); border-color: var(--accent); background: var(--accent-soft); }
+
+.dge-theme-toggle {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--panel-2); border: 1px solid var(--line-strong); border-radius: 999px;
+  padding: 6px; cursor: pointer; color: var(--muted); flex-shrink: 0;
+  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.dge-theme-toggle:hover { border-color: var(--accent); color: var(--accent-ink); }
+.dge-theme-toggle svg { width: 16px; height: 16px; display: block; }
+.dge-theme-track { position: relative; width: 34px; height: 18px; border-radius: 999px; background: var(--line); transition: background var(--dur) var(--ease); }
+.dge-theme-track::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--panel); border: 1px solid var(--line-strong);
+  transition: transform 260ms var(--ease), border-color var(--dur) var(--ease);
+}
+html[data-theme="dark"] .dge-theme-track { background: var(--accent-soft); }
+html[data-theme="dark"] .dge-theme-track::after { transform: translateX(16px); border-color: var(--accent); }
+
+/* =====================================================================
+   4. BUTTONS
+   ===================================================================== */
+.dge-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  padding: 6px 11px; font-size: 12px; font-weight: 600; line-height: 1.2;
+  cursor: pointer; color: var(--muted); white-space: nowrap;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), transform 90ms var(--ease), box-shadow var(--dur) var(--ease);
+}
+.dge-btn:hover { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
+.dge-btn:active { transform: scale(0.96); }
+.dge-btn[disabled], .dge-btn[aria-busy="true"] { opacity: .55; cursor: progress; pointer-events: none; }
+.dge-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+.dge-btn-sm { padding: 4px 8px; font-size: 11.5px; border-radius: 5px; }
+.dge-btn-sm.dge-filter-active { background: var(--accent); color: #fff; border-color: var(--accent); }
+html[data-theme="dark"] .dge-btn-sm.dge-filter-active { color: #06201F; }
+
+.dge-chart-control {
+  min-width: 30px; height: 28px; justify-content: center; padding: 0 8px;
+  border: 1.5px solid var(--line-strong); color: var(--ink); font-size: 13px; font-weight: 700;
+}
+.dge-chart-control.dge-jpg { font-size: 11px; letter-spacing: .03em; }
+.dge-btn-group { display: inline-flex; }
+.dge-btn-group .dge-chart-control { border-radius: 0; margin-left: -1.5px; }
+.dge-btn-group .dge-chart-control:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); margin-left: 0; }
+.dge-btn-group .dge-chart-control:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.dge-btn-group .dge-chart-control:hover { position: relative; z-index: 1; }
+
+/* =====================================================================
+   5. PANELS & LAYOUT
+   ===================================================================== */
+.dge-main { flex: 1; min-height: 0; overflow: hidden; }
+.dge-panel { height: 100%; display: none; flex-direction: column; padding: 16px 28px; min-height: 0; }
+.dge-panel.dge-visible { display: flex; animation: dge-fade 260ms var(--ease); }
+@keyframes dge-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+.dge-layout { display: flex; gap: 16px; flex: 1; min-height: 0; }
+.dge-plots {
+  flex: 1 1 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px; min-width: 0; min-height: 0;
+}
+
+/* =====================================================================
+   6. CHART CARDS
+   ===================================================================== */
+.dge-card {
+  border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+  background: var(--panel); display: flex; flex-direction: column;
+  min-height: 0; min-width: 0; box-shadow: var(--shadow-sm);
+  transition: border-color var(--dur) var(--ease), box-shadow 260ms var(--ease);
+}
+.dge-card:hover { border-color: var(--line-strong); box-shadow: var(--shadow-md); }
+.dge-card-head {
+  padding: 11px 14px; border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap;
+}
+.dge-card-title { font-weight: 700; font-size: 16px; letter-spacing: -0.01em; color: var(--ink); }
+.dge-card-actions { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+
+.dge-legend { display: flex; align-items: center; gap: 4px; }
+.dge-legend-item {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: none; border: 1px solid transparent; border-radius: 999px;
+  padding: 3px 9px 3px 6px; cursor: pointer;
+  font-size: 13px; font-weight: 700; color: var(--ink);
+  transition: opacity var(--dur) var(--ease), background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.dge-legend-item:hover { background: var(--accent-soft); border-color: var(--line-strong); }
+.dge-legend-item i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 1.5px solid var(--ink); }
+.dge-legend-item[aria-pressed="false"] { opacity: .4; text-decoration: line-through; }
+.dge-legend-item .up { background: var(--up); }
+.dge-legend-item .down { background: var(--down); }
+.dge-legend-item .ns { background: var(--ns); }
+
+.dge-card-body { padding: 12px 14px 10px; position: relative; flex: 1; min-height: 0; }
+.dge-card-body canvas { display: block; }
+.dge-card.is-empty .dge-card-body::after {
+  content: "No plot data available for this comparison";
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: 13px; color: var(--muted);
+}
+
+.dge-card:fullscreen { width: 100vw; height: 100vh; border: none; border-radius: 0; }
+.dge-card:fullscreen .dge-card-body { padding: 24px 32px; }
+.dge-card::backdrop { background: var(--panel); }
+
+/* =====================================================================
+   7. GENE EXPLORER (virtualised list)
+   ===================================================================== */
+.dge-explorer {
+  flex: 0 0 380px; display: flex; flex-direction: column; min-height: 0;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--panel); box-shadow: var(--shadow-sm); overflow: hidden;
+  transition: flex-basis 280ms var(--ease), opacity 220ms var(--ease), border-width 0s 280ms;
+}
+.dge-layout.dge-explorer-hidden .dge-explorer { flex-basis: 0; opacity: 0; border-width: 0; pointer-events: none; }
+.dge-layout.dge-explorer-hidden { gap: 0; }
+.dge-explorer-icon { width: 13px; height: 13px; }
+
+.dge-explorer-head { padding: 14px 14px 12px; border-bottom: 1px solid var(--line); flex-shrink: 0; min-width: 340px; }
+.dge-explorer-title { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 10px; }
+.dge-explorer-title h4 { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); }
+.dge-explorer-count { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+
+.dge-search { position: relative; }
+.dge-search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--muted-2); pointer-events: none; }
+.dge-search input {
+  width: 100%; padding: 9px 12px 9px 32px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  font-size: 12.5px; font-family: var(--font-mono);
+  background: var(--panel-2); color: var(--ink);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.dge-search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); outline: none; }
+.dge-search input::placeholder { color: var(--muted-2); }
+
+.dge-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.dge-toolbar-group { display: flex; gap: 5px; }
+.dge-segmented { display: flex; gap: 2px; background: var(--panel-2); border: 1px solid var(--line-strong); border-radius: 7px; padding: 2px; }
+.dge-segmented .dge-btn-sm { border-color: transparent; background: transparent; }
+.dge-segmented .dge-btn-sm.dge-filter-active { background: var(--accent); border-color: var(--accent); }
+
+.dge-helper { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin: 10px 0 0; }
+.dge-helper kbd { font-family: var(--font-mono); font-size: 10.5px; padding: 0 4px; border: 1px solid var(--line-strong); border-radius: 3px; background: var(--panel-2); }
+
+.dge-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; max-height: 92px; overflow-y: auto; }
+.dge-chips:empty { display: none; }
+.dge-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--accent-soft); border: 1px solid var(--accent); color: var(--accent-ink);
+  border-radius: 999px; padding: 2px 4px 2px 10px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+  animation: dge-chip-in 200ms var(--ease) both;
+}
+.dge-chip.is-more { padding-right: 10px; border-style: dashed; }
+@keyframes dge-chip-in { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+.dge-chip button {
+  border: none; background: none; cursor: pointer; color: inherit; opacity: .65;
+  display: flex; padding: 3px; border-radius: 50%; line-height: 0;
+  transition: opacity var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+.dge-chip button:hover { opacity: 1; background: var(--accent-ring); }
+.dge-chip button svg { width: 10px; height: 10px; }
+
+.dge-grid-head, .dge-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) 84px 92px; align-items: center;
+}
+.dge-grid-head {
+  flex-shrink: 0; padding: 0 4px; height: 32px;
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+  color: var(--muted); background: var(--panel-2); border-bottom: 1px solid var(--line);
+}
+.dge-grid-head > div, .dge-cell { padding: 0 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dge-grid-head .num, .dge-cell.num { text-align: right; }
+
+.dge-table-wrap { flex: 1; overflow-y: auto; min-height: 0; position: relative; contain: strict; overscroll-behavior: contain; }
+.dge-vlist { position: relative; width: 100%; }
+.dge-row {
+  position: absolute; left: 0; right: 0; top: 0; height: var(--row-h); padding: 0 4px;
+  border-bottom: 1px solid var(--line); cursor: pointer;
+  font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; color: var(--ink);
+  will-change: transform;
+  transition: background-color 120ms var(--ease);
+}
+.dge-row:hover { background: var(--accent-soft); }
+.dge-row:focus-visible { outline-offset: -2px; border-radius: 0; }
+.dge-row.is-selected { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); font-weight: 600; }
+.dge-gene-cell { display: flex; align-items: center; gap: 8px; }
+.dge-gene-name { overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.dge-dir-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dge-dir-dot.up { background: var(--up); }
+.dge-dir-dot.down { background: var(--down); }
+.dge-cell.num.up { color: var(--up); }
+.dge-cell.num.down { color: var(--down); }
+.dge-empty { padding: 28px 16px; text-align: center; color: var(--muted); font-size: 12.5px; }
+
+/* =====================================================================
+   8. FOOTER & TOAST
+   ===================================================================== */
+.dge-footer {
+  flex-shrink: 0; padding: 9px 28px; border-top: 1px solid var(--line); background: var(--panel);
+  font-size: 12px; font-weight: 500; color: var(--muted-2);
+  display: flex; justify-content: space-between; gap: 16px;
+}
+.dge-toast {
+  position: fixed; left: 50%; bottom: 52px; transform: translate(-50%, 12px);
+  background: var(--brand-deep); color: #fff; font-size: 12.5px; font-weight: 500;
+  padding: 9px 14px; border-radius: 8px; box-shadow: var(--shadow-md);
+  opacity: 0; pointer-events: none; z-index: 50;
+  transition: opacity 200ms var(--ease), transform 260ms var(--ease);
+}
+.dge-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+.dge-toast.is-error { background: #9F2D16; }
+
+/* =====================================================================
+   9. RESPONSIVE
+   ===================================================================== */
+@media (max-width: 1280px) {
+  .dge-explorer { flex-basis: 330px; }
+  .dge-explorer-head { min-width: 300px; }
+  .dge-stat { padding: 1px 14px; }
+}
+@media (max-width: 1080px) {
+  .dge-brand-sub { display: none; }
+  .dge-plots { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .dge-header { flex-wrap: wrap; gap: 8px 16px; }
+  .dge-header-report { order: 3; flex-basis: 100%; overflow-x: auto; }
+  .dge-layout { flex-direction: column; overflow-y: auto; }
+  .dge-plots { flex: 0 0 auto; }
+  .dge-card { min-height: 320px; }
+  .dge-explorer { flex: 0 0 420px; }
+  .dge-layout.dge-explorer-hidden .dge-explorer { display: none; }
+}
+@media (max-width: 640px) {
+  .dge-header { padding: 10px 12px; gap: 8px 10px; }
+  .dge-company-logo { width: 88px; max-height: 28px; }
+  .dge-brand-text h1 { font-size: 14px; }
+  .dge-header-report { flex-wrap: wrap; gap: 8px; overflow: visible; }
+  .dge-header-tabs { flex: 1 1 auto; min-width: 0; }
+  .dge-comparison-select { width: 100%; min-width: 0; max-width: none; }
+  .dge-header-kpis { order: 3; flex: 1 0 100%; }
+  .dge-kpi-set.dge-visible { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .dge-kpi-set .dge-stat, .dge-kpi-set .dge-stat:first-child { padding: 4px 8px; border-right: none; }
+  .dge-kpi-set .dge-stat:nth-child(odd) { border-right: 1px solid var(--line); }
+  .dge-stat-value { font-size: 17px; }
+  .dge-panel { padding: 10px 12px; }
+  .dge-card { min-height: 260px; }
+  .dge-card-actions { margin-left: 0; }
+  .dge-explorer-head { min-width: 0; }
+  .dge-footer { padding: 8px 12px; }
+  .dge-footer span:last-child { display: none; }
+}
+</style>
+</head>
+<body>
+  <div class="dge-app">
+    <header class="dge-header">
+      <div class="dge-brand">
+        <% if (typeof logo_path !== "undefined" && logo_path) { %><img class="dge-company-logo" src="<%= logo_path %>" alt="Company logo"><% } %>
+        <span class="dge-brand-mark">DGE</span>
+        <div class="dge-brand-text">
+          <h1>Differential Expression Explorer</h1>
+          <p class="dge-brand-sub">Interactive volcano &amp; MA plots, per comparison</p>
+        </div>
+      </div>
+      <% if (typeof dge_figures !== "undefined" && Array.isArray(dge_figures) && dge_figures.length > 0) { %>
+      <div class="dge-header-report">
+        <nav class="dge-header-tabs" id="dge-tabs" aria-label="Comparisons">
+          <select class="dge-comparison-select" id="dge-comparison-select" aria-label="Choose comparison">
+            <% dge_figures.forEach(function(fig) {
+                var compKey = String(fig.comparison || "comparison").replace(/[^a-zA-Z0-9]/g, "_");
+                var stat = (typeof diff_expr_stats !== "undefined" && Array.isArray(diff_expr_stats) ? diff_expr_stats.find(function(s) { return s && s.comparison === fig.comparison; }) : null) || {};
+            %>
+            <option value="<%= compKey %>"><%= fig.comparison %> &middot; <%= (Number(stat.total_sig) || 0).toLocaleString() %> DEGs</option>
+            <% }); %>
+          </select>
+        </nav>
+        <div class="dge-header-kpis" aria-live="polite">
+          <% dge_figures.forEach(function(fig, idx) {
+              var compKey = String(fig.comparison || "comparison").replace(/[^a-zA-Z0-9]/g, "_");
+              var stat = (typeof diff_expr_stats !== "undefined" && Array.isArray(diff_expr_stats) ? diff_expr_stats.find(function(s) { return s && s.comparison === fig.comparison; }) : null) || {};
+              var tested = Number(stat.total_genes) || 0;
+              var up = Number(stat.sig_up) || 0;
+              var down = Number(stat.sig_down) || 0;
+              var totalSig = Number(stat.total_sig) || (up + down);
+              var pct = tested > 0 ? (totalSig / tested * 100).toFixed(1) : "0.0";
+          %>
+          <div class="dge-kpi-set<%= idx === 0 ? " dge-visible" : "" %>" id="dge-kpis-<%= compKey %>">
+            <div class="dge-stat"><div class="dge-stat-value"><%= tested.toLocaleString() %></div><div class="dge-stat-label">Genes tested</div></div>
+            <div class="dge-stat is-up"><div class="dge-stat-value"><span class="dge-dot" style="background:var(--up)"></span><%= up.toLocaleString() %></div><div class="dge-stat-label">Upregulated</div></div>
+            <div class="dge-stat is-down"><div class="dge-stat-value"><span class="dge-dot" style="background:var(--down)"></span><%= down.toLocaleString() %></div><div class="dge-stat-label">Downregulated</div></div>
+            <div class="dge-stat"><div class="dge-stat-value"><%= pct %>%</div><div class="dge-stat-label">Significant of total</div></div>
+          </div>
+          <% }); %>
+        </div>
+        <button class="dge-btn dge-sidebar-toggle" id="dge-sidebar-toggle" type="button" aria-pressed="true" data-dge="toggle-explorer">
+          <svg class="dge-explorer-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10 2v12" stroke="currentColor" stroke-width="1.3"/></svg>
+          <span>Hide gene table</span>
+        </button>
+      </div>
+      <% } %>
+      <button class="dge-theme-toggle" id="dge-theme-toggle" type="button" aria-label="Toggle dark mode">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.5v1.6M8 12.9v1.6M14.5 8h-1.6M3.1 8H1.5M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1M12.6 12.6l-1.1-1.1M4.5 4.5L3.4 3.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="8" cy="8" r="3.3" stroke="currentColor" stroke-width="1.3"/></svg>
+        <span class="dge-theme-track"></span>
+      </button>
+    </header>
+
+    <main class="dge-main">
+      <% if (typeof dge_figures !== "undefined" && Array.isArray(dge_figures) && dge_figures.length > 0) { %>
+      <% dge_figures.forEach(function(fig) {
+          var compKey = String(fig.comparison || "comparison").replace(/[^a-zA-Z0-9]/g, "_");
+          var maId = "ma-chart-" + compKey;
+          var volId = "volcano-chart-" + compKey;
+          var charts = [
+            { id: maId, title: "MA Plot", file: "MA_Plot_" + compKey },
+            { id: volId, title: "Volcano Plot", file: "Volcano_Plot_" + compKey }
+          ];
+      %>
+      <section class="dge-panel" id="dge-panel-<%= compKey %>" data-comp="<%= compKey %>" aria-label="<%= fig.comparison %>">
+        <div class="dge-layout">
+          <div class="dge-plots">
+            <% charts.forEach(function(c) { %>
+            <div class="dge-card">
+              <div class="dge-card-head">
+                <div class="dge-card-title"><%= c.title %></div>
+                <div class="dge-legend" role="group" aria-label="<%= c.title %> series">
+                  <button type="button" class="dge-legend-item" aria-pressed="true" data-dge="legend" data-chart="<%= c.id %>" data-ds="0"><i class="up"></i>Up</button>
+                  <button type="button" class="dge-legend-item" aria-pressed="true" data-dge="legend" data-chart="<%= c.id %>" data-ds="1"><i class="down"></i>Down</button>
+                  <button type="button" class="dge-legend-item" aria-pressed="true" data-dge="legend" data-chart="<%= c.id %>" data-ds="2"><i class="ns"></i>NS</button>
+                </div>
+                <div class="dge-card-actions">
+                  <div class="dge-btn-group">
+                    <button class="dge-btn dge-chart-control" title="Zoom out" aria-label="Zoom out <%= c.title %>" data-dge="zoom" data-factor="0.8" data-chart="<%= c.id %>" type="button">&minus;</button>
+                    <button class="dge-btn dge-chart-control" title="Reset zoom" aria-label="Reset <%= c.title %> zoom" data-dge="reset" data-chart="<%= c.id %>" type="button">1:1</button>
+                    <button class="dge-btn dge-chart-control" title="Zoom in" aria-label="Zoom in <%= c.title %>" data-dge="zoom" data-factor="1.25" data-chart="<%= c.id %>" type="button">+</button>
+                  </div>
+                  <button class="dge-btn dge-chart-control" title="Full screen" aria-label="Open <%= c.title %> full screen" data-dge="fullscreen" data-chart="<%= c.id %>" type="button"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <div class="dge-btn-group">
+                    <button class="dge-btn dge-chart-control" title="Download PNG (300 dpi)" aria-label="Download <%= c.title %> as PNG" data-dge="download" data-fmt="png" data-file="<%= c.file %>.png" data-chart="<%= c.id %>" type="button"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0L5 7m3 3l3-3M3 13h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>PNG</button>
+                    <button class="dge-btn dge-chart-control dge-jpg" title="Download JPEG (300 dpi)" aria-label="Download <%= c.title %> as JPEG" data-dge="download" data-fmt="jpeg" data-file="<%= c.file %>.jpg" data-chart="<%= c.id %>" type="button">JPG</button>
+                  </div>
+                </div>
+              </div>
+              <div class="dge-card-body">
+                <canvas id="<%= c.id %>" role="img" aria-label="<%= c.title %> for <%= fig.comparison %>"></canvas>
+              </div>
+            </div>
+            <% }); %>
+          </div>
+
+          <aside class="dge-explorer" aria-label="Gene explorer">
+            <div class="dge-explorer-head">
+              <div class="dge-explorer-title">
+                <h4>Gene Explorer</h4>
+                <span class="dge-explorer-count" id="dge-count-<%= compKey %>" aria-live="polite"></span>
+              </div>
+              <div class="dge-search">
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.4"/><path d="M11 11L14.5 14.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                <input type="search" id="shared-search-<%= compKey %>" placeholder="Search genes (paste a list, comma/space separated)" autocomplete="off" spellcheck="false" aria-label="Search gene symbol">
+              </div>
+              <div class="dge-toolbar">
+                <div class="dge-toolbar-group">
+                  <button type="button" class="dge-btn dge-btn-sm" id="btn-select-top15-<%= compKey %>" title="Select top 15 genes by |log2 fold change|">Top 15</button>
+                  <button type="button" class="dge-btn dge-btn-sm" id="btn-select-all-<%= compKey %>" title="Select every gene currently listed">Select listed</button>
+                  <button type="button" class="dge-btn dge-btn-sm" id="btn-clear-all-<%= compKey %>" title="Clear gene selection">Clear</button>
+                </div>
+                <div class="dge-segmented" role="group" aria-label="Direction filter">
+                  <button type="button" class="dge-btn dge-btn-sm dge-filter-active" id="btn-filter-all-<%= compKey %>" aria-pressed="true">All</button>
+                  <button type="button" class="dge-btn dge-btn-sm" id="btn-filter-up-<%= compKey %>" aria-pressed="false">Up</button>
+                  <button type="button" class="dge-btn dge-btn-sm" id="btn-filter-down-<%= compKey %>" aria-pressed="false">Down</button>
+                </div>
+              </div>
+              <p class="dge-helper">Click a row or a point to highlight a gene on both plots. Press <kbd>Enter</kbd> in search to select exact matches. Selected genes are labelled on screen and in the 300 dpi PNG/JPEG export.</p>
+              <div class="dge-chips" id="dge-chips-<%= compKey %>"></div>
+            </div>
+            <div class="dge-grid-head" role="row">
+              <div role="columnheader">Gene</div>
+              <div role="columnheader" class="num">log2 FC</div>
+              <div role="columnheader" class="num">&minus;log10 P</div>
+            </div>
+            <div class="dge-table-wrap" id="dge-tablewrap-<%= compKey %>">
+              <div class="dge-vlist" id="shared-tbody-<%= compKey %>" role="rowgroup"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+      <% }); %>
+      <% } %>
+    </main>
+
+    <footer class="dge-footer">
+      <span>RNA-seq differential expression report</span>
+      <span>Click points or rows to label &middot; exports render at &ge; 2800 &times; 2320 px, 300 dpi</span>
+    </footer>
+  </div>
+  <div class="dge-toast" id="dge-toast" role="status" aria-live="polite"></div>
+
+<% if (typeof dge_figures !== "undefined" && Array.isArray(dge_figures) && dge_figures.length > 0) { %>
+<% dge_figures.forEach(function(fig) {
+    var compKey = String(fig.comparison || "comparison").replace(/[^a-zA-Z0-9]/g, "_");
+    var src = fig.plot_data_json;
+    var rawDataStr;
+    if (typeof src === "string" && src.trim()) { rawDataStr = src; }
+    else if (src && typeof src === "object") { try { rawDataStr = JSON.stringify(src); } catch (e) { rawDataStr = "{}"; } }
+    else { rawDataStr = "{}"; }
+    /* Neutralise anything that could terminate the <script> block */
+    rawDataStr = rawDataStr.replace(/</g, "\\u003c").split(String.fromCharCode(0x2028)).join("\\u2028").split(String.fromCharCode(0x2029)).join("\\u2029");
+%>
+<script type="application/json" id="dge-data-<%= compKey %>"><%- rawDataStr %></script>
+<% }); %>
+<% } %>
+
+<script>
+(function () {
+'use strict';
+
+/* =====================================================================
+   1. CONFIG & UTILITIES
+   ===================================================================== */
+const CFG = {
+  rowH: 32,
+  overscan: 10,
+  exportMinW: 2800,
+  exportMinH: 2320,
+  exportDpi: 300,
+  exportFallback: { w: 700, h: 580 },
+  maxCanvasSide: 16000,
+  maxLabelsScreen: 60,
+  maxLabelsExport: 250,
+  maxChips: 30,
+  searchDebounce: 70,
+  topN: 15
+};
+const FONT_UI = "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+const FONT_MONO = "'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace";
+const KINDS = ['ma', 'volcano'];
+const DIRS = ['up', 'down', 'ns'];
+
+const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ESC[c]);
+const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
+const fmt = (v) => (Number.isFinite(v) ? v.toFixed(2) : '—');
+const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
+
+/* =====================================================================
+   2. DATA PARSING (defensive against malformed pipeline output)
+   ===================================================================== */
+const BAD_LABELS = new Set(['', 'undefined', 'null', 'nan', 'na', 'none', '-']);
+
+function toNum(v) {
+  if (typeof v === 'number') return v;
+  if (typeof v === 'string' && v.trim() !== '') return Number(v);
+  return NaN;
+}
+function cleanLabel(v) {
+  if (v === null || v === undefined) return '';
+  const s = String(v).trim();
+  return BAD_LABELS.has(s.toLowerCase()) ? '' : s;
+}
+function cleanPoints(arr) {
+  if (!Array.isArray(arr)) return [];
+  const out = [];
+  for (let i = 0; i < arr.length; i++) {
+    const p = arr[i];
+    if (!p || typeof p !== 'object') continue;
+    const x = toNum(p.x), y = toNum(p.y);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+    out.push({ x, y, label: cleanLabel(p.label), d: p.d == null ? '' : String(p.d) });
+  }
+  // Sorted by x so Chart.js `normalized: true` is truthful (fast min/max & hit-testing).
+  out.sort((a, b) => a.x - b.x);
+  return out;
+}
+function cleanGroup(g) {
+  if (!g || typeof g !== 'object' || Array.isArray(g)) return null;
+  const r = { up: cleanPoints(g.up), down: cleanPoints(g.down), ns: cleanPoints(g.ns) };
+  r.empty = !(r.up.length || r.down.length || r.ns.length);
+  return r;
+}
+function parseJSONLenient(text) {
+  if (!text) return {};
+  try { return JSON.parse(text); } catch (e) {
+    try { return JSON.parse(text.replace(/\bNaN\b|-?\bInfinity\b/g, 'null')); } // Python json.dumps artefacts
+    catch (e2) { console.warn('[DGE] Unparseable plot data; rendering empty plots.', e2); return {}; }
+  }
+}
+function readPlotData(key) {
+  const el = document.getElementById('dge-data-' + key);
+  let v = parseJSONLenient(el ? el.textContent.trim() : '');
+  if (typeof v === 'string') v = parseJSONLenient(v); // double-encoded JSON
+  if (!v || typeof v !== 'object') v = {};
+  const lfc = toNum(v.lfc_threshold), p = toNum(v.p_threshold);
+  return {
+    ma: cleanGroup(v.ma),
+    volcano: cleanGroup(v.volcano),
+    lfc: Number.isFinite(lfc) && lfc > 0 ? lfc : 1,
+    p: Number.isFinite(p) && p > 0 && p < 1 ? p : 0.05
+  };
+}
+
+/* =====================================================================
+   3. STATE
+   ===================================================================== */
+const State = {
+  comps: new Map(),   // compKey -> comparison state
+  charts: new Map(),  // canvasId -> Chart instance
+  meta: new WeakMap() // canvas element -> { kind, comp, exporting, pal }
+};
+
+/* =====================================================================
+   4. THEME
+   ===================================================================== */
+const PAL_LIGHT = {
+  up: '#E06D1B', down: '#0F2547', ns: 'rgba(110,119,131,0.36)',
+  sigBorder: 'rgba(0,0,0,0.42)', selRing: '#0EA5A4', selNs: '#6B7480',
+  grid: 'rgba(15,37,71,0.07)', text: '#0F2547', tick: '#1F2E44', axis: '#0F2547',
+  thresh: 'rgba(15,37,71,0.55)', halo: 'rgba(255,255,255,0.96)', label: '#0B1626', leader: 'rgba(15,37,71,0.8)'
+};
+const PAL_DARK = {
+  up: '#FF8A3D', down: '#7FB0F5', ns: 'rgba(150,160,172,0.28)',
+  sigBorder: 'rgba(0,0,0,0.55)', selRing: '#2DD4CF', selNs: '#A3B0BF',
+  grid: 'rgba(255,255,255,0.07)', text: '#E6EDF5', tick: '#C3CEDA', axis: '#C8D2DE',
+  thresh: 'rgba(230,237,245,0.5)', halo: 'rgba(18,26,35,0.94)', label: '#F2F6FA', leader: 'rgba(230,237,245,0.8)'
+};
+const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+const currentPalette = () => (isDark() ? PAL_DARK : PAL_LIGHT);
+
+function applyTheme(theme, persist) {
+  document.documentElement.setAttribute('data-theme', theme);
+  if (persist) { try { localStorage.setItem('dge-theme', theme); } catch (e) {} }
+  const pal = currentPalette();
+  State.charts.forEach((chart) => {
+    const ds = chart.data.datasets;
+    ds[0].backgroundColor = pal.up; ds[0].borderColor = pal.sigBorder;
+    ds[1].backgroundColor = pal.down; ds[1].borderColor = pal.sigBorder;
+    ds[2].backgroundColor = pal.ns;
+    ds[3].borderColor = pal.selRing;
+    const m = State.meta.get(chart.canvas); if (m) m.pal = pal;
+    ['x', 'y'].forEach((a) => {
+      const s = chart.options.scales[a];
+      s.grid.color = pal.grid; s.border.color = pal.axis; s.title.color = pal.text; s.ticks.color = pal.tick;
+    });
+    chart.update('none');
+  });
+}
+function initTheme() {
+  const btn = document.getElementById('dge-theme-toggle');
+  if (btn) btn.addEventListener('click', () => applyTheme(isDark() ? 'light' : 'dark', true));
+  if (window.matchMedia) {
+    const mq = matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (e) => { let stored = null; try { stored = localStorage.getItem('dge-theme'); } catch (_) {} if (!stored) applyTheme(e.matches ? 'dark' : 'light', false); };
+    if (mq.addEventListener) mq.addEventListener('change', onChange);
+  }
+}
+
+/* =====================================================================
+   5. CHART PLUGINS (thresholds, frame, collision-free labels)
+   ===================================================================== */
+const thresholdPlugin = {
+  id: 'dgeThresholds',
+  beforeDatasetsDraw(chart) {
+    const m = State.meta.get(chart.canvas); if (!m) return;
+    const a = chart.chartArea, x = chart.scales.x, y = chart.scales.y, ctx = chart.ctx, thr = m.comp.thr;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(a.left, a.top, a.right - a.left, a.bottom - a.top); ctx.clip();
+    ctx.strokeStyle = m.pal.thresh; ctx.lineWidth = 1.4; ctx.setLineDash([6, 5]);
+    const h = (v) => { const py = y.getPixelForValue(v); if (py < a.top || py > a.bottom) return; ctx.beginPath(); ctx.moveTo(a.left, py); ctx.lineTo(a.right, py); ctx.stroke(); };
+    const vl = (v) => { const px = x.getPixelForValue(v); if (px < a.left || px > a.right) return; ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke(); };
+    if (m.kind === 'ma') { h(thr.lfc); h(-thr.lfc); }
+    else { vl(thr.lfc); vl(-thr.lfc); h(-Math.log10(thr.p)); }
+    ctx.restore();
+  }
+};
+
+const framePlugin = {
+  id: 'dgeFrame',
+  afterDatasetsDraw(chart) {
+    const m = State.meta.get(chart.canvas); if (!m) return;
+    const a = chart.chartArea, ctx = chart.ctx;
+    ctx.save(); ctx.setLineDash([]); ctx.strokeStyle = m.pal.axis; ctx.lineWidth = 1.6;
+    ctx.strokeRect(a.left, a.top, a.right - a.left, a.bottom - a.top);
+    ctx.restore();
+  }
+};
+
+/* Candidate offsets: nearest first, preferring right/left, then diagonals, then above/below. */
+const LABEL_ANGLES = [0, 180, -30, 30, -150, 150, -60, 60, -120, 120, -90, 90].map((d) => d * Math.PI / 180);
+const LABEL_RADII = [6, 14, 26, 40, 58, 80, 106, 136];
+const boxHit = (b, list) => { for (let i = 0; i < list.length; i++) { const o = list[i]; if (!(b.l > o.r || b.r < o.l || b.t > o.b || b.b < o.t)) return true; } return false; };
+
+function placeLabels(ctx, items, area, o) {
+  const fh = o.fontPx * 1.15, pad = 2;
+  ctx.font = o.font;
+  const obstacles = items.map((it) => ({ l: it.px - it.r - 1, r: it.px + it.r + 1, t: it.py - it.r - 1, b: it.py + it.r + 1 }));
+  const placed = [], out = [];
+  for (const it of items) {
+    const w = ctx.measureText(it.text).width;
+    let best = null;
+    search:
+    for (let ri = 0; ri < LABEL_RADII.length; ri++) {
+      const rad = LABEL_RADII[ri] + it.r;
+      for (let ai = 0; ai < LABEL_ANGLES.length; ai++) {
+        const ang = LABEL_ANGLES[ai], c = Math.cos(ang), s = Math.sin(ang);
+        const cx = it.px + c * rad, cy = it.py + s * rad;
+        const left = c > 0.3 ? cx : c < -0.3 ? cx - w : cx - w / 2;
+        const top = s > 0.3 ? cy : s < -0.3 ? cy - fh : cy - fh / 2;
+        const b = { l: left - pad, r: left + w + pad, t: top - pad, b: top + fh + pad };
+        if (b.l < area.left || b.r > area.right || b.t < area.top || b.b > area.bottom) continue;
+        if (boxHit(b, placed) || boxHit(b, obstacles)) continue;
+        best = { b, left, top, ri };
+        break search;
+      }
+    }
+    if (!best) { // Last resort: clamp beside the point; still inside the plot.
+      const left = clamp(it.px + it.r + 4, area.left + 1, area.right - w - 1);
+      const top = clamp(it.py - fh / 2, area.top + 1, area.bottom - fh - 1);
+      best = { b: { l: left - pad, r: left + w + pad, t: top - pad, b: top + fh + pad }, left, top, ri: 99 };
+    }
+    placed.push(best.b);
+    out.push({ it, w, ...best });
+  }
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(area.left, area.top, area.right - area.left, area.bottom - area.top); ctx.clip();
+  // Leader lines first (beneath text), from the marker edge to the nearest point of the label box.
+  ctx.strokeStyle = o.leader; ctx.lineWidth = o.leaderW; ctx.lineCap = 'round';
+  for (const r of out) {
+    if (r.ri === 0) continue;
+    const tx = clamp(r.it.px, r.left - 1, r.left + r.w + 1), ty = clamp(r.it.py, r.top, r.top + fh);
+    const dx = tx - r.it.px, dy = ty - r.it.py, d = Math.hypot(dx, dy);
+    if (d < r.it.r + 3) continue;
+    ctx.beginPath();
+    ctx.moveTo(r.it.px + dx / d * (r.it.r + 1), r.it.py + dy / d * (r.it.r + 1));
+    ctx.lineTo(tx - dx / d * 1.5, ty - dy / d * 1.5);
+    ctx.stroke();
+  }
+  // Text with a soft halo for crisp, anti-aliased legibility over dense points.
+  ctx.font = o.font; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.lineJoin = 'round'; ctx.miterLimit = 2;
+  for (const r of out) {
+    const y = r.top + fh / 2;
+    ctx.lineWidth = o.haloW; ctx.strokeStyle = o.halo; ctx.strokeText(r.it.text, r.left, y);
+    ctx.fillStyle = o.text; ctx.fillText(r.it.text, r.left, y);
+  }
+  ctx.restore();
+}
+
+const labelPlugin = {
+  id: 'dgeLabels',
+  afterDatasetsDraw(chart) {
+    const m = State.meta.get(chart.canvas); if (!m) return;
+    const meta = chart.getDatasetMeta(3);
+    if (!meta || meta.hidden || !meta.data.length) return;
+    const raw = chart.data.datasets[3].data, a = chart.chartArea;
+    const limit = m.exporting ? CFG.maxLabelsExport : CFG.maxLabelsScreen;
+    const items = [];
+    for (let i = 0; i < meta.data.length; i++) {
+      const el = meta.data[i], p = raw[i];
+      if (!p || !p.label || !Number.isFinite(el.x) || !Number.isFinite(el.y)) continue;
+      if (el.x < a.left || el.x > a.right || el.y < a.top || el.y > a.bottom) continue;
+      items.push({ px: el.x, py: el.y, r: (el.options && el.options.radius) || 6, text: p.label, prio: Math.abs(p.y) + Math.abs(p.x) * 0.01 });
+    }
+    if (!items.length) return;
+    items.sort((p, q) => q.prio - p.prio);
+    if (items.length > limit) items.length = limit;
+    const fontPx = clamp(chart.width / 52, 10.5, 14);
+    placeLabels(chart.ctx, items, a, {
+      font: `600 ${fontPx}px ${FONT_UI}`, fontPx,
+      text: m.pal.label, halo: m.pal.halo, haloW: Math.max(2.5, fontPx * 0.28),
+      leader: m.pal.leader, leaderW: 0.9
+    });
+  }
+};
+
+/* =====================================================================
+   6. CHART CONFIGURATION
+   ===================================================================== */
+const AXES = {
+  ma: { x: 'log10 (mean expression)', y: 'log2 fold change' },
+  volcano: { x: 'log2 fold change', y: '−log10 (P-value)' }
+};
+
+function axisConfig(title, pal) {
+  return {
+    type: 'linear',
+    title: { display: true, text: title, color: pal.text, font: { family: FONT_UI, size: 15, weight: '700' }, padding: { top: 6, bottom: 2 } },
+    grid: { color: pal.grid, drawTicks: false },
+    border: { color: pal.axis, width: 1.6 },
+    ticks: { color: pal.tick, padding: 7, maxTicksLimit: 9, font: { family: FONT_UI, size: 12.5, weight: '600' } }
+  };
+}
+
+function buildConfig(kind, data, opts) {
+  const pal = opts.pal, exp = !!opts.exporting;
+  const g = data || { up: [], down: [], ns: [] };
+  const sig = (label, pts, color) => ({
+    label, data: pts, backgroundColor: color, borderColor: pal.sigBorder, borderWidth: 0.6,
+    pointRadius: 3.4, pointHoverRadius: 6.5, hitRadius: 2, order: 2
+  });
+  const datasets = [
+    sig('Up', g.up, pal.up),
+    sig('Down', g.down, pal.down),
+    { label: 'NS', data: g.ns, backgroundColor: pal.ns, borderWidth: 0, pointRadius: 2, pointHoverRadius: 3.5, hitRadius: 1, order: 3 },
+    {
+      label: 'Selected', data: [], order: 1,
+      backgroundColor: (c) => { const r = c.raw; const p = (State.meta.get(c.chart.canvas) || {}).pal || pal; return r && r._dir === 'down' ? p.down : r && r._dir === 'ns' ? p.selNs : p.up; },
+      borderColor: pal.selRing, borderWidth: 2.4, pointRadius: 6.5, pointHoverRadius: 8.5, hitRadius: 2
+    }
+  ];
+
+  const options = {
+    responsive: !exp,
+    maintainAspectRatio: false,
+    animation: false,
+    parsing: false,
+    normalized: true,
+    events: exp ? [] : ['mousemove', 'mouseout', 'click', 'touchstart', 'touchmove'],
+    interaction: { mode: 'nearest', intersect: true },
+    layout: { padding: exp ? { top: 6, right: 14, bottom: 4, left: 4 } : { top: 2, right: 6, bottom: 0, left: 0 } },
+    plugins: {
+      decimation: { enabled: false }, // LTTB/min-max decimation is line-only; it would distort scatter integrity.
+      legend: exp ? {
+        display: true, position: 'top', align: 'end',
+        labels: {
+          usePointStyle: true, pointStyle: 'circle', boxWidth: 10, boxHeight: 10, padding: 14,
+          color: pal.text, font: { family: FONT_UI, size: 13, weight: '700' },
+          filter: (item) => item.text !== 'Selected'
+        }
+      } : { display: false },
+      tooltip: exp ? { enabled: false } : {
+        enabled: true, displayColors: false,
+        backgroundColor: 'rgba(15,37,71,0.95)', borderColor: 'rgba(14,165,164,0.65)', borderWidth: 1,
+        padding: 10, cornerRadius: 8, caretSize: 5,
+        titleFont: { family: FONT_UI, size: 13, weight: '700' },
+        bodyFont: { family: FONT_MONO, size: 11.5 },
+        callbacks: {
+          title: (items) => (items.length ? (items[0].raw.label || '(unnamed)') : ''),
+          label: (c) => {
+            const lines = [AXES[kind].x + ': ' + fmt(c.raw.x), AXES[kind].y + ': ' + fmt(c.raw.y)];
+            if (c.raw.d) lines.push(c.raw.d.length > 70 ? c.raw.d.slice(0, 68) + '…' : c.raw.d);
+            return lines;
+          }
+        }
+      }
+    },
+    scales: { x: axisConfig(AXES[kind].x, pal), y: axisConfig(AXES[kind].y, pal) }
+  };
+  if (exp) options.devicePixelRatio = opts.dpr;
+  else {
+    options.onClick = (e, els, chart) => {
+      if (!els || !els.length) return;
+      const pt = chart.data.datasets[els[0].datasetIndex].data[els[0].index];
+      const m = State.meta.get(chart.canvas);
+      if (pt && pt.label && m) Explorer.toggleGene(m.comp, pt.label, true);
+    };
+    options.onHover = (e, els, chart) => {
+      const pt = els && els.length ? chart.data.datasets[els[0].datasetIndex].data[els[0].index] : null;
+      chart.canvas.style.cursor = pt && pt.label ? 'pointer' : 'default';
+    };
+  }
+  return { type: 'scatter', data: { datasets }, options, plugins: [thresholdPlugin, labelPlugin, framePlugin] };
+}
+
+function createChart(comp, kind) {
+  const canvasId = (kind === 'ma' ? 'ma-chart-' : 'volcano-chart-') + comp.key;
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return null;
+  const data = comp.data[kind];
+  if (!data || data.empty) canvas.closest('.dge-card').classList.add('is-empty');
+  const pal = currentPalette();
+  State.meta.set(canvas, { kind, comp, exporting: false, pal });
+  const chart = new Chart(canvas, buildConfig(kind, data, { pal }));
+  State.charts.set(canvasId, chart);
+  return chart;
+}
+
+/* Rebuild the "Selected" overlay for one chart, respecting hidden series. */
+function refreshSelection(comp, kind) {
+  const chart = comp.charts[kind]; if (!chart) return;
+  const map = comp.points[kind];
+  const vis = { up: chart.isDatasetVisible(0), down: chart.isDatasetVisible(1), ns: chart.isDatasetVisible(2) };
+  const sel = [];
+  comp.selected.forEach((label) => { const p = map.get(label); if (p && vis[p._dir]) sel.push(p); });
+  sel.sort((a, b) => a.x - b.x);
+  chart.data.datasets[3].data = sel;
+  chart.update('none');
+}
+
+/* =====================================================================
+   7. EXPORT (≥2800×2320 px, 300 dpi, aspect ratio matched to screen)
+   ===================================================================== */
+const Export = (() => {
+  let crcTable = null;
+  function crc32(u) {
+    if (!crcTable) {
+      crcTable = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; crcTable[n] = c >>> 0; }
+    }
+    let crc = 0xFFFFFFFF;
+    for (let i = 0; i < u.length; i++) crc = crcTable[(crc ^ u[i]) & 255] ^ (crc >>> 8);
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+  const concat = (parts) => {
+    const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+    let o = 0; for (const p of parts) { out.set(p, o); o += p.length; }
+    return out;
+  };
+  const PNG_SIG = [137, 80, 78, 71, 13, 10, 26, 10];
+
+  function walkPng(u) {
+    if (u.length < 57) return null;
+    for (let i = 0; i < 8; i++) if (u[i] !== PNG_SIG[i]) return null;
+    const dv = new DataView(u.buffer, u.byteOffset, u.byteLength);
+    const chunks = []; let o = 8;
+    while (o + 12 <= u.length) {
+      const len = dv.getUint32(o);
+      const type = String.fromCharCode(u[o + 4], u[o + 5], u[o + 6], u[o + 7]);
+      const end = o + 12 + len;
+      if (end > u.length) return null;
+      chunks.push({ type, start: o, end });
+      o = end;
+      if (type === 'IEND') break;
+    }
+    if (!chunks.length || chunks[0].type !== 'IHDR' || chunks[chunks.length - 1].type !== 'IEND') return null;
+    return chunks;
+  }
+  function stampPng(u, dpi) {
+    const chunks = walkPng(u); if (!chunks) return null;
+    const ppm = Math.round(dpi / 0.0254);
+    const phys = new Uint8Array(21), dv = new DataView(phys.buffer);
+    dv.setUint32(0, 9); phys.set([0x70, 0x48, 0x59, 0x73], 4);
+    dv.setUint32(8, ppm); dv.setUint32(12, ppm); phys[16] = 1;
+    dv.setUint32(17, crc32(phys.subarray(4, 17)));
+    const parts = [u.subarray(0, 8)];
+    for (const c of chunks) {
+      if (c.type === 'pHYs') continue; // replace any existing density chunk
+      parts.push(u.subarray(c.start, c.end));
+      if (c.type === 'IHDR') parts.push(phys);
+    }
+    const out = concat(parts);
+    const check = walkPng(out);
+    return check && check.some((c) => c.type === 'pHYs') ? out : null;
+  }
+  function stampJpeg(u, dpi) {
+    if (u.length < 4 || u[0] !== 0xFF || u[1] !== 0xD8) return null;
+    const isJfif = u[2] === 0xFF && u[3] === 0xE0 && u[6] === 0x4A && u[7] === 0x46 && u[8] === 0x49 && u[9] === 0x46 && u[10] === 0;
+    if (isJfif) {
+      const out = u.slice();
+      out[13] = 1; out[14] = dpi >> 8; out[15] = dpi & 255; out[16] = dpi >> 8; out[17] = dpi & 255;
+      return out;
+    }
+    const app0 = new Uint8Array([0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x01, dpi >> 8, dpi & 255, dpi >> 8, dpi & 255, 0x00, 0x00]);
+    return concat([u.subarray(0, 2), app0, u.subarray(2)]);
+  }
+  /* Never returns corrupted bytes: on any failure the untouched encoder output is used. */
+  function stampDpi(u, fmt, dpi) {
+    try {
+      const out = fmt === 'jpeg' ? stampJpeg(u, dpi) : stampPng(u, dpi);
+      if (out) return out;
+      console.warn('[DGE] DPI metadata not stamped (unexpected ' + fmt + ' layout); returning original image.');
+    } catch (e) { console.warn('[DGE] DPI stamping failed; returning original image.', e); }
+    return u;
+  }
+
+  function dataURLToBlob(url) {
+    const [head, b64] = url.split(',');
+    const mime = (head.match(/:(.*?);/) || [])[1] || 'image/png';
+    const bin = atob(b64), u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return new Blob([u], { type: mime });
+  }
+  function canvasToBlob(canvas, mime, q) {
+    return new Promise((resolve, reject) => {
+      const fallback = () => { try { resolve(dataURLToBlob(canvas.toDataURL(mime, q))); } catch (e) { reject(e); } };
+      if (!canvas.toBlob) return fallback();
+      try { canvas.toBlob((b) => (b && b.size > 0 ? resolve(b) : fallback()), mime, q); } catch (e) { fallback(); }
+    });
+  }
+  function blobToBytes(blob) {
+    if (blob.arrayBuffer) return blob.arrayBuffer().then((b) => new Uint8Array(b));
+    return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(new Uint8Array(fr.result)); fr.onerror = rej; fr.readAsArrayBuffer(blob); });
+  }
+
+  async function fontsReady() {
+    try { if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]); } catch (e) {}
+  }
+
+  /* Render an offscreen replica of the on-screen chart at high resolution. */
+  async function renderCanvas(canvasId) {
+    const chart = ensureChart(canvasId);
+    if (!chart) throw new Error('Chart not found: ' + canvasId);
+    await fontsReady();
+    const m = State.meta.get(chart.canvas);
+
+    let cssW = chart.width, cssH = chart.height;
+    if (!(cssW > 80 && cssH > 80)) { cssW = CFG.exportFallback.w; cssH = CFG.exportFallback.h; } // hidden panel / batch mode
+    let dpr = Math.max(CFG.exportMinW / cssW, CFG.exportMinH / cssH, 1) * 1.0005;
+    dpr = Math.min(dpr, CFG.maxCanvasSide / Math.max(cssW, cssH));
+
+    const host = document.createElement('div');
+    host.style.cssText = `position:fixed;left:-100000px;top:0;width:${cssW}px;height:${cssH}px;pointer-events:none;`;
+    const off = document.createElement('canvas');
+    off.width = cssW; off.height = cssH;
+    off.style.width = cssW + 'px'; off.style.height = cssH + 'px';
+    host.appendChild(off); document.body.appendChild(host);
+
+    let out;
+    try {
+      State.meta.set(off, { kind: m.kind, comp: m.comp, exporting: true, pal: PAL_LIGHT });
+      const cfg = buildConfig(m.kind, m.comp.data[m.kind], { pal: PAL_LIGHT, exporting: true, dpr });
+      ['x', 'y'].forEach((a) => { // identical axis ranges (incl. zoom)
+        if (chart.scales[a]) { cfg.options.scales[a].min = chart.scales[a].min; cfg.options.scales[a].max = chart.scales[a].max; }
+      });
+      for (let i = 0; i < 3; i++) cfg.data.datasets[i].hidden = !chart.isDatasetVisible(i);
+      cfg.data.datasets[3].data = chart.data.datasets[3].data.slice();
+      const ex = new Chart(off, cfg);
+      ex.update('none');
+      out = document.createElement('canvas');
+      out.width = off.width; out.height = off.height;
+      const c = out.getContext('2d');
+      c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, out.width, out.height);
+      c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+      c.drawImage(off, 0, 0);
+      ex.destroy();
+    } finally {
+      State.meta.delete(off);
+      host.remove();
+    }
+    if (out.width < CFG.exportMinW || out.height < CFG.exportMinH) {
+      console.warn(`[DGE] Export is ${out.width}×${out.height}px (browser canvas limit reached).`);
+    }
+    return out;
+  }
+
+  async function toBlob(canvasId, fmt) {
+    fmt = fmt === 'jpeg' || fmt === 'jpg' ? 'jpeg' : 'png';
+    const mime = fmt === 'jpeg' ? 'image/jpeg' : 'image/png';
+    const canvas = await renderCanvas(canvasId);
+    const blob = await canvasToBlob(canvas, mime, fmt === 'jpeg' ? 0.96 : undefined);
+    canvas.width = canvas.height = 0; // release GPU memory promptly
+    const bytes = await blobToBytes(blob);
+    const stamped = stampDpi(bytes, fmt, CFG.exportDpi);
+    return new Blob([stamped], { type: mime });
+  }
+
+  function save(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 15000);
+  }
+
+  async function download(canvasId, filename, fmt, btn) {
+    if (btn) { btn.setAttribute('aria-busy', 'true'); }
+    try {
+      const blob = await toBlob(canvasId, fmt);
+      save(blob, filename);
+      UI.toast('Saved ' + filename);
+    } catch (e) {
+      console.error('[DGE] Export failed', e);
+      UI.toast('Export failed — see console for details', true);
+    } finally {
+      if (btn) btn.removeAttribute('aria-busy');
+    }
+  }
+
+  /* Batch API for automated reporting: resolves to [{comparison, kind, filename, blob}] */
+  async function exportAll(fmt) {
+    fmt = fmt === 'jpeg' || fmt === 'jpg' ? 'jpeg' : 'png';
+    const ext = fmt === 'jpeg' ? 'jpg' : 'png';
+    const results = [];
+    for (const comp of State.comps.values()) {
+      ensureComparison(comp);
+      for (const kind of KINDS) {
+        if (!comp.charts[kind]) continue;
+        const id = (kind === 'ma' ? 'ma-chart-' : 'volcano-chart-') + comp.key;
+        const filename = (kind === 'ma' ? 'MA_Plot_' : 'Volcano_Plot_') + comp.key + '.' + ext;
+        try { results.push({ comparison: comp.key, kind, filename, blob: await toBlob(id, fmt) }); }
+        catch (e) { results.push({ comparison: comp.key, kind, filename, error: String(e && e.message || e) }); }
+        await nextFrame();
+      }
+    }
+    return results;
+  }
+
+  return { toBlob, download, exportAll, stampDpi };
+})();
+
+/* =====================================================================
+   8. GENE EXPLORER (virtualised list, filtering, selection)
+   ===================================================================== */
+const Explorer = (() => {
+  function rowHTML(r, i, selected) {
+    const dirCls = r.dir === 'up' ? 'up' : 'down';
+    return '<div class="dge-row' + (selected ? ' is-selected' : '') + '" role="row" tabindex="0" aria-selected="' + selected +
+      '" data-i="' + i + '" style="transform:translateY(' + (i * CFG.rowH) + 'px)">' +
+      '<div class="dge-cell dge-gene-cell" role="cell"><span class="dge-dir-dot ' + dirCls + '"></span><span class="dge-gene-name" title="' + r.safe + '">' + r.safe + '</span></div>' +
+      '<div class="dge-cell num ' + dirCls + '" role="cell">' + fmt(r.fc) + '</div>' +
+      '<div class="dge-cell num" role="cell">' + fmt(r.lp) + '</div></div>';
+  }
+
+  function render(comp, force) {
+    const ui = comp.ui; if (!ui.list) return;
+    const n = comp.view.length;
+    if (!n) {
+      ui.list.style.height = 'auto';
+      ui.list.innerHTML = '<div class="dge-empty">' + (comp.rows.length ? 'No genes match the current filter.' : 'No significant genes found.') + '</div>';
+      comp.range = '';
+      return;
+    }
+    ui.list.style.height = (n * CFG.rowH) + 'px';
+    const vh = ui.wrap.clientHeight || 600;
+    const st = ui.wrap.scrollTop;
+    const start = Math.max(0, Math.floor(st / CFG.rowH) - CFG.overscan);
+    const end = Math.min(n, Math.ceil((st + vh) / CFG.rowH) + CFG.overscan);
+    const key = start + ':' + end + ':' + comp.version;
+    if (!force && key === comp.range) return;
+    comp.range = key;
+    let html = '';
+    for (let i = start; i < end; i++) { const r = comp.view[i]; html += rowHTML(r, i, comp.selected.has(r.label)); }
+    ui.list.innerHTML = html;
+  }
+
+  function updateCount(comp) {
+    if (!comp.ui.count) return;
+    const s = comp.selected.size;
+    comp.ui.count.textContent = comp.view.length.toLocaleString() + ' / ' + comp.rows.length.toLocaleString() + ' genes' + (s ? ' · ' + s.toLocaleString() + ' selected' : '');
+  }
+
+  function renderChips(comp) {
+    const el = comp.ui.chips; if (!el) return;
+    const sel = Array.from(comp.selected);
+    let html = '';
+    for (let i = 0; i < Math.min(sel.length, CFG.maxChips); i++) {
+      const s = escHtml(sel[i]);
+      html += '<span class="dge-chip">' + s + '<button type="button" aria-label="Remove ' + s + '" data-remove="' + s + '">' +
+        '<svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 2L10 10M10 2L2 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></span>';
+    }
+    if (sel.length > CFG.maxChips) html += '<span class="dge-chip is-more">+' + (sel.length - CFG.maxChips).toLocaleString() + ' more</span>';
+    el.innerHTML = html;
+  }
+
+  function selectionChanged(comp) {
+    comp.version++;
+    KINDS.forEach((k) => refreshSelection(comp, k));
+    render(comp, true);
+    renderChips(comp);
+    updateCount(comp);
+  }
+
+  function scrollToLabel(comp, label) {
+    const idx = comp.view.findIndex((r) => r.label === label);
+    if (idx < 0 || !comp.ui.wrap) return;
+    const wrap = comp.ui.wrap, top = idx * CFG.rowH;
+    if (top < wrap.scrollTop || top + CFG.rowH > wrap.scrollTop + wrap.clientHeight) {
+      wrap.scrollTo({ top: Math.max(0, top - wrap.clientHeight / 2 + CFG.rowH / 2), behavior: 'smooth' });
+    }
+  }
+
+  function toggleGene(comp, label, fromChart) {
+    if (!label) return;
+    if (comp.selected.has(label)) comp.selected.delete(label); else comp.selected.add(label);
+    selectionChanged(comp);
+    if (fromChart && comp.selected.has(label)) scrollToLabel(comp, label);
+  }
+
+  function selectMany(comp, labels) {
+    labels.forEach((l) => { if (l) comp.selected.add(l); });
+    selectionChanged(comp);
+  }
+
+  function tokens(q) { return q.split(/[\s,;]+/).filter(Boolean); }
+
+  function applyFilter(comp) {
+    const f = comp.filter, toks = tokens(comp.query);
+    comp.view = (!toks.length && f === 'all') ? comp.rows : comp.rows.filter((r) => {
+      if (f !== 'all' && r.dir !== f) return false;
+      if (!toks.length) return true;
+      for (let i = 0; i < toks.length; i++) if (r.lc.indexOf(toks[i]) !== -1) return true;
+      return false;
+    });
+    comp.range = '';
+    if (comp.ui.wrap) comp.ui.wrap.scrollTop = 0;
+    render(comp, true);
+    updateCount(comp);
+  }
+
+  function bind(comp) {
+    const k = comp.key, $ = (id) => document.getElementById(id);
+    const ui = comp.ui = {
+      wrap: $('dge-tablewrap-' + k), list: $('shared-tbody-' + k), chips: $('dge-chips-' + k),
+      count: $('dge-count-' + k), search: $('shared-search-' + k),
+      fAll: $('btn-filter-all-' + k), fUp: $('btn-filter-up-' + k), fDown: $('btn-filter-down-' + k)
+    };
+
+    if (ui.wrap) {
+      let ticking = false;
+      ui.wrap.addEventListener('scroll', () => {
+        if (ticking) return; ticking = true;
+        requestAnimationFrame(() => { ticking = false; render(comp, false); });
+      }, { passive: true });
+      if (window.ResizeObserver) new ResizeObserver(() => render(comp, false)).observe(ui.wrap);
+    }
+    if (ui.list) {
+      const rowLabel = (e) => { const row = e.target.closest('.dge-row'); return row ? (comp.view[+row.dataset.i] || {}).label : null; };
+      ui.list.addEventListener('click', (e) => { const l = rowLabel(e); if (l) toggleGene(comp, l, false); });
+      ui.list.addEventListener('keydown', (e) => {
+        const row = e.target.closest('.dge-row'); if (!row) return;
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const l = rowLabel(e); if (l) toggleGene(comp, l, false); }
+        else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          const next = +row.dataset.i + (e.key === 'ArrowDown' ? 1 : -1);
+          if (next < 0 || next >= comp.view.length) return;
+          scrollToLabel(comp, comp.view[next].label);
+          requestAnimationFrame(() => { render(comp, false); const el = ui.list.querySelector('[data-i="' + next + '"]'); if (el) el.focus({ preventScroll: true }); });
+        }
+      });
+    }
+    if (ui.chips) ui.chips.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-remove]'); if (!b) return;
+      const label = b.getAttribute('data-remove');
+      // attribute value is HTML-decoded by the browser, so it equals the raw label
+      if (comp.selected.has(label)) toggleGene(comp, label, false);
+    });
+    if (ui.search) {
+      let t = null;
+      ui.search.addEventListener('input', (e) => {
+        comp.query = (e.target.value || '').toLowerCase().trim();
+        clearTimeout(t); t = setTimeout(() => applyFilter(comp), CFG.searchDebounce);
+      });
+      ui.search.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        const toks = new Set(tokens((e.target.value || '').toLowerCase()));
+        if (!toks.size) return;
+        const hits = comp.rows.filter((r) => toks.has(r.lc)).map((r) => r.label);
+        if (hits.length) { selectMany(comp, hits); UI.toast('Selected ' + hits.length + ' exact match' + (hits.length > 1 ? 'es' : '')); }
+        else UI.toast('No exact gene matches', true);
+      });
+    }
+    const setFilter = (dir) => {
+      comp.filter = dir;
+      [[ui.fAll, 'all'], [ui.fUp, 'up'], [ui.fDown, 'down']].forEach(([b, d]) => {
+        if (!b) return; b.classList.toggle('dge-filter-active', d === dir); b.setAttribute('aria-pressed', String(d === dir));
+      });
+      applyFilter(comp);
+    };
+    if (ui.fAll) ui.fAll.addEventListener('click', () => setFilter('all'));
+    if (ui.fUp) ui.fUp.addEventListener('click', () => setFilter('up'));
+    if (ui.fDown) ui.fDown.addEventListener('click', () => setFilter('down'));
+
+    const top = $('btn-select-top15-' + k), all = $('btn-select-all-' + k), clr = $('btn-clear-all-' + k);
+    if (top) top.addEventListener('click', () => selectMany(comp, comp.rows.slice(0, CFG.topN).map((r) => r.label)));
+    if (all) all.addEventListener('click', () => {
+      selectMany(comp, comp.view.map((r) => r.label));
+      if (comp.selected.size > CFG.maxLabelsScreen) UI.toast(`Labels shown for the top ${CFG.maxLabelsScreen} on screen, ${CFG.maxLabelsExport} in exports`);
+    });
+    if (clr) clr.addEventListener('click', () => { comp.selected.clear(); selectionChanged(comp); });
+  }
+
+  return { bind, render, renderChips, updateCount, toggleGene, selectMany };
+})();
+
+/* =====================================================================
+   9. COMPARISON LIFECYCLE (lazy initialisation per comparison)
+   ===================================================================== */
+function ensureComparison(comp) {
+  if (comp.ready) return comp;
+  comp.ready = true;
+  const data = comp.data = readPlotData(comp.key);
+  comp.thr = { lfc: data.lfc, p: data.p };
+  comp.hasVolcano = !!(data.volcano && !data.volcano.empty);
+  const primary = comp.hasVolcano ? data.volcano : (data.ma || { up: [], down: [], ns: [] });
+
+  // O(1) lookups by gene label, per plot.
+  comp.points = { ma: new Map(), volcano: new Map() };
+  KINDS.forEach((k) => {
+    const g = data[k]; if (!g) return;
+    DIRS.forEach((d) => g[d].forEach((p) => {
+      if (p.label && !comp.points[k].has(p.label)) comp.points[k].set(p.label, { x: p.x, y: p.y, label: p.label, d: p.d, _dir: d });
+    }));
+  });
+
+  // Table rows: significant genes, sorted by |log2FC|.
+  const rows = [], seen = new Set();
+  const add = (arr, dir) => arr.forEach((p) => {
+    if (!p.label || seen.has(p.label)) return;
+    seen.add(p.label);
+    rows.push({
+      label: p.label, lc: p.label.toLowerCase(), safe: escHtml(p.label), dir,
+      fc: comp.hasVolcano ? p.x : p.y, lp: comp.hasVolcano ? p.y : NaN
+    });
+  });
+  add(primary.up, 'up'); add(primary.down, 'down');
+  rows.sort((a, b) => (Math.abs(b.fc) - Math.abs(a.fc)) || ((b.lp || 0) - (a.lp || 0)));
+  comp.rows = rows; comp.view = rows;
+  comp.selected = new Set(); comp.filter = 'all'; comp.query = ''; comp.version = 0; comp.range = '';
+
+  comp.charts = {};
+  if (window.Chart) KINDS.forEach((k) => { comp.charts[k] = createChart(comp, k); });
+
+  Explorer.bind(comp);
+  Explorer.render(comp, true);
+  Explorer.renderChips(comp);
+  Explorer.updateCount(comp);
+  return comp;
+}
+
+function ensureChart(canvasId) {
+  if (State.charts.has(canvasId)) return State.charts.get(canvasId);
+  const key = canvasId.replace(/^(ma|volcano)-chart-/, '');
+  const comp = State.comps.get(key);
+  if (comp) ensureComparison(comp);
+  return State.charts.get(canvasId) || null;
+}
+
+/* =====================================================================
+   10. UI INTERACTIONS
+   ===================================================================== */
+const UI = (() => {
+  let toastTimer = null;
+  function toast(msg, isError) {
+    const el = document.getElementById('dge-toast'); if (!el) return;
+    el.textContent = msg; el.classList.toggle('is-error', !!isError); el.classList.add('is-on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('is-on'), 2600);
+  }
+
+  function showTab(key) {
+    const comp = State.comps.get(key); if (!comp) return;
+    document.querySelectorAll('.dge-panel.dge-visible').forEach((el) => el.classList.remove('dge-visible'));
+    document.querySelectorAll('.dge-kpi-set.dge-visible').forEach((el) => el.classList.remove('dge-visible'));
+    comp.panel.classList.add('dge-visible');
+    const kpis = document.getElementById('dge-kpis-' + key); if (kpis) kpis.classList.add('dge-visible');
+    const sel = document.getElementById('dge-comparison-select'); if (sel && sel.value !== key) sel.value = key;
+    ensureComparison(comp);
+    KINDS.forEach((k) => comp.charts[k] && comp.charts[k].resize());
+    Explorer.render(comp, true);
+  }
+
+  function toggleExplorer() {
+    const btn = document.getElementById('dge-sidebar-toggle');
+    const open = btn && btn.getAttribute('aria-pressed') === 'true';
+    document.querySelectorAll('.dge-layout').forEach((l) => l.classList.toggle('dge-explorer-hidden', open));
+    if (btn) { btn.setAttribute('aria-pressed', String(!open)); btn.querySelector('span').textContent = open ? 'Show gene table' : 'Hide gene table'; }
+    // Charts track their container via ResizeObserver; nudge once the transition ends.
+    setTimeout(() => State.charts.forEach((c) => c.resize()), 300);
+  }
+
+  function toggleDataset(btn, chartId, idx) {
+    const chart = ensureChart(chartId); if (!chart) return;
+    const vis = !chart.isDatasetVisible(idx);
+    chart.setDatasetVisibility(idx, vis);
+    btn.setAttribute('aria-pressed', String(vis));
+    const m = State.meta.get(chart.canvas);
+    if (m) refreshSelection(m.comp, m.kind); else chart.update('none');
+  }
+
+  function zoom(chartId, factor) {
+    const chart = ensureChart(chartId); if (!chart) return;
+    const xs = chart.scales.x, ys = chart.scales.y; if (!xs || !ys) return;
+    if (!chart.$dgeBounds) chart.$dgeBounds = { x: { min: xs.min, max: xs.max }, y: { min: ys.min, max: ys.max } };
+    const next = (s, axis) => {
+      const c = (s.min + s.max) / 2, half = (s.max - s.min) / 2 / factor, b = chart.$dgeBounds[axis];
+      let min = c - half, max = c + half;
+      if (factor < 1) { min = Math.max(min, b.min); max = Math.min(max, b.max); }
+      return { min, max };
+    };
+    const x = next(xs, 'x'), y = next(ys, 'y');
+    Object.assign(chart.options.scales.x, x);
+    Object.assign(chart.options.scales.y, y);
+    chart.update('none');
+  }
+  function resetZoom(chartId) {
+    const chart = ensureChart(chartId); if (!chart) return;
+    ['x', 'y'].forEach((a) => { delete chart.options.scales[a].min; delete chart.options.scales[a].max; });
+    delete chart.$dgeBounds;
+    chart.update('none');
+  }
+  function fullscreen(chartId) {
+    const canvas = document.getElementById(chartId);
+    const card = canvas && canvas.closest('.dge-card'); if (!card) return;
+    if (document.fullscreenElement === card) document.exitFullscreen();
+    else if (card.requestFullscreen) card.requestFullscreen().catch(() => toast('Full screen is not available here', true));
+  }
+
+  function bindGlobal() {
+    document.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-dge]'); if (!el) return;
+      const id = el.dataset.chart;
+      switch (el.dataset.dge) {
+        case 'legend': toggleDataset(el, id, +el.dataset.ds); break;
+        case 'zoom': zoom(id, parseFloat(el.dataset.factor)); break;
+        case 'reset': resetZoom(id); break;
+        case 'fullscreen': fullscreen(id); break;
+        case 'download': Export.download(id, el.dataset.file, el.dataset.fmt, el); break;
+        case 'toggle-explorer': toggleExplorer(); break;
+      }
+    });
+    const sel = document.getElementById('dge-comparison-select');
+    if (sel) sel.addEventListener('change', () => showTab(sel.value));
+    document.addEventListener('fullscreenchange', () => requestAnimationFrame(() => State.charts.forEach((c) => c.resize())));
+  }
+
+  return { toast, showTab, toggleExplorer, toggleDataset, zoom, resetZoom, fullscreen, bindGlobal };
+})();
+
+/* =====================================================================
+   11. BOOTSTRAP & PUBLIC API
+   ===================================================================== */
+function boot() {
+  initTheme();
+  if (!window.Chart) {
+    console.error('[DGE] Chart.js failed to load.');
+    UI.toast('Charting library failed to load — check network access', true);
+  } else {
+    Chart.defaults.font.family = FONT_UI;
+  }
+  document.querySelectorAll('.dge-panel[data-comp]').forEach((panel) => {
+    const key = panel.dataset.comp;
+    if (!State.comps.has(key)) State.comps.set(key, { key, panel, ready: false });
+  });
+  UI.bindGlobal();
+  const sel = document.getElementById('dge-comparison-select');
+  const first = sel ? sel.value : (State.comps.keys().next().value);
+  if (first) UI.showTab(first);
+  // Re-render once web fonts arrive so canvas text uses Inter.
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => State.charts.forEach((c) => c.update('none')));
+}
+
+// Backwards-compatible globals + batch API (window.DGE.exportAll('png') → Promise<[{filename, blob}]>)
+window.DGE = {
+  state: State,
+  showTab: UI.showTab,
+  exportChart: Export.toBlob,
+  exportAll: Export.exportAll,
+  download: Export.download
+};
+window.dgeShowTab = UI.showTab;
+window.toggleGeneExplorer = UI.toggleExplorer;
+window.zoomChart = UI.zoom;
+window.resetChartZoom = UI.resetZoom;
+window.toggleChartFullscreen = UI.fullscreen;
+window.downloadChart = (id, filename, fmt) => Export.download(id, filename, fmt || 'png');
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();
+})();
+</script>
+</body>
+</html>
